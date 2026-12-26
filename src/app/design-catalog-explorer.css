@@ -1,10 +1,22 @@
 /* Design directory on Home and /resources. Keep the artwork and filters local to this panel. */
+body:has(#design-directory) :where(.site-announcement,[data-iavse-header],.iavse-mobile-dock),#design-directory{
+ --platform-ink:#173c34;
+ --platform-lime:#d6f39c;
+ --platform-lime-soft:#edf7de;
+ --platform-lime-line:#badb84;
+ --platform-muted:#5a6c67;
+ --platform-soft:#f2f6f4;
+ --iavse-foreground:var(--platform-ink);
+ --iavse-secondary:var(--platform-muted);
+ --iavse-border:#dae5df;
+}
+html body:has(#design-directory) .site-announcement{--platform-lime:#e4f6c5}
 #design-directory{
  --ds-bg:var(--platform-paper); --ds-panel:var(--platform-paper); --ds-text:var(--platform-ink);
  --ds-muted:var(--platform-muted); --ds-line:var(--platform-line); --ds-accent:var(--platform-ink);
  padding:0; background:var(--ds-bg); color:var(--ds-text);
 }
-#design-directory .directory-mobile-title,#design-directory .directory-toolkit-toggle,
+#design-directory .directory-mobile-title,#directory-toolkit[data-expanded=false],
 #design-directory .directory-applied,#design-directory .collection-short,
 #design-directory .directory-more .style-swatch,#design-directory .directory-show-results{display:none}
 #design-directory .design-library-heading{
@@ -31,6 +43,7 @@ html:root[data-ui] body #design-directory .design-library-heading h1{
  flex:1; width:100%; min-width:0; padding:8px 0; border:0; border-radius:0; background:transparent;
  color:var(--ds-text); box-shadow:none; font:400 16px/1.5 var(--platform-font); outline:none;
 }
+#design-directory .directory-search input::placeholder{color:var(--platform-muted); opacity:1}
 #design-directory .directory-search input::-webkit-search-cancel-button{display:none}
 #design-directory .directory-search:focus-within{
  border-color:var(--ds-text); background:var(--ds-bg); box-shadow:0 0 0 4px var(--platform-lime-soft);
@@ -46,6 +59,11 @@ html:root[data-ui] body #design-directory .design-library-heading h1{
 #design-directory .directory-search-submit:hover{background:var(--platform-lime); color:var(--ds-text)}
 #design-directory .directory-search-clear{width:44px; padding:0; background:transparent; color:var(--ds-muted)}
 
+#design-directory .directory-toolkit-toggle{
+ display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0; border:0;
+ background:transparent; color:var(--platform-ink); font:550 13px/1.4 var(--platform-font); cursor:pointer;
+}
+#design-directory .directory-toolkit-toggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
 /* The illustrated shelf shares the gallery columns. */
 #design-directory .creator-picks{margin-bottom:20px}
 #design-directory .creator-picks-heading{margin-bottom:12px}
@@ -130,7 +148,14 @@ html:root[data-ui] body #design-directory .design-library-heading h1{
 #design-directory .design-browse .directory-facet-label{display:none}
 #design-directory .directory-facet-options{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
 #design-directory .design-browse .directory-facet-options button{color:var(--ds-text); font-size:15px; font-weight:550}
-#design-directory .design-browse .directory-facet-options button[aria-pressed=true]{color:var(--ds-bg)}
+#design-directory .design-browse .directory-facet-options{
+ display:grid; grid-template-columns:0.78fr 1.11fr 1.11fr; gap:2px; padding:3px;
+ border-radius:14px; background:var(--platform-soft);
+}
+#design-directory .design-browse .directory-facet-options button[aria-pressed=true]{
+ background:var(--platform-lime); color:var(--platform-ink);
+}
+
 #design-directory .design-directory-meta{font-variant-numeric:tabular-nums}
 #design-directory .design-result{font-size:13px; line-height:1.6; margin:0; color:var(--ds-muted)}
 #design-directory .dir-reset{font-size:13px; gap:4px; color:var(--ds-text); padding:6px 0 6px 6px}
@@ -166,24 +191,24 @@ html:root[data-ui][data-color-mode] body #design-directory .design-grid[data-fil
 #design-directory .design-media-fallback>div{display:flex;gap:5px}
 #design-directory .design-media-fallback i{width:20px;height:20px;border-radius:50%}
 #design-directory .design-preview-trigger{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:flex-end;padding:12px;border:0;border-radius:0;box-shadow:none;background:transparent;cursor:pointer}
-#design-directory .design-preview-trigger>span{display:flex;align-items:center;gap:6px;min-height:32px;padding:6px 10px;border:1px solid var(--ds-line);border-radius:6px;background:#fff;color:#1d1d1f;box-shadow:none;font-size:12px;opacity:0;transition:opacity .15s}
+#design-directory .design-preview-trigger>span{display:flex;align-items:center;gap:6px;min-height:32px;padding:6px 10px;border:1px solid var(--ds-line);border-radius:6px;background:#fff;color:var(--platform-ink);box-shadow:none;font-size:12px;opacity:0;transition:opacity .15s}
 #design-directory .design-preview-trigger:is(:hover,:focus-visible)>span{opacity:1}
 #design-directory .design-preview-trigger:focus-visible{outline:2px solid #1d1d1f;outline-offset:-4px}
 #design-directory .design-gallery-caption{position:static;display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px 0 0;background:transparent;color:#1d1d1f;transform:none;opacity:1;border:0;box-shadow:none}
 #design-directory .design-gallery-caption h2{flex:1;min-width:0;text-wrap:balance}
 html:root[data-ui][data-color-mode] body #design-directory .design-card h2{margin:0;font-size:15px!important;font-weight:600!important;line-height:1.5!important;letter-spacing:-.01em!important;overflow-wrap:anywhere}
-#design-directory .design-card h2 a{color:#1d1d1f;text-decoration:none}
+#design-directory .design-card h2 a{color:var(--platform-ink);text-decoration:none}
 #design-directory .design-card h2 a:hover{text-decoration:underline;text-underline-offset:3px}
 #design-directory .design-card-credit{
  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0 8px;
  font:400 12px/1.6 var(--platform-font); color:var(--ds-muted); overflow-wrap:anywhere;
 }
-#design-directory .design-gallery-favorite{position:static;display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;min-height:36px;margin:-4px -6px 0 0;padding:8px;border:0;border-radius:6px;background:transparent;color:#676767;box-shadow:none;cursor:pointer}
+#design-directory .design-gallery-favorite{position:static;display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;min-height:36px;margin:-4px -6px 0 0;padding:8px;border:0;border-radius:6px;background:transparent;color:#536d65;box-shadow:none;cursor:pointer}
 #design-directory .design-gallery-favorite[aria-pressed=true]{color:#1d1d1f;background:#f0f0f2}
 #design-directory .design-gallery-favorite[aria-pressed=true] svg{fill:currentColor}
 #design-directory .design-gallery-favorite .icon{width:18px;height:18px}
-#design-directory .design-card-source{display:inline-flex;align-items:center;gap:4px;min-height:26px;margin:0;padding:0;border:0;color:var(--ds-muted);font-size:12px;line-height:1.5;text-decoration:none;max-width:100%;overflow-wrap:anywhere}
-#design-directory .design-card-source:hover{color:#1d1d1f;text-decoration:underline}
+#design-directory .design-card-source{display:inline-flex;align-items:center;gap:4px;min-height:26px;margin:0;padding:0;border:0;color:#41685d;font-size:12px;line-height:1.5;text-decoration:none;max-width:100%;overflow-wrap:anywhere}
+#design-directory .design-card-source:hover{color:var(--platform-ink);text-decoration:underline}
 #design-directory .design-empty{padding:72px 20px;text-align:center;color:#6e6e73}
 #design-directory .design-empty>.icon{width:26px;height:26px;margin:0 auto 16px}
 #design-directory .design-empty h2{font-size:20px;color:#1d1d1f}
@@ -199,13 +224,14 @@ html:root[data-ui][data-color-mode] body #design-directory .design-card h2{margi
 #design-directory :is(a,button,select):focus-visible{outline:2px solid #1d1d1f;outline-offset:3px}
 #design-directory :is(button,a,select){-webkit-tap-highlight-color:transparent}
 @media(hover:none){#design-directory .design-preview-trigger>span{opacity:1}}
+@media(max-width:1260px){
+ #design-directory .resource-tab-link{font-size:14px; gap:6px}
+ #design-directory .design-actions{gap:6px}
+}
 @media(max-width:1200px){
- #design-directory .design-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  #design-directory .creator-picks-track{gap:12px}
  #design-directory .creator-pick{padding:12px}
  #design-directory .creator-pick-copy h3{font-size:14px}
- #design-directory .resource-tab-link{font-size:14px; gap:6px}
- #design-directory .design-actions{gap:6px}
 }
 @media(min-width:1001px) and (max-width:1140px){
  #design-directory .resource-tab-link>svg{display:none}
@@ -218,7 +244,6 @@ html:root[data-ui][data-color-mode] body #design-directory .design-card h2{margi
  }
  #design-directory .creator-picks-track li{scroll-snap-align:start}
  #design-directory .resource-tab-link>svg{display:none}
- #design-directory .design-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  #design-directory .design-browse{
   grid-template-areas:"nav nav" "type type" "actions status";
   grid-template-columns:auto minmax(0,1fr); gap:10px; margin-bottom:6px;
@@ -264,13 +289,127 @@ html:root[data-ui][data-color-mode] body #design-directory .design-card h2{margi
  #design-directory .design-result{font-size:12px}
  #design-directory .directory-more{padding:12px}
  #design-directory .directory-more>.directory-facet{grid-template-columns:1fr; gap:0}
- #design-directory .directory-quick-filters{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-block:4px; margin:0 0 12px}
- #design-directory .directory-quick-filters button:focus-visible{outline-offset:-2px}
- #design-directory .design-grid{gap:24px 14px}
+ #design-directory .design-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 14px}
  #design-directory .design-gallery-favorite{width:44px; height:44px; margin:-10px -8px 0 0}
  #design-directory .explorer-source-columns{grid-template-columns:1fr; gap:12px}
 }
-/* A smaller masthead and a quieter green palette, only on the design directory. */
+/* Notebook layout: one line of controls for the library and one for the gallery. */
+@media screen and (min-width:768px){
+ html:has(#design-directory){
+  --iavse-header-reserved:68px;
+  scroll-padding-block-start:calc(var(--iavse-header-reserved) + 12px);
+ }
+ body:has(#design-directory) [data-iavse-header].iavse-header{
+  --header-ink:var(--platform-ink); --header-action:var(--platform-ink);
+  --header-muted:var(--platform-muted); --header-soft:var(--platform-soft); --header-line:var(--iavse-border);
+  min-height:var(--iavse-header-reserved); padding-block:8px;
+ }
+ body:has(#design-directory) [data-iavse-header] .iavse-header__link:not([aria-current]):not(:hover){color:var(--header-muted)}
+ #design-directory .design-library-heading{
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,46%) auto;
+  grid-template-areas:"title search toolkit"; reading-flow:grid-rows;
+  gap:clamp(18px,2.3vw,40px); padding:30px 0 22px;
+ }
+ #design-directory .directory-title{grid-area:title}
+ #design-directory .search-orbit{grid-area:search; width:100%; height:auto}
+ #design-directory .directory-toolkit-toggle{grid-area:toolkit; font-size:15px; gap:8px}
+ #design-directory .directory-toolkit-toggle>svg:first-child{width:48px; height:42px}
+ #design-directory .directory-toolkit-toggle:hover{color:#377360}
+ #design-directory .directory-toolkit-toggle:focus-visible{border-radius:6px}
+ #design-directory .directory-search{border-color:transparent; padding:5px 5px 5px 20px}
+ #design-directory .directory-search:focus-within{border-color:var(--platform-ink)}
+ #design-directory .design-library-heading p{margin-top:6px}
+ html:root[data-ui] body #design-directory:lang(ja) .design-library-heading h1{font-size:clamp(25px,2.4vw,40px)!important}
+ #design-directory .creator-picks{margin-top:8px}
+ #design-directory .picks-tabs>button[aria-pressed=true]{background:var(--platform-lime-soft)}
+ #design-directory .design-browse{
+  grid-template-columns:auto minmax(0,1fr) auto auto;
+  grid-template-areas:"nav nav status actions" "type quick quick quick";
+  gap:18px 24px; margin-bottom:20px; reading-flow:grid-rows;
+ }
+ #design-directory .design-browse>.directory-facet{justify-self:start}
+ #design-directory .design-browse .directory-facet-options{grid-template-columns:repeat(3,auto)}
+ #design-directory .design-browse .directory-facet-options button{min-height:38px; font-size:14px; padding:7px 15px; border-radius:11px}
+ #design-directory .design-directory-meta,#design-directory .design-actions{padding-bottom:8px}
+ #design-directory .design-result{white-space:nowrap}
+ #design-directory .resource-tab-link[aria-current]{font-weight:650}
+ #design-directory .design-actions .directory-filter-toggle:not([aria-expanded=true]){
+  background:var(--platform-soft); border-color:transparent;
+ }
+ #design-directory .directory-quick-filters{
+  grid-area:quick; gap:4px; min-width:0; margin:0;
+ }
+ #design-directory .directory-quick-filters button{padding-inline:12px}
+ #design-directory .directory-quick-filters button[aria-pressed=true]{
+  color:var(--platform-ink); background:var(--platform-lime-soft); font-weight:600;
+ }
+ #design-directory .directory-more{margin-top:0}
+}
+@media screen and (min-width:768px) and (max-width:1200px){
+ #design-directory .design-browse{
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"nav actions" "type status"; gap:12px 10px;
+ }
+ #design-directory .directory-quick-filters{grid-area:auto; grid-column:1/-1}
+ #design-directory .design-directory-meta{padding-bottom:0}
+ #design-directory .design-library-heading{grid-template-columns:minmax(0,1fr) minmax(0,42%) auto}
+ #design-directory .directory-toolkit-toggle{font-size:14px; gap:4px}
+ #design-directory .directory-toolkit-toggle>svg:first-child{width:40px; height:34px}
+}
+@media screen and (min-width:768px) and (max-width:1000px){
+ #design-directory .design-library-heading{grid-template-columns:minmax(0,1fr) minmax(0,46%) auto}
+ #design-directory .design-library-heading p,#design-directory .directory-headline{display:none}
+ #design-directory .directory-mobile-title{display:inline; font-size:28px}
+ #design-directory .design-actions .dir-favorites .favorite-label{display:none}
+ #design-directory .design-actions{gap:4px}
+ #design-directory .design-actions .dir-action{min-width:44px; padding-inline:7px}
+ #design-directory .resource-tab-links{gap:16px}
+ #design-directory .directory-quick-filters button{padding-inline:8px}
+}
+@media screen and (min-width:768px) and (max-width:1079px){
+ #design-directory .design-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* Translated controls need their own row until the full desktop layout fits. */
+@media screen and (min-width:768px) and (max-width:1600px){
+ #design-directory:not(:lang(zh)) .design-browse{
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"nav actions" "type status"; gap:10px;
+ }
+ #design-directory:not(:lang(zh)) .directory-quick-filters{grid-area:auto; grid-column:1/-1}
+ #design-directory:not(:lang(zh)) .design-directory-meta{padding-bottom:0}
+ body:has(#design-directory:not(:lang(zh))) .iavse-header[data-iavse-header] .iavse-header__link{padding-inline:10px}
+}
+@media screen and (min-width:768px) and (max-width:1200px){
+ #design-directory:not(:lang(zh)) .directory-quick-filters button{font-size:12px; padding-inline:6px}
+ #design-directory:not(:lang(zh)) .resource-tab-links{gap:8px}
+ #design-directory:not(:lang(zh)) .resource-tab-link{font-size:13px}
+}
+@media screen and (min-width:768px) and (max-height:749px){
+ #design-directory .design-library-heading{padding-block:18px 12px}
+ #design-directory .design-browse{row-gap:12px; margin-bottom:14px}
+}
+@media screen and (min-width:768px) and (max-height:700px){
+ html:has(#design-directory){--iavse-header-reserved:60px}
+ body:has(#design-directory) [data-iavse-header].iavse-header{padding-block:6px}
+ #design-directory .design-library-heading{padding:16px 0 12px}
+ html:root[data-ui] body #design-directory .design-library-heading h1{font-size:clamp(26px,2.35vw,36px)!important}
+ #design-directory .design-library-heading p{display:none}
+ #design-directory .directory-search{padding-block:3px}
+ #design-directory .resource-tab-link{padding-block:10px 14px}
+}
+@media screen and (min-width:768px) and (max-height:639px){
+ #design-directory:not(:lang(zh)) .design-library-heading{padding-block:8px}
+ #design-directory:not(:lang(zh)) .design-browse{row-gap:6px; margin-bottom:10px}
+ html:root[data-ui][data-color-mode] body #design-directory:not(:lang(zh)) .design-gallery-caption{padding-top:8px}
+}
+@media screen and (max-height:849px),screen and (max-width:1200px){
+ #design-directory .search-orbit-decoration,#design-directory .search-orbit-control{display:none}
+}
+@media screen and (min-width:1201px) and (min-height:850px){
+ #design-directory .design-library-heading{padding-block:22px 16px}
+ #design-directory .search-orbit{height:128px}
+}
+/* On phones keep the toolbar above the gallery and the styles in the expanded panel. */
 @media screen and (max-width:767px){
  html:has(#design-directory){
   --iavse-header-reserved:calc(58px + env(safe-area-inset-top,0px));
@@ -279,37 +418,18 @@ html:root[data-ui][data-color-mode] body #design-directory .design-card h2{margi
  body:has(#design-directory) .iavse-header.iavse-header--plain[data-iavse-header]{
   padding-block:calc(6px + env(safe-area-inset-top,0px)) 6px;
  }
- body:has(#design-directory) :where(.site-announcement,.iavse-header__brand,.iavse-mobile-dock),#design-directory{
-  --platform-ink:#173c34;
-  --platform-lime:#d6f39c;
-  --platform-lime-soft:#edf7de;
-  --platform-lime-line:#badb84;
-  --platform-muted:#5a6c67;
-  --platform-soft:#f2f6f4;
-  --iavse-foreground:var(--platform-ink);
-  --iavse-secondary:var(--platform-muted);
-  --iavse-border:#dae5df;
- }
- html body:has(#design-directory) .site-announcement{--platform-lime:#e4f6c5}
  #design-directory .design-library-heading{
   display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:18px 0 8px;
  }
- #design-directory .directory-headline,#design-directory .search-orbit-decoration,
- #design-directory .search-orbit-control,#directory-toolkit[data-expanded=false],
+ #design-directory .directory-headline,
  #design-directory .directory-quick-filters,#design-directory .collection-full{display:none}
  #design-directory .directory-mobile-title{
   display:inline-block; color:var(--platform-ink); font-size:clamp(24px,7vw,30px); letter-spacing:-.035em;
  }
- #design-directory .directory-toolkit-toggle{
-  display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0; border:0;
-  background:transparent; color:var(--platform-ink); font:550 13px/1.4 var(--platform-font); cursor:pointer;
- }
- #design-directory .directory-toolkit-toggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
  #design-directory .search-orbit{grid-column:1/-1; height:auto; margin:0}
  #design-directory .directory-search{
   background:var(--platform-soft); border-color:transparent; padding:3px 3px 3px 15px;
  }
- #design-directory .directory-search input::placeholder{color:var(--platform-muted); opacity:1}
  #design-directory .directory-search-submit{background:var(--platform-ink); color:white; padding-inline:19px}
  #design-directory .creator-picks{margin:8px 0 14px}
  #design-directory .creator-picks-heading{justify-content:center}
@@ -328,17 +448,10 @@ html:root[data-ui][data-color-mode] body #design-directory .design-card h2{margi
  #design-directory .resource-tab-link[aria-current]{color:var(--platform-ink); font-weight:650}
  #design-directory .resource-tab-link[aria-current]::after{background:var(--platform-ink)}
  #design-directory .design-browse>.directory-facet{margin-top:4px; min-width:0}
- #design-directory .design-browse .directory-facet-options{
-  display:grid; grid-template-columns:0.78fr 1.11fr 1.11fr; gap:2px; padding:3px;
-  border-radius:14px; background:var(--platform-soft);
- }
  #design-directory .design-browse .directory-facet-options button{
   font-size:13px; padding-inline:10px; gap:5px; border-radius:11px; color:var(--platform-muted); min-width:0;
  }
  #design-directory .collection-short{display:inline; color:inherit; font:inherit}
- #design-directory .design-browse .directory-facet-options button[aria-pressed=true]{
-  background:var(--platform-lime); color:var(--platform-ink);
- }
  #design-directory .design-browse .collection-count{font-size:11px}
  #design-directory .design-directory-meta{justify-self:start; gap:4px}
  #design-directory .design-result{font-size:13px; font-weight:500; color:var(--platform-muted)}
@@ -370,11 +483,6 @@ html:root[data-ui][data-color-mode] body #design-directory .design-card h2{margi
  }
  #design-directory .directory-more .directory-facet-label{font-weight:600; color:var(--platform-ink)}
  #design-directory .design-grid{gap:22px 14px}
- #design-directory .design-card h2 a{color:var(--platform-ink)}
- #design-directory .design-card-source{color:#41685d}
- #design-directory .design-gallery-favorite{color:#536d65}
- #design-directory .design-card-credit{color:var(--platform-muted)}
- #design-directory .design-preview-trigger>span{color:var(--platform-ink)}
 }
 @media screen and (max-width:600px){
  html:root[data-ui][data-color-mode] body #design-directory .design-card h2{font-size:14px!important}

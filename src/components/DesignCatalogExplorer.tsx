@@ -219,6 +219,12 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
     <p className="design-result" role="status">{waitingForFavorites?t('正在读取收藏…'):loading&&!items.length?t('加载中…'):<>{page.total} {t('项资源')}{hasMore&&<span> · {t('已显示')} {items.length}</span>}</>}</p>
     {active&&<button className="dir-reset" type="button" onClick={()=>update({...empty,collection:filters.collection})}><Icon name="close"/><span>{t('清除筛选')}</span></button>}
    </div>
+   {!filtersOpen&&<div className="directory-quick-filters" role="group" aria-label={t('视觉风格')}>
+    <button type="button" aria-pressed={!filters.visual} onClick={()=>update({visual:''})}>{t('全部风格')}</button>
+    {quickStyles.map(({id,label})=><button type="button" key={id} aria-pressed={filters.visual===id} onClick={()=>update({visual:id})}>
+     <span className="style-swatch" data-style={id} aria-hidden="true"/>{t(label)}
+    </button>)}
+   </div>}
   </div>
   {!filtersOpen&&appliedFacets.length>0&&<p className="directory-applied">{appliedFacets.map(item=>t(item.label)).join(' · ')}</p>}
    <div className="directory-more" id="design-directory-filters" hidden={!filtersOpen}>
@@ -233,12 +239,6 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
      {t('查看结果')}{current&&<> ({page.total})</>}
     </button>
    </div>
-  {!filtersOpen&&<div className="directory-quick-filters" role="group" aria-label={t('视觉风格')}>
-   <button type="button" aria-pressed={!filters.visual} onClick={()=>update({visual:''})}>{t('全部风格')}</button>
-   {quickStyles.map(({id,label})=><button type="button" key={id} aria-pressed={filters.visual===id} onClick={()=>update({visual:id})}>
-    <span className="style-swatch" data-style={id} aria-hidden="true"/>{t(label)}
-   </button>)}
-  </div>}
   {storageMessage&&<p className="explorer-storage" role="status">{storageMessage}</p>}
   <div className="design-grid" aria-busy={busy!=='idle'||switching} inert={switching} data-filtered={switching || page.batchStart===0 || undefined}>
    <CatalogCards items={visibleItems} batchStart={switching ? 0 : page.batchStart} query={directoryQuery} favorites={favorites} favorite={favorite} onPreview={openPreview}/>
