@@ -1,0 +1,108 @@
+/* Reading and form routes share the directory's accent, with narrower measures for text. */
+@media screen {
+ .rbp-surface[data-rbp-route] .rbp-native:is(.public-content-site,.public-auth-site){
+  --public-title:clamp(26px,2.5vw,34px);
+  --public-padding:clamp(18px,3vw,36px);
+ }
+ :is(.public-auth-site,.public-content-site) :is(.community-auth-form,.community-policy-document,.community-report,.community-workspace-main,.feed-workspace-main,.publisher-intro,.simple-publisher,.catalog-projects,.catalog-articles,.resume-page,.detail-page){
+  --organic-ink:var(--platform-ink);--organic-muted:var(--platform-muted);--organic-line:var(--platform-line);
+  --site-action:var(--platform-ink);--site-text:var(--platform-ink);--site-muted:var(--platform-muted);--site-line:var(--platform-line);
+  --iavse-foreground:var(--platform-ink);--iavse-secondary:var(--platform-muted);--iavse-border:var(--platform-line);
+  --iavse-action:var(--platform-ink);--iavse-focus:var(--platform-accent);--iavse-muted:var(--platform-soft);
+  --iavse-card-radius:18px;--iavse-shadow:var(--platform-shadow);color:var(--platform-ink);
+ }
+ .community-auth-form h1 .site-brand-mark,.publisher-intro>svg,.community-report h1>svg,.community-policy-document h1>svg{
+  display:inline-block;flex:none;box-sizing:border-box;background:var(--platform-selected);color:var(--platform-ink);
+  width:42px;height:42px;padding:10px;border-radius:14px;
+ }
+ .community-policy-document h1 small{font-size:13px;font-weight:500;padding:5px 10px;background:var(--platform-soft);border-radius:12px}
+ .publisher-intro,.community-auth-form{
+  position:relative;max-width:100%;isolation:isolate;
+ }
+ .publisher-intro{
+  margin:clamp(18px,9vh,108px) auto;width:520px;text-align:center;
+  border-radius:22px;padding:var(--public-padding);background:var(--platform-soft);
+ }
+ .publisher-intro>div{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px;margin-top:20px}
+ .publisher-intro>div a{display:inline-flex;align-items:center;justify-content:center;color:var(--platform-accent);min-height:44px;font-size:14px}
+ .publisher-intro>svg{width:60px;height:60px;border-radius:18px;padding:15px}
+ .public-empty-folder{display:block;margin:0 auto 16px;color:var(--platform-accent);fill:var(--platform-accent-soft);stroke-width:1.4}
+ .public-content-site .organic-empty{text-align:center}
+ .public-content-site .resume-footnote{display:flex;flex-wrap:wrap;gap:24px}
+ .public-content-site .resume-footnote a{display:inline-flex;align-items:center;min-height:44px;color:var(--platform-accent)}
+}
+@layer rbp{
+ @media screen{
+  .rbp-surface[data-rbp-route] .rbp-native:is(.public-content-site,.public-auth-site){
+   & :is(.community-auth-form,.community-report,.community-policy-document,.resume-document){
+    color:var(--platform-ink)!important;border:1px solid var(--platform-line)!important;
+    padding:var(--public-padding)!important;border-radius:20px!important;box-shadow:var(--platform-shadow)!important;
+   }
+   & :is(.community-report,.community-policy-document){margin:8px auto 36px!important;max-width:820px!important}
+   & .community-auth{margin:12px auto!important}
+   & .organic-main:has(.community-auth){min-height:calc(100svh - var(--iavse-header-reserved) - var(--platform-promo-height))!important}
+   & :is(.community-auth-form,.community-report,.community-policy-document,.publisher-intro,.simple-publisher-header,.organic-page-heading,.resume-heading,.organic-detail-heading) h1{
+    display:flex!important;align-items:center;gap:12px;flex-wrap:wrap;
+    font:650 var(--public-title)/1.32 var(--platform-font)!important;letter-spacing:-.025em!important;
+    color:var(--platform-ink)!important;text-align:left!important;margin:0 0 20px!important;
+   }
+   & .community-auth-form h1#auth-heading{font-size:26px!important;margin-bottom:22px!important}
+   & .community-report .community-heading{display:block!important;padding:0!important;margin:0 0 20px!important}
+   & .community-report .community-heading p{margin:0!important;text-align:left!important}
+   & .community-policy-document h1{margin-top:18px!important}
+   & .publisher-intro h1{justify-content:center!important;margin:16px auto 8px!important;font-size:26px!important}
+   & :is(.catalog-projects,.catalog-articles,.resume-page,.detail-page,.simple-publisher) :is(.organic-page-heading,.organic-detail-heading,.resume-heading,.simple-publisher-header)>h1{
+    width:fit-content;background:linear-gradient(transparent 62%,var(--platform-selected) 62% 90%,transparent 90%);
+   }
+   & :is(.catalog-projects,.catalog-articles){padding:6px 0 36px!important}
+   & :is(.catalog-projects,.catalog-articles) .organic-page-heading{margin:0 0 16px!important;padding:0!important}
+   & :is(.catalog-projects,.catalog-articles) .organic-empty{background:var(--platform-soft)!important;padding:42px 16px!important;border-radius:18px!important}
+   & :is(.catalog-projects,.catalog-articles) .organic-filters{padding:12px!important;border-radius:16px!important;background:var(--platform-soft)!important;border:0!important;box-shadow:none!important;
+    & .organic-filter-row{flex:1 1 0!important;flex-wrap:nowrap!important}
+    & .page-search-control{background:transparent!important;border:0!important;box-shadow:none!important}
+    & .catalog-search-trigger{justify-content:center!important;border:1px solid var(--platform-line)!important;border-radius:24px!important;background:var(--platform-paper)!important}
+    @media(max-width:640px){
+     display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+     & .organic-filter-row{display:contents!important}
+     & .organic-filter-row>button.is-primary{grid-column:auto!important}
+     & :is(select,button.is-primary,.page-search-control,.catalog-search-trigger){width:100%!important;max-width:none!important;min-width:0!important}
+     & select{padding-inline:9px!important}
+    }
+   }
+   & :is(.community-auth-form,.community-policy-document,.community-report,.publisher-intro,.organic-empty,.resume-document,.detail-page) p:not([role=alert]){
+    color:var(--platform-muted)!important;line-height:1.75!important;
+   }
+   & :is(.community-auth-form,.community-report,.feed-workspace-main,.simple-publisher,.organic-filters) :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea){
+    border:1px solid var(--platform-line)!important;border-radius:12px!important;
+    color:var(--platform-ink)!important;background:var(--platform-paper)!important;
+   }
+   & :is(.community-auth-form,.community-report,.feed-workspace-main,.simple-publisher,.organic-filters) :is(input,select,textarea):focus-visible{
+    border-color:var(--platform-accent)!important;outline:3px solid var(--platform-accent-soft)!important;outline-offset:0!important;
+   }
+   & :is(.community-auth-form,.feed-workspace-main,.community-report,.community-policy-document,.publisher-intro,.simple-publisher,.organic-filters,.resume-page,.detail-page) :is(.is-primary,.space-btn.primary,.publisher-submit){
+    min-height:44px!important;border:0!important;border-radius:26px!important;padding:10px 20px!important;
+    color:var(--platform-paper)!important;background:var(--platform-ink)!important;box-shadow:none!important;
+   }
+   & :is(.community-auth-form,.feed-workspace-main,.community-report,.publisher-intro,.simple-publisher,.organic-filters,.resume-page,.detail-page) :is(.is-primary,.space-btn.primary,.publisher-submit):hover:not(:disabled){background:var(--platform-accent)!important}
+   & :is(.community-auth-links,.community-policy-document,.community-case-lookup,.organic-empty) a{color:var(--platform-accent)!important}
+   & :is(.registration-policy,.community-policy-document .community-notice){border-radius:12px!important;background:var(--platform-soft)!important;border:0!important}
+   & :is(.community-auth-form,.community-report,.community-policy-document,.simple-publisher,.feed-workspace-main,.organic-empty,.resume-section) h2{
+    font:600 20px/1.45 var(--platform-font)!important;color:var(--platform-ink)!important;
+   }
+  }
+ }
+ @media screen and (max-width:767px){
+  .rbp-surface[data-rbp-route] .rbp-native:is(.public-content-site,.public-auth-site){
+   & .organic-main:has(.community-auth,.community-policy-document,.community-report,.publisher-intro,.resume-page,.catalog-projects,.catalog-articles){
+    display:block!important;padding:20px 18px calc(90px + env(safe-area-inset-bottom))!important;
+   }
+   & :is(.community-auth,.community-report,.community-policy-document){margin:0 auto!important}
+   & .community-auth-form h1#auth-heading{font-size:23px!important}
+   & :is(.community-auth-form,.community-report,.community-policy-document){box-shadow:none!important}
+   & :is(.community-auth,.community-report,.simple-publisher) :is(input:not([type=checkbox],[type=radio]),select,textarea){font-size:16px!important}
+   & :is(.community-auth,.community-report,.simple-publisher) :is(input,select){min-width:0!important}
+   & .community-report .field-row{grid-template-columns:minmax(0,1fr)!important}
+   & .organic-empty h2{font-size:18px!important}
+  }
+ }
+}

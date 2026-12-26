@@ -4,13 +4,14 @@ import {legalConsultation as lawyer} from '@/lib/legal-consultation.mjs';
 import {ResourceTabs} from './ResourceHub';
 import {LegalContact} from './LegalContact';
 import {Icon} from './Icons';
+import '@/app/resource-detail.css';
 import '@/app/legal-consultation.css';
 
 export async function LegalConsultation(){
  const {t}=await serverI18n();
  return <div className="resource-page-frame resource-legal-frame">
   <ResourceTabs active="legal"/>
-  <div className="legal-consultation">
+  <div className="legal-consultation" data-resource-detail="consultation">
   <Link className="legal-back" href="/resources"><Icon name="arrow"/>{t('返回资源')}</Link>
   <article className="legal-profile" aria-labelledby="legal-title">
    <div className="legal-portrait"><img src={lawyer.portrait} alt={t('张越律师个人照片')} width={1080} height={1499} fetchPriority="high"/></div>

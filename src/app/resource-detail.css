@@ -1,0 +1,247 @@
+/* Local role bindings for the five reading surfaces. Shared catalog and
+   community cards, member prose, artwork and the preview dialog stay independent. */
+.public-content-site [data-resource-detail]{
+ --iavse-foreground:var(--platform-ink);
+ --iavse-secondary:var(--platform-muted);
+ --iavse-subtle:var(--platform-muted);
+ --iavse-border:var(--platform-line);
+ --iavse-focus:var(--platform-accent);
+ --iavse-muted:var(--platform-soft);
+ --iavse-font:var(--platform-font);
+ --site-heading-font:var(--platform-font);
+ --site-heading-weight:700;
+ --site-card-radius:16px;
+ --site-control-radius:999px;
+ --organic-line:var(--platform-line);
+ --organic-muted:var(--platform-muted);
+ --organic-ink:var(--platform-ink);
+ --detail-heading:clamp(28px,3vw,40px);
+ --detail-section:clamp(21px,1.85vw,25px);
+ --detail-gap:clamp(24px,3vw,42px);
+ color:var(--platform-ink); font-family:var(--platform-font);
+ min-width:0; overflow-wrap:anywhere;
+}
+.public-content-site [data-resource-detail] > :is(.learning-back,.design-back,.legal-back){
+ display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0; margin:0 0 12px;
+ text-decoration:none; font:500 14px/1.5 var(--platform-font);
+}
+[data-resource-detail] > :is(.learning-back,.design-back,.legal-back) .icon{width:17px; height:17px; transform:rotate(180deg)}
+[data-resource-detail] :is(.skill-detail-nav,.document-outline,.document-library) nav,
+[data-resource-detail] .document-outline{white-space:normal}
+[data-resource-detail] :is(.skill-detail-nav,.document-outline,.document-library) a{
+ display:flex; align-items:center; min-height:44px; color:var(--platform-muted); text-decoration:none;
+ border-radius:10px; padding:9px 12px; font-size:14px; line-height:1.6;
+}
+[data-resource-detail] :is(.skill-detail-nav,.document-outline,.document-library) a:hover{
+ color:var(--platform-ink); background:var(--platform-soft); text-decoration:none;
+}
+[data-resource-detail] :is(.skill-detail-nav,.document-outline,.document-library) a[aria-current]{
+ color:var(--platform-ink); background:var(--platform-accent-soft); font-weight:600;
+}
+[data-resource-detail] :is(.learning-heading .space-link,.product-section-heading>.space-link,.design-detail-actions>a){
+ display:inline-flex; justify-content:center; align-items:center; min-height:44px; gap:8px; padding:10px 18px;
+ border-radius:999px; border:1px solid var(--platform-line); font:550 14px/1.5 var(--platform-font);
+ text-decoration:none; color:var(--platform-ink); text-align:center;
+}
+[data-resource-detail] :is(.learning-heading .space-link,.design-detail-actions>a):hover{background:var(--platform-soft)}
+[data-resource-detail] :is(.space-link,.space-btn,.document-new) .icon{width:17px; height:17px; flex:none}
+[data-resource-detail] .design-copy{max-width:100%; flex-wrap:wrap; gap:8px}
+[data-resource-detail] .design-copy-status:empty{display:none}
+
+/* Match the priority of iavse-application's @scope rules for native controls. */
+@layer rbp{
+ .rbp-application.public-content-site .organic-main:has([data-resource-detail]){padding-inline:40px!important}
+ .rbp-application.public-content-site .organic-main:has(.document-reader,.resource-legal-frame){max-width:1440px!important}
+ .rbp-application [data-resource-detail] :is(.design-detail-heading,.learning-heading,.doc-reading-main>article>header,.product-section-heading) h1{
+  margin:0 0 12px!important; color:var(--platform-ink)!important;
+  font:700 var(--detail-heading)/1.28 var(--platform-font)!important; letter-spacing:-.035em!important; text-wrap:balance;
+ }
+ .rbp-application [data-resource-detail] :is(.skill-detail-body>section,.template-preview-notes,.design-detail-layout>aside,.design-source-note,.design-section-heading,.legal-information section)>h2{
+  font:650 var(--detail-section)/1.4 var(--platform-font)!important;
+ }
+ .rbp-application [data-resource-detail] :is(.learning-back,.design-back,.legal-back){
+  color:var(--platform-muted)!important; background:transparent!important; border:0!important;
+ }
+ .rbp-application [data-resource-detail] :is(.learning-back,.design-back,.legal-back):hover{color:var(--platform-accent)!important}
+ .rbp-application.public-content-site [data-resource-detail] :is(.space-btn,.space-btn.primary,.document-new,.design-copy button){
+  min-height:44px!important; border-radius:999px!important; box-shadow:none!important;
+ }
+ .public-content-site [data-resource-detail] :is(.design-copy .design-copy-trigger,.product-section-heading>.space-link,.design-detail-actions>a:first-child){
+  color:var(--platform-paper)!important; background:var(--platform-ink)!important; border-color:transparent!important;
+ }
+ .public-content-site [data-resource-detail] :is(.space-btn.primary,.design-copy .design-copy-trigger,.product-section-heading>.space-link,.design-detail-actions>a:first-child):hover:not(:disabled){
+  background:var(--platform-selected)!important; color:var(--platform-ink)!important;
+ }
+ .public-content-site [data-resource-detail] :is(.document-new,.design-secondary,.document-share .space-btn):hover:not(:disabled){
+  background:var(--platform-accent-soft)!important; border-color:var(--platform-accent-line)!important;
+ }
+ .public-content-site [data-resource-detail] :is(.document-library,.document-outline,.skill-detail-nav) a:focus-visible{
+  outline-offset:-2px!important;
+ }
+ @media(max-width:767px){
+  .rbp-application.public-content-site .organic-main:has([data-resource-detail]){padding-inline:18px!important; padding-top:14px!important}
+ }
+ @media(prefers-reduced-motion:reduce){
+  .public-content-site [data-resource-detail] :is(a,button,select){transition:none!important}
+ }
+}
+
+/* Skills */
+html[data-ui][data-color-mode] .public-content-site .skills-page.skill-detail{max-width:1080px; margin-inline:auto; padding:0 0 64px}
+.skill-detail .learning-heading{border-bottom:1px solid var(--platform-line)}
+.skill-detail .learning-heading>p{margin:0; text-wrap:pretty}
+.skill-detail .skill-detail-meta{gap:2px 18px; margin:10px 0 14px; font-size:13px; font-variant-numeric:tabular-nums}
+.skill-detail .skill-detail-meta a{display:inline-flex; align-items:center; min-height:44px; color:var(--platform-accent)}
+.skill-detail .skill-detail-meta>:first-child{font-weight:600; color:var(--platform-ink)}
+.skill-detail .learning-heading .space-actions{display:flex; flex-wrap:wrap; align-items:center; margin:0; gap:10px}
+.skill-detail .skill-detail-layout{grid-template-columns:210px minmax(0,1fr); margin:0; gap:clamp(30px,5vw,68px)}
+.skill-detail .skill-detail-nav{top:104px; padding:8px; max-height:calc(100svh - 150px); overflow:auto}
+.skill-detail .skill-detail-nav a:hover{background:var(--platform-accent-soft)}
+.skill-detail .skill-detail-nav a[aria-current]{background:var(--platform-selected)}
+.skill-detail .skill-detail-body>section{min-width:0}
+.skill-detail .skill-detail-body>section+section{margin-top:var(--detail-gap)}
+.skill-detail .skill-detail-body :is(p,dd,li){text-wrap:pretty}
+.skill-detail :is(.skill-feature-list,.skill-module-list) li::marker{color:var(--platform-accent)}
+.skill-detail :is(.skill-detail-source,.skill-install-guide,.skill-detail-related,.skill-audit-facts,.skill-module-list) a{
+ color:var(--platform-accent); display:flex; align-items:center; min-height:44px; width:fit-content; max-width:100%; gap:6px;
+}
+.skill-detail .skill-detail-related>a{width:100%; text-decoration:none}
+.skill-detail .skill-detail-related>a:hover{text-decoration:underline}
+.skill-detail :is(.skill-run-location,.skill-usage-example,.skill-import-note){padding:18px 22px}
+.skill-detail .skill-run-location{padding-block:12px}
+.skill-detail .skill-usage-example dt{font-size:14px}
+.skill-detail .skill-tool-badges{margin:16px 0}
+.skill-detail .skill-tool-badges li{background:var(--platform-soft); padding:5px 10px; border:0; font-size:14px}
+.skill-detail .skill-command-toolbar{flex-wrap:wrap; gap:4px 12px; padding:8px 12px 8px 18px}
+.skill-detail .skill-command-toolbar>span{font-weight:600; font-size:14px}
+.skill-detail .skill-command-toolbar button{cursor:pointer}
+.skill-detail .skill-command-toolbar button .icon{width:16px; height:16px}
+.skill-detail .skill-command :is(pre,.skill-prompt-text):focus-visible{outline:2px solid var(--platform-accent); outline-offset:-4px}
+@layer rbp{
+ .public-content-site .skill-detail .learning-heading{padding:0 0 var(--detail-gap)!important; margin:0 0 var(--detail-gap)!important}
+ .public-content-site .skill-detail .learning-heading>p{font-size:16px!important}
+ .public-content-site .skill-detail .skill-detail-body>section+section{border-top:1px solid var(--platform-line)!important; border-radius:0!important}
+ .public-content-site .skill-detail .skill-install-choice select{font-size:16px!important}
+ .public-content-site .skill-detail .skill-command-toolbar button{
+  background:var(--platform-paper)!important; color:var(--platform-ink)!important; border-radius:999px!important;
+ }
+ .public-content-site .skill-detail .skill-command-toolbar button:hover{background:var(--platform-selected)!important}
+ .public-content-site .skill-detail .skill-command-toolbar button:focus-visible{outline:2px solid var(--platform-accent)!important; outline-offset:-2px!important}
+ .public-content-site .skill-detail .skill-command-error{color:var(--red)!important}
+}
+@media(max-width:767px){
+ .skill-detail .skill-detail-layout{display:grid; grid-template-columns:minmax(0,1fr); gap:22px}
+ .skill-detail .skill-detail-nav{position:static; max-height:none; padding:0}
+ .skill-detail .skill-detail-nav nav{display:flex; gap:4px; flex-wrap:nowrap; overflow-x:auto; padding:0; border:0; scrollbar-width:thin}
+ .skill-detail .skill-detail-nav a{font-size:14px; white-space:nowrap; flex:none}
+ .skill-detail .skill-detail-meta{gap:0 14px; margin:6px 0 16px}
+ .skill-detail .skill-detail-meta>*{min-width:0}
+ .skill-detail .skill-detail-body .skill-module-list{grid-template-columns:minmax(0,1fr)}
+ .skill-detail .learning-heading .space-actions>a{padding-inline:14px; font-size:14px}
+ .skill-detail .skill-command-toolbar{padding:8px 12px}
+}
+
+/* UI design details. Keep the source preview at its native ratio. */
+html[data-ui][data-color-mode] body .public-content-site .design-studio.design-detail{padding:0 0 64px; --ds-panel:var(--platform-soft)}
+.design-detail .design-detail-heading{display:flex; align-items:center; margin:0 0 28px; gap:24px}
+.design-detail .design-detail-heading>div:first-child{min-width:0}
+.design-detail .design-detail-heading .template-kind{display:inline-block; font-size:13px; margin:0 0 10px; letter-spacing:0; font-weight:600}
+.design-detail .design-detail-heading p{max-width:68ch; font-size:16px}
+.design-detail .design-card-tags{gap:6px 12px; margin-top:14px}
+.design-detail .design-card-tags span{font-size:13px; color:var(--platform-muted); background:var(--platform-soft); border-radius:8px; padding:5px 10px}
+.design-detail.template-detail .design-detail-actions{flex-direction:row; justify-content:flex-end; gap:10px; min-width:min(100%,300px)}
+.design-detail .template-preview-section{margin:0; gap:var(--detail-gap)}
+.design-detail .template-preview-section>.design-card-preview{min-width:0; border:10px solid var(--platform-accent-soft); border-radius:16px; box-sizing:border-box}
+.design-detail .template-preview-section .design-preview-trigger>span{background:var(--platform-paper); color:var(--platform-ink); border-radius:999px; font-size:13px; padding:9px 14px; box-shadow:var(--platform-shadow)}
+.design-detail .template-preview-notes :is(p,li){font-size:15px}
+.design-detail .template-preview-notes li::marker{color:var(--platform-accent)}
+.design-detail .template-preview-notes>a,.design-detail .design-source-note>a,
+.design-detail .design-detail-layout>aside>a,.design-detail .template-classifications dd a{
+ display:inline-flex; align-items:center; min-height:44px; font-size:14px; color:var(--platform-accent)!important;
+}
+.design-detail .design-detail-layout{margin-top:var(--detail-gap); gap:var(--detail-gap); min-width:0}
+.design-detail .design-detail-layout>div{min-width:0; max-width:100%}
+.design-detail .design-detail-layout>aside :is(h2,p){margin:0}
+.design-detail .design-detail-layout>aside p{font-size:13px; margin-top:14px}
+.design-detail .design-detail-layout>aside h2{margin-bottom:20px}
+.design-detail .design-detail-layout>aside strong{display:block; margin-top:6px; font-size:14px; color:var(--platform-ink)}
+.design-detail .design-source-note{padding:clamp(18px,2.4vw,28px); border-radius:16px}
+.design-detail .design-section-heading{gap:14px; flex-wrap:wrap}
+.design-detail .design-detail-layout section+section{margin-top:var(--detail-gap)}
+.design-detail .template-classifications dl>div{align-items:baseline}
+.design-detail .template-classifications dd{gap:0 16px}
+.design-detail .design-prompt-text,.design-detail .design-prose pre{max-width:100%; padding:clamp(16px,2vw,24px)}
+@media(max-width:900px){
+ .design-detail .design-detail-heading{flex-direction:column; align-items:flex-start; gap:18px}
+ .design-detail.template-detail .design-detail-actions{justify-content:flex-start}
+}
+@media(max-width:767px){
+ .design-detail .template-preview-section{grid-template-columns:minmax(0,1fr); padding-bottom:24px}
+ .design-detail .design-detail-heading{margin-bottom:22px}
+ .design-detail .design-detail-heading p{font-size:15px}
+ .design-detail .design-detail-actions>a{padding-inline:14px}
+ .design-detail .design-detail-layout{display:block}
+ .design-detail .design-detail-layout>aside{display:grid; grid-template-columns:minmax(82px,30%) minmax(0,1fr); gap:8px 12px; align-items:center; margin-bottom:28px}
+ .design-detail .design-detail-layout>aside h2{grid-column:1/-1; margin:0 0 8px}
+ .design-detail .design-detail-layout>aside :is(p,strong){margin:0}
+ .design-detail .design-palette{display:flex; flex-flow:row wrap; gap:8px 12px; margin:0}
+ .design-detail .design-palette code{display:inline}
+ .design-detail .template-classifications dl>div{grid-template-columns:minmax(0,1fr); gap:2px}
+}
+
+[data-resource-detail] :is(.learning-heading,.doc-reading-main>article>header) h1{
+ display:flex; align-items:center; gap:clamp(12px,1.3vw,18px); --art-size:clamp(40px,4.1vw,56px);
+}
+[data-resource-detail] :is(.learning-heading,.doc-reading-main>article>header) h1>span:last-child{min-width:0}
+
+/* Desktop downloads use the same paper tabs as the resource directory. */
+.public-content-site .product-download-page{max-width:1040px; margin-inline:auto; padding:clamp(14px,3.5vw,52px) 0 64px}
+.product-download-page .product-downloads{padding:0}
+.product-download-page .product-section-heading p{font-size:16px; text-wrap:balance}
+.product-download-page .product-section-heading>.space-link{margin:0; min-height:46px; padding-inline:22px}
+.product-download-page .product-download-options{margin-top:var(--detail-gap)}
+.product-download-page .product-download-option{
+ --folder-paper:var(--platform-accent-soft);
+ display:flex; position:relative; isolation:isolate; flex-direction:column;
+ align-items:stretch; justify-content:flex-start; min-width:0; gap:12px;
+}
+.product-download-option:nth-child(2){--folder-paper:color-mix(in srgb,var(--platform-selected) 67%,var(--platform-paper))}
+.product-download-option::before{
+ content:""; position:absolute; inset:44px 0 0; background:var(--folder-paper); border-radius:0 18px 18px 18px; z-index:-1;
+}
+.product-download-option .download-folder-tab{
+ display:flex; align-items:center; gap:12px; margin:0; padding:12px 16px 5px 24px; position:relative;
+ min-height:46px; width:fit-content; border-radius:16px 0 0 0; background:var(--folder-paper);
+}
+.download-folder-tab::after{
+ content:""; position:absolute; top:0; left:calc(100% - 1px); width:52px; height:45px; background:inherit;
+ clip-path:path("M0 0H1C22 0 20 44 50 44H52V45H0Z");
+}
+.download-folder-tab svg{width:25px; height:25px; flex:none}
+.download-folder-content{
+ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+ flex:1; margin:0 14px 14px; padding:22px; background:var(--platform-paper); border-radius:12px;
+}
+.download-folder-content p{font-size:15px; margin:0}
+.download-folder-content .space-btn{display:inline-flex; align-items:center; justify-content:center; gap:10px; max-width:100%; white-space:normal}
+@layer rbp{
+ .public-content-site .product-download-page[data-resource-detail] .product-download-option{
+  background:transparent!important; border:0!important; padding:0!important;
+ }
+ .public-content-site .product-download-page .product-download-option h2{
+  font:650 23px/1.25 var(--platform-font)!important; margin:0!important;
+ }
+ .public-content-site .product-download-page .download-folder-content button:disabled{
+  color:var(--platform-muted)!important; border:0!important; background:var(--platform-soft)!important;
+  cursor:not-allowed; opacity:1!important;
+ }
+}
+@media(max-width:840px){
+ .product-download-page .product-download-options{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:767px){
+ .product-download-page .product-section-heading p{font-size:15px}
+ .product-download-page .product-section-heading>.space-link{margin-top:18px}
+ .product-download-page .download-folder-content{margin:0 10px 10px; padding:14px}
+ .product-download-page .download-folder-tab{padding-left:18px}
+}

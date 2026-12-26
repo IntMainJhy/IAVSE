@@ -8,6 +8,7 @@ import {useLocale} from './LocaleProvider';
 import {useResource} from './PageResources';
 import {useUnsaved} from './useUnsaved';
 import {Icon} from './Icons';
+import {BookOpen,Globe,Sparkles} from 'lucide-react';
 import {RichEditor} from './RichEditor';
 import {documentOutline} from '@/lib/document-outline.mjs';
 const names:Record<string,string>={docs:'文档',skills:'Skill',resources:'其他资源'};
@@ -22,7 +23,16 @@ export function CatalogPublisher({id='',kind='docs'}:{id?:string;kind?:string}){
  useEffect(()=>{if(scope!=='docs'||!dirty||!value.title.trim()||busy||autosaving||saved?.pending||saved?.status==='pending')return;const timer=setTimeout(()=>void commit(false,true),1600);return()=>clearTimeout(timer)},[scope,value,dirty,busy,autosaving,saved]);
  async function action(action:string){setBusy(true);setError('');try{const row=await post('/api/catalog/'+saved.id+'/action',{action,version:saved.version});setSaved(row);if(action==='withdraw'||!dirty){setValue({...blank(row.kind),...(row.draft||row.pending||row.published),kind:row.kind});setDirty(false)}setMessage(action==='withdraw'?'已撤回，可以继续编辑。':'已下架，社区分享同步停止公开。');mine.refresh()}catch(e:any){setError(e.message)}finally{setBusy(false)}}
  async function importFile(file:File){if(file.size>500000){setError('文档请控制在 500 KB 以内。');return}setBusy(true);setError('');try{const result=await post('/api/catalog/import',{name:file.name,text:await file.text()});patch({bodyHtml:result.bodyHtml,title:value.title||result.title});setMessage('文档已导入，请检查格式并保存草稿。')}catch(e:any){setError(e.message||'无法读取文件，请选择文本或 HTML 文档。')}finally{setBusy(false)}}
- if(auth.loading)return <div className="catalog-page"><p>{t('加载中…')}</p></div>;if(!auth.data?.user)return <div className="catalog-page"><h1>{t(headings[scope])}</h1><p>{t('登录后即可发布文档、Skill 和其他资源。')}</p><Link className="space-btn primary" href={'/login?next='+encodeURIComponent(catalogEditorUrl(scope,id))}>{t('登录')}</Link></div>;
+ if(auth.loading)return <div className="catalog-page"><p>{t('加载中…')}</p></div>;
+ if(!auth.data?.user){
+  const Symbol=scope==='docs'?BookOpen:scope==='skills'?Sparkles:Globe;
+  return <section className="publisher-intro">
+   <Symbol aria-hidden="true" size={30}/>
+   <h1>{t(headings[scope])}</h1><p>{t('登录后即可发布文档、Skill 和其他资源。')}</p>
+   <div><Link className="space-btn primary" href={'/login?next='+encodeURIComponent(catalogEditorUrl(scope,id))}>{t('登录')}</Link>
+    <Link href={'/resources?type='+scope}>{t('返回资源目录')}</Link></div>
+  </section>;
+ }
  if(id&&!record.data)return <div className="catalog-page"><p role={record.error?'alert':undefined}>{t(record.error||'加载中…')}</p>{record.error&&<button className="space-btn" onClick={record.refresh}>{t('重试')}</button>}</div>;
  if(id&&record.data?.kind!==scope)return <div className="catalog-page"><p>{t('此内容位于其他栏目。')}</p><Link className="space-link" href={catalogEditorUrl(record.data.kind,id)}>{t('前往所属栏目')}</Link></div>;
  const pending=saved?.status==='pending'||!!saved?.pending,outline=documentOutline(value.bodyHtml).headings;

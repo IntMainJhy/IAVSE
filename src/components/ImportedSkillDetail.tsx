@@ -3,16 +3,18 @@ import {serverI18n} from '@/lib/server-i18n';
 import {skillCategories,skillFilters,skillFilterHref} from '@/lib/skill-catalog.mjs';
 import {skillCollectionFilter} from '@/lib/skill-import-directory.mjs';
 import {SkillCopyBlock} from './SkillInstallation';
+import {CatalogArtwork} from './CatalogArtwork';
 import {Icon} from './Icons';
+import {SectionLinks} from './DocumentOutline';
 
 export async function ImportedSkillDetail({skill,query}:{skill:Record<string,any>;query:Record<string,string|string[]|undefined>}){
  const {t}=await serverI18n(),{category,q,tool}=skillFilters(query),collection=skillCollectionFilter(query);
  const back=skillFilterHref(category,q,tool,collection,Math.max(1,Number(query.page)||1)),type=skillCategories.find(item=>item.id===skill.category);
  const installable=skill.installCommand&&skill.licenseStatus==='verified';
- return <article className="skills-page skill-detail">
-  <Link className="learning-back" href={back}>← {t('返回 Skill 目录')}</Link>
-  <header className="learning-heading"><h1>{skill.name}</h1><p>{skill.summary}</p><div className="skill-detail-meta"><span>{t(type?.label||'Skill')}</span><span>{skill.repo}</span><span>{t('资料核对：{0}',[skill.provenance?.verifiedAt||skill.verifiedAt||''])}</span></div><div className="space-actions"><a className="space-btn primary" href={skill.sourceUrl} target="_blank" rel="noopener noreferrer">{t('查看原始 Skill')}<Icon name="link"/></a>{skill.installUrl&&<a className="space-link" href={skill.installUrl} target="_blank" rel="noopener noreferrer">{t('查看上游说明')} ↗</a>}</div></header>
-  <div className="skill-detail-layout"><aside className="skill-detail-nav"><nav aria-label={t('详情页目录')}><a href="#source">{t('来源与许可')}</a><a href="#installation">{t('安装与使用')}</a></nav></aside><div className="skill-detail-body">
+ return <article className="skills-page skill-detail" data-resource-detail="skill">
+  <Link className="learning-back" href={back}><Icon name="arrow"/>{t('返回 Skill 目录')}</Link>
+  <header className="learning-heading"><h1><CatalogArtwork id={skill.slug||skill.id} category={skill.category}/><span>{skill.name}</span></h1><p>{skill.summary}</p><div className="skill-detail-meta"><span>{t(type?.label||'Skill')}</span><span>{skill.repo}</span><span>{t('资料核对：{0}',[skill.provenance?.verifiedAt||skill.verifiedAt||''])}</span></div><div className="space-actions"><a className="space-btn primary" href={skill.sourceUrl} target="_blank" rel="noopener noreferrer">{t('查看原始 Skill')}<Icon name="link"/></a>{skill.installUrl&&<a className="space-link" href={skill.installUrl} target="_blank" rel="noopener noreferrer">{t('查看上游说明')} ↗</a>}</div></header>
+  <div className="skill-detail-layout"><aside className="skill-detail-nav"><nav aria-label={t('详情页目录')}><SectionLinks headings={[{id:'source',text:t('来源与许可')},{id:'installation',text:t('安装与使用')}]}/></nav></aside><div className="skill-detail-body">
    <section id="source"><h2>{t('来源与许可')}</h2><p className="skill-import-note">{skill.provenance?.note||t('此处提供用途索引；完整定义与使用条款由上游项目维护。')}</p><dl className="skill-audit-facts">
     <dt>{t('上游项目')}</dt><dd><a href={'https://github.com/'+skill.repo} target="_blank" rel="noopener noreferrer">{skill.repo} ↗</a></dd>
     <dt>{t('Skill 定义')}</dt><dd><a href={skill.sourceUrl} target="_blank" rel="noopener noreferrer">{skill.skillFile||(skill.kind==='collection'?'README.md':skill.path)||'SKILL.md'} ↗</a></dd>

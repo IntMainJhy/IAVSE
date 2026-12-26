@@ -22,9 +22,9 @@ export function DesignMedia({entry,large=false,eager=false}:{entry:DesignPreview
 }
 
 /** A directory passes one opener to every card and owns a single mounted dialog. */
-export function DesignPreviewCard({entry,onPreview,eager=false}:{entry:DesignPreviewItem;eager?:boolean;onPreview:(trigger:HTMLButtonElement)=>void}){
+export function DesignPreviewCard({entry,onPreview,eager=false,large=false}:{entry:DesignPreviewItem;eager?:boolean;large?:boolean;onPreview:(trigger:HTMLButtonElement)=>void}){
  const {t}=useLocale(),externalOnly=entry.previewPolicy==='external-only',experience=entry.websiteUrl||entry.previewUrl||entry.source.url;
- return <div className={'design-card-preview'+(externalOnly?' design-reference-only':'')}><DesignMedia entry={entry} eager={eager}/>{externalOnly&&!entry.image?<a className="design-original-link" href={experience} target="_blank" rel="noopener noreferrer">{t('在原站查看')} ↗</a>:<button type="button" className="design-preview-trigger" onClick={event=>onPreview(event.currentTarget)} aria-label={t(externalOnly?'查看界面':'打开预览')+' · '+entry.title} aria-haspopup="dialog"><span><Icon name="eye"/>{t(externalOnly?'查看界面':'打开预览')}</span></button>}</div>;
+ return <div className={'design-card-preview'+(externalOnly?' design-reference-only':'')}><DesignMedia entry={entry} eager={eager} large={large}/>{externalOnly&&!entry.image?<a className="design-original-link" href={experience} target="_blank" rel="noopener noreferrer">{t('在原站查看')} ↗</a>:<button type="button" className="design-preview-trigger" onClick={event=>onPreview(event.currentTarget)} aria-label={t(externalOnly?'查看界面':'打开预览')+' · '+entry.title} aria-haspopup="dialog"><span><Icon name="eye"/>{t(externalOnly?'查看界面':'打开预览')}</span></button>}</div>;
 }
 
 type PreviewViewport='fit'|'desktop'|'tablet'|'mobile';
@@ -52,5 +52,5 @@ export function DesignPreviewDialog({entry,onClose,returnFocus,directoryQuery}:{
 /** Standalone detail pages reuse the same on-demand preview without an idle iframe. */
 export function DesignQuickPreview({entry}:{entry:DesignPreviewItem}){
  const [open,setOpen]=useState(false),trigger=useRef<HTMLButtonElement|null>(null);
- return <><DesignPreviewCard entry={entry} onPreview={element=>{trigger.current=element;setOpen(true)}}/>{open&&<DesignPreviewDialog key={entry.slug} entry={entry} returnFocus={trigger.current} onClose={()=>setOpen(false)}/>}</>;
+ return <><DesignPreviewCard entry={entry} large onPreview={element=>{trigger.current=element;setOpen(true)}}/>{open&&<DesignPreviewDialog key={entry.slug} entry={entry} returnFocus={trigger.current} onClose={()=>setOpen(false)}/>}</>;
 }

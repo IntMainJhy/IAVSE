@@ -43,7 +43,17 @@ export function SiteAnnouncement(){
  if(!visible)return null;
  const label=locale==='zh'?'更新动态':locale==='ja'?'お知らせ':'Site updates';
  const closeLabel=locale==='zh'?'关闭公告':locale==='ja'?'お知らせを閉じる':'Dismiss announcement';
- const title=(text:string)=>text==='从资源目录开始，发现设计、工具与创作指南。'?(locale==='en'?'Explore designs, tools and practical guides.':locale==='ja'?'デザイン、ツール、制作ガイドを探そう。':text):text==='让作品与文字，有个自己的地方。'?(locale==='en'?'A place for your work and writing.':locale==='ja'?'作品と言葉に、自分だけの場所を。':text):text==='海风来信，重新认识 IAVSE。'?(locale==='en'?'A letter on the sea breeze. Meet IAVSE.':locale==='ja'?'海風の便り。IAVSE について。':text):text==='网站更新与公告将在这里发布。'?(locale==='en'?'Website news and updates will appear here.':locale==='ja'?'サイトの更新やお知らせをここでお届けします。':text):text;
+ const title=(text:string)=>{
+  if(locale==='zh')return text;
+  switch(text){
+   case '从资源目录开始，发现设计、工具与创作指南。':return locale==='en'?'Explore designs, tools and practical guides.':'デザイン、ツール、制作ガイドを探そう。';
+   case '让作品与文字，有个自己的地方。':return locale==='en'?'A place for your work and writing.':'作品と言葉に、自分だけの場所を。';
+   case '了解 IAVSE 的资源、社区与博客。':return locale==='en'?'Explore IAVSE resources, community and blogs.':'IAVSE のリソース、コミュニティ、ブログを紹介します。';
+   case '海风来信，重新认识 IAVSE。':return locale==='en'?'A letter on the sea breeze. Meet IAVSE.':'海風の便り。IAVSE について。';
+   case '网站更新与公告将在这里发布。':return locale==='en'?'Website news and updates will appear here.':'サイトの更新やお知らせをここでお届けします。';
+   default:return text;
+  }
+ };
  const close=(event:MouseEvent<HTMLButtonElement>)=>{
   const owner=event.currentTarget.closest('[data-site-chrome], [data-announcement-host]');
   const next=owner&&Array.from(owner.querySelectorAll<HTMLElement>('[data-site-brand],.iavse-header__brand')).find(node=>node.getClientRects().length&&!node.closest('[inert]')&&!node.matches(':disabled'));

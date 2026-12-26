@@ -1,11 +1,11 @@
 "use client";
 
 // Source: DavidHDev/rbp-portfolio @ 1581b9b8e5876f60e5eb844970747506980c4412.
-// IAVSE content adaptation; upstream layout and normal-motion values retained. See docs/licenses/RBP-Portfolio.txt.
+// IAVSE layout and viewport controls. The original physics values are retained. See docs/licenses/RBP-Portfolio.txt.
 
 
 import { Atom, Box, Braces, Code2, Layers3, MousePointer2, Move, RotateCcw, TextCursorInput, Triangle, Zap } from "lucide-react";
-import { useReducedMotion } from "motion/react";
+import { useAboutReducedMotion } from "./use-about-motion";
 import { aboutLabels } from "./copy";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 
@@ -18,7 +18,7 @@ type Chip = {
 };
 
 const CHIPS: Chip[] = [
-  { label: "React", slug: "react", bg: "#1FB6CB", fg: "#ffffff", icon: Atom },
+  { label: "React", slug: "react", bg: "#1FB6CB", fg: "#112335", icon: Atom },
   { label: "Next.js", slug: "nextjs", bg: "#1f1f1f", fg: "#ffffff", icon: Triangle },
   { label: "TypeScript", slug: "typescript", bg: "#2F74C0", fg: "#ffffff", icon: Braces },
   { label: "Motion", slug: "motion", bg: "#5b54ff", fg: "#ffffff", icon: Move },
@@ -42,8 +42,9 @@ type ChipState = {
 };
 
 export function Stack({ locale = "zh" }: { locale?: string }): ReactNode {
-  const quiet = useReducedMotion();
+  const quiet = useAboutReducedMotion();
   const labels = aboutLabels(locale);
+  const say = (zh: string, en: string, ja: string) => locale === "en" ? en : locale === "ja" ? ja : zh;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const measureRef = useRef<HTMLDivElement | null>(null);
   const chipRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -52,14 +53,14 @@ export function Stack({ locale = "zh" }: { locale?: string }): ReactNode {
   useEffect(() => {
     const container = containerRef.current;
     const measure = measureRef.current;
-    if (!container || !measure || quiet) return;
+    if (!container || !measure || quiet || !window.IntersectionObserver || !window.ResizeObserver) return;
 
     let cancelled = false;
     let cleanup: (() => void) | undefined;
 
     void (async () => {
-      const Matter = await import("matter-js");
-      if (cancelled) return;
+      const Matter = await import("matter-js").then(module => module.default).catch(() => null);
+      if (cancelled || !Matter) return;
 
       const {
         Engine,
@@ -75,7 +76,7 @@ export function Stack({ locale = "zh" }: { locale?: string }): ReactNode {
       const measureChildren = Array.from(measure.children) as HTMLElement[];
       const dims = measureChildren.map((el) => {
         const r = el.getBoundingClientRect();
-        return { w: Math.max(80, r.width), h: Math.max(28, r.height) };
+        return { w: r.width, h: r.height, left: el.offsetLeft, top: el.offsetTop };
       });
 
       let width = container.clientWidth;
@@ -110,13 +111,13 @@ export function Stack({ locale = "zh" }: { locale?: string }): ReactNode {
       World.add(world, [floor, leftWall, rightWall]);
 
       const states: ChipState[] = CHIPS.map((chip, i) => {
-        const dim = dims[i] ?? { w: 120, h: 36 };
-        const { w, h } = dim;
+        const { w, h, left, top } = dims[i];
         const halfW = w / 2;
         const minX = WALL_PAD + halfW + 4;
         const maxX = width - WALL_PAD - halfW - 4;
-        const x = minX + Math.random() * Math.max(1, maxX - minX);
-        const y = -80 - i * 60 - Math.random() * 120;
+        // Begin where the static labels were. Only an explicit reset drops them from above.
+        const x = resetKey ? minX + Math.random() * Math.max(1, maxX - minX) : left + halfW;
+        const y = resetKey ? -80 - i * 60 - Math.random() * 120 : top + h / 2;
         const body = Bodies.rectangle(x, y, w, h, {
           chamfer: { radius: CHIP_RADIUS },
           restitution: 0.35,
@@ -131,16 +132,10 @@ export function Stack({ locale = "zh" }: { locale?: string }): ReactNode {
 
       const mouse = Mouse.create(container);
 
-      const wheelTarget = mouse.element as HTMLElement & {
-        mousewheel?: EventListener;
-      };
-      if (wheelTarget.mousewheel) {
-        wheelTarget.removeEventListener("wheel", wheelTarget.mousewheel);
-        wheelTarget.removeEventListener(
-          "DOMMouseScroll",
-          wheelTarget.mousewheel
-        );
-      }
+      // Matter binds these handlers to the element. Let the wheel scroll the page,
+      // and release drag listeners when a reset reuses the same element.
+      const handlers = mouse as Matter.Mouse & Record<"mousewheel" | "mousemove" | "mousedown" | "mouseup", EventListener>;
+      container.removeEventListener("wheel", handlers.mousewheel);
 
       const mouseConstraint = MouseConstraint.create(engine, {
         mouse,
@@ -160,10 +155,10 @@ export function Stack({ locale = "zh" }: { locale?: string }): ReactNode {
       });
 
       const runner = Runner.create();
-      Runner.run(runner, engine);
-
       let raf = 0;
-      const tick = (): void => {
+      let visible = false;
+      const tick = (now: number): void => {
+        Runner.tick(runner, engine, now);
         for (let i = 0; i < states.length; i++) {
           const s = states[i];
           const el = chipRefs.current[i];
@@ -171,9 +166,19 @@ export function Stack({ locale = "zh" }: { locale?: string }): ReactNode {
           const { x, y } = s.body.position;
           el.style.transform = `translate3d(${x - s.width / 2}px, ${y - s.height / 2}px, 0) rotate(${s.body.angle}rad)`;
         }
+        if (!container.hasAttribute("data-live")) container.setAttribute("data-live", "");
         raf = requestAnimationFrame(tick);
       };
-      raf = requestAnimationFrame(tick);
+      const update = () => {
+        cancelAnimationFrame(raf);
+        if (visible && !document.hidden && !cancelled) raf = requestAnimationFrame(tick);
+      };
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        update();
+      });
+      observer.observe(container);
+      document.addEventListener("visibilitychange", update);
 
       const onResize = (): void => {
         const newW = container.clientWidth;
@@ -200,7 +205,16 @@ export function Stack({ locale = "zh" }: { locale?: string }): ReactNode {
       cleanup = () => {
         cancelAnimationFrame(raf);
         ro.disconnect();
-        Runner.stop(runner);
+        observer.disconnect();
+        container.removeAttribute("data-live");
+        for (const chip of chipRefs.current) chip?.style.removeProperty("transform");
+        document.removeEventListener("visibilitychange", update);
+        container.removeEventListener("mousemove", handlers.mousemove);
+        container.removeEventListener("mousedown", handlers.mousedown);
+        container.removeEventListener("mouseup", handlers.mouseup);
+        container.removeEventListener("touchmove", handlers.mousemove);
+        container.removeEventListener("touchstart", handlers.mousedown);
+        container.removeEventListener("touchend", handlers.mouseup);
         World.clear(world, false);
         Engine.clear(engine);
       };
@@ -213,31 +227,31 @@ export function Stack({ locale = "zh" }: { locale?: string }): ReactNode {
   }, [resetKey, quiet]);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-3 max-md:justify-center">
-        <h3 className="text-foreground text-[15px] font-semibold tracking-tight">
-          {labels.stack}
-        </h3>
-      </div>
-
-      <div className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 relative h-40 overflow-hidden rounded-4xl border sm:h-64" style={quiet ? { height: "auto", minHeight: 160 } : undefined}>
-        <button
+    <section className="about-stack" aria-labelledby="about-stack-title">
+      <h2 id="about-stack-title">{labels.stack}</h2>
+      <p>{say(
+        "我们用 Next.js 和 React 建站，用 Tiptap 写作，用 Matter.js 模拟标签碰撞。",
+        "We build pages with Next.js and React, use Tiptap for article editing and simulate collisions between the labels with Matter.js.",
+        "ページには Next.js と React、記事の編集には Tiptap、ラベルの衝突のシミュレーションには Matter.js を使っています。",
+      )}</p>
+      <div className="about-stack-scene">
+        {!quiet && <button
           type="button"
           onClick={() => setResetKey((k) => k + 1)}
           aria-label={labels.reset}
-          className="focus-ring border-foreground/8 bg-background text-foreground/70 hover:text-foreground absolute top-3 right-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-colors"
+          className="focus-ring"
         >
           <RotateCcw
             className="h-4 w-4"
             strokeWidth={2.25}
             aria-hidden="true"
           />
-        </button>
+        </button>}
 
         <div
           ref={measureRef}
           aria-hidden="true"
-          className="pointer-events-none invisible absolute top-0 left-0 flex flex-wrap gap-2"
+          className="about-stack-positions"
         >
           {CHIPS.map((chip) => (
             <ChipPill key={`m-${chip.label}`} chip={chip} />
@@ -246,8 +260,7 @@ export function Stack({ locale = "zh" }: { locale?: string }): ReactNode {
 
         <div
           ref={containerRef}
-          className="absolute inset-0 cursor-grab select-none"
-          style={quiet ? { touchAction: "auto", position: "relative", display: "flex", flexWrap: "wrap", gap: 8, padding: "56px 16px 16px" } : { touchAction: "none" }}
+          className="about-stack-positions about-stack-chips"
         >
           {CHIPS.map((chip, i) => (
             <div
@@ -256,15 +269,13 @@ export function Stack({ locale = "zh" }: { locale?: string }): ReactNode {
                 chipRefs.current[i] = el;
               }}
               data-stack-chip
-              className="pointer-events-none absolute top-0 left-0 will-change-transform"
-              style={quiet ? { position: "relative", transform: "none" } : { transform: "translate3d(-9999px, -9999px, 0)" }}
             >
               <ChipPill chip={chip} />
             </div>
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 

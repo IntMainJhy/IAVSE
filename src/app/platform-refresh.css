@@ -19,8 +19,7 @@
  --motion-ease:cubic-bezier(.22,1,.36,1);
 }
 /* PortfolioRuntime places the public shell beside the route content. */
-body:has(> .iavse-platform-shell[data-site-chrome=platform]),
-.iavse-platform-shell[data-iavse-platform=public]{
+body:has(> .iavse-platform-shell:is([data-iavse-platform=public],[data-iavse-platform=home])){
  --platform-ink:#222844;
  --platform-muted:#545c79;
  --platform-accent:#494fb7;
@@ -36,7 +35,7 @@ body:has(> .iavse-platform-shell[data-site-chrome=platform]),
  --platform-lime-soft:var(--platform-accent-soft);
  --platform-lime-line:var(--platform-accent-line);
 }
-:is(.iavse-platform-shell[data-site-chrome=platform],.iavse-platform-shell[data-iavse-platform=public],#design-directory,.catalog-library-page){
+:is(.iavse-platform-shell[data-site-chrome=platform],.iavse-platform-shell[data-iavse-platform=public],.rbp-surface:has(.rbp-native.public-content-site,.rbp-native.public-auth-site),#design-directory,.catalog-library-page){
  --iavse-foreground:var(--platform-ink);
  --iavse-secondary:var(--platform-muted);
  --iavse-border:var(--platform-line);

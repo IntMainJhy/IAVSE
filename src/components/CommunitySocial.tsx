@@ -9,6 +9,7 @@ import {CatalogSearch} from '@/components/CatalogSearch';
 import {useRouter} from 'next/navigation';
 import {post} from '@/lib/client';
 import {FeedAvatar} from './FeedAvatar';
+import {Icon} from './Icons';
 import {FeedPost} from './CommunityFeed';
 import {FollowButton} from './CommunityActions';
 import {type Doc,CommunityBackBar,Empty,Notice,PolicyLinks,Loading,Retry,primary,secondary,date,useResource,useSocialRefresh,Badge} from './CommunityUI';
@@ -24,11 +25,24 @@ function MemberCard({initial,user}:{initial:Doc;user:Doc|null}){const {t:tr}=use
 export function MemberDirectory({user,query}:{user:Doc|null;query:Doc}){const {t:tr}=useLocale();
  const[page,setPage]=useState(1),r=useResource('/api/community/members?'+new URLSearchParams({q:String(query.q||''),page:String(page)}));
  useSocialRefresh(r.refresh);
- return <div className="feed-workspace-layout community-member-directory"><section className="feed-workspace-main" aria-busy={r.refreshing}><div className="community-heading"><div><h1>{tr("发现社区成员")}</h1></div></div><Form action="/community/members" className="community-member-search page-search-toolbar" role="search"><CatalogSearch className="page-search-control" value={String(query.q||'')} label={tr("搜索成员")} placeholder={tr("搜索成员昵称")}/></Form>{r.loading?<Loading/>:r.error?<Retry error={r.error} refresh={r.refresh}/>:<>{r.data.items.length?r.data.items.map((person:Doc)=><MemberCard key={person.id} initial={person} user={user}/>):<Empty title={tr("暂时没有找到这位成员")}>{tr("换一个昵称试试。")}</Empty>}<Pager data={r.data} setPage={setPage}/></>}</section></div>;
+ return <div className="feed-workspace-layout community-member-directory">
+  <section className="feed-workspace-main" aria-busy={r.refreshing}>
+   <header className="community-member-heading">
+    <h1>{tr("发现社区成员")}</h1>
+    <Form action="/community/members" className="community-member-search" role="search">
+     <CatalogSearch value={String(query.q||'')} label={tr("搜索成员")} placeholder={tr("搜索成员昵称")}/>
+    </Form>
+   </header>
+   {r.loading?<Loading/>:r.error?<Retry error={r.error} refresh={r.refresh}/>:<>
+    {r.data.items.length?r.data.items.map((person:Doc)=><MemberCard key={person.id} initial={person} user={user}/>):<Empty title={tr("暂时没有找到这位成员")}>{tr("换一个昵称试试。")}</Empty>}
+    <Pager data={r.data} setPage={setPage}/>
+   </>}
+  </section>
+ </div>;
 }
 export function MemberProfile({id,user}:{id:string;user:Doc|null}){const {t:tr,locale}=useLocale(),profile=useResource('/api/community/members/'+encodeURIComponent(id)),data=profile.data;
  useSocialRefresh(profile.refresh);
- return <div className="feed-workspace-layout community-profile-page"><section className="feed-workspace-main"><CommunityBackBar label={tr('社区名片')} href="/community/members" backLabel={tr('返回成员列表')}/>{profile.loading?<Loading/>:profile.error?<Retry error={profile.error} refresh={profile.refresh}/>:<><header className="community-profile-header"><FeedAvatar name={data.name} avatarId={data.avatarId} className="community-profile-avatar"/><div><h1>{data.name}<SiteOwnerBadge siteOwner={data.siteOwner}/></h1><p>{data.joined?tr('{0} 加入社区',[localeDate(data.joined,locale,true)]):tr('社区成员')}</p></div>{user?.id!==id&&<FollowButton person={data} user={user} onSaved={profile.refresh}/>}</header><div className="community-intro-card"><p className="homepage-eyebrow">{tr('自我介绍')}</p><p>{data.introTranslations?.[locale]||data.intro||tr('这位成员还没有填写公开简介。')}</p>{data.blog&&<Link className={primary} href={data.blog}>{tr('了解完整的我')} ↗</Link>}{user?.id===id&&<Link className={secondary} href="/workspace/blog">{tr('编辑我的主页')}</Link>}</div></>}</section></div>;
+ return <div className="feed-workspace-layout community-profile-page"><section className="feed-workspace-main"><CommunityBackBar label={tr('社区名片')} href="/community/members" backLabel={tr('返回成员列表')}/>{profile.loading?<Loading/>:profile.error?<Retry error={profile.error} refresh={profile.refresh}/>:<><header className="community-profile-header"><FeedAvatar name={data.name} avatarId={data.avatarId} className="community-profile-avatar"/><div><h1>{data.name}<SiteOwnerBadge siteOwner={data.siteOwner}/></h1><p>{data.joined?tr('{0} 加入社区',[localeDate(data.joined,locale,true)]):tr('社区成员')}</p></div>{user?.id!==id&&<FollowButton person={data} user={user} onSaved={profile.refresh}/>}</header><div className="community-intro-card"><p className="homepage-eyebrow">{tr('自我介绍')}</p><p>{data.introTranslations?.[locale]||data.intro||tr('这位成员还没有填写公开简介。')}</p>{data.blog&&<Link className={primary} href={data.blog}>{tr('了解完整的我')}<Icon name="arrow"/></Link>}{user?.id===id&&<Link className={secondary} href="/workspace/blog">{tr('编辑我的主页')}</Link>}</div></>}</section></div>;
 }
 
 export function CommentThread({postId,user,config}:{postId:string;user:Doc|null;config:Doc}){const {t:tr,locale}=useLocale();

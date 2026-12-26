@@ -16,7 +16,7 @@
 @layer rbp{
  html[data-ui] .catalog-library-page .collection-heading h1{margin:0!important;font:650 32px/1.35 var(--platform-font)!important}
  html[data-ui] .catalog-library-page .collection-group-title h2{margin:0!important;font:600 19px/1.5 var(--platform-font)!important}
- html[data-ui] .catalog-library-page .collection-sheet :is(h2,h3){margin:0!important;font:620 19px/1.38 var(--platform-font)!important}
+ html[data-ui] .catalog-library-page .collection-sheet :is(h2,h3){margin:0!important;font:640 19px/1.32 var(--platform-font)!important}
  html[data-ui] .catalog-library-page .catalog-result-info p{color:var(--platform-muted)!important;margin:0!important}
 }
 .catalog-library-page .collection-heading h1{
@@ -99,31 +99,34 @@ html[data-ui] .catalog-library-page .catalog-filters nav>a:focus-visible{outline
 }
 .collection-tab svg,.skill-card-bottom svg,.collection-arrow{flex:none}
 .collection-sheet{
- position:relative;display:flex;flex:1;flex-direction:column;margin:0 9px 9px;padding:18px 19px 15px;gap:10px;
+ position:relative;display:flex;flex:1;flex-direction:column;margin:0 9px 9px;padding:18px 19px;gap:12px;
  background:var(--platform-paper);border-radius:11px;box-shadow:0 3px 12px rgb(36 39 84 / .06);
 }
 .library-card-heading,.skill-card-title a{display:flex;align-items:center;gap:12px}
 html[data-ui] .catalog-library-page .collection-sheet :is(h2,h3){
- color:var(--platform-ink);letter-spacing:-.018em;text-wrap:pretty;
+ color:var(--platform-ink);letter-spacing:-.018em;text-wrap:balance;
 }
 html[data-ui] .catalog-library-page .collection-sheet p{
- margin:0;color:var(--platform-muted);font:400 14px/1.72 var(--platform-font);text-wrap:pretty;
+ margin:0;color:var(--platform-muted);font:400 14px/1.63 var(--platform-font);text-wrap:pretty;
  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
 }
-.collection-arrow{margin-left:auto}
-.library-card-mark,.library-card-heading img{flex:none;width:42px;height:42px;border-radius:12px;object-fit:cover}
-.library-card-mark{display:grid;place-items:center;background:var(--folder-paper);font:600 19px/1.2 Georgia,serif;letter-spacing:-.05em}
-.library-card-source{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:4px;color:var(--platform-muted);font-size:12px}
-html[data-ui] .catalog-library-page .catalog-shelf--resources .collection-sheet p{text-wrap:balance}
-.catalog-shelf--docs .collection-sheet p{-webkit-line-clamp:2}
+.collection-arrow{
+ margin-left:auto;width:28px;height:28px;padding:5px;border-radius:50%;
+ background:var(--platform-soft);color:var(--platform-muted);stroke-width:1.8;
+}
+.library-card-identity,.skill-card-title a>span:not(.catalog-artwork){min-width:0}
+.library-card-source{display:flex;align-items:center;gap:5px;margin-top:4px;font:450 12px/1.45 var(--platform-font);color:var(--platform-muted)}
+.library-card-source>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.library-sections{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.library-sections::before{content:"";width:3px;height:3px;background:currentColor;border-radius:50%;margin-inline:2px}
 .catalog-shelf--docs .collection-tab{gap:9px}
-.skill-card-mark{display:flex;margin-left:-4px}
-.skill-card-mark svg{width:24px;height:24px;stroke-width:2.5}
+.catalog-resource-card .collection-sheet{gap:14px}
+.catalog-library-page .collection-file:is(:hover,:focus-within) .collection-arrow{color:var(--platform-ink);background:var(--folder-paper)}
 .skill-card-featured{position:absolute;right:12px;top:3px;display:inline-flex;align-items:center;gap:4px;font:550 12px/1.5 var(--platform-font);color:var(--platform-accent)}
 .skill-tool-card .collection-sheet{padding-bottom:0}
-.skill-card-title a{color:inherit;text-decoration:none}
+.skill-card-title a{color:inherit;text-decoration:none;min-height:44px}
 .skill-card-title a::after{content:"";position:absolute;inset:0;border-radius:11px}
-.skill-card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.skill-card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto;padding-top:1px}
 .skill-card-tags>span{padding:4px 8px;color:var(--platform-muted);background:var(--platform-soft);font:500 12px/1.4 var(--platform-font);border-radius:6px}
 .skill-card-tags>span[title]{position:relative;cursor:help}
 .skill-card-tags>span[data-selected]{background:var(--platform-selected);color:var(--platform-ink)}
@@ -142,7 +145,8 @@ html[data-ui] .catalog-library-page .catalog-shelf--resources .collection-sheet 
 .catalog-library-page .skill-pagination a:hover{background:var(--platform-accent-soft)}
 .catalog-library-page .collection-file:focus-visible,.skill-card-title a:focus-visible::after{outline:2px solid var(--platform-accent);outline-offset:-3px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
- .collection-sheet,.collection-arrow{transition:transform 180ms ease}
+ .collection-sheet,.collection-arrow,.catalog-artwork>svg{transition:transform 240ms var(--motion-ease),background-color 240ms var(--motion-ease)}
+ .collection-file:hover .catalog-artwork>svg{transform:rotate(-5deg) scale(1.04)}
  .collection-file:hover .collection-sheet{transform:translateY(-3px)}
  .collection-file:hover .collection-arrow{transform:translateX(3px)}
  .catalog-shelf--resources .collection-file:hover .collection-arrow{transform:translate(2px,-2px)}
@@ -150,6 +154,14 @@ html[data-ui] .catalog-library-page .catalog-shelf--resources .collection-sheet 
 @supports(content-visibility:auto){
  .skill-tool-card{content-visibility:auto;contain-intrinsic-block-size:auto 266px}
  .catalog-resource-card{content-visibility:auto;contain-intrinsic-block-size:auto 210px}
+}
+@media(min-width:1121px){
+ .catalog-resource-card .catalog-artwork{align-self:flex-start}
+ .catalog-resource-card .library-card-heading{align-items:flex-start}
+ .catalog-resource-card .collection-arrow{margin-top:9px}
+ @layer rbp{
+  html[data-ui] .catalog-library-page .catalog-shelf--docs .collection-sheet h3{font-size:clamp(17px,1.31vw,19px)!important}
+ }
 }
 @media(max-width:1120px){
  .catalog-library-page :is(.skill-tool-grid,.catalog-shelf){grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -179,7 +191,11 @@ html[data-ui] .catalog-library-page .catalog-shelf--resources .collection-sheet 
  .collection-group{margin:15px 0 24px}
  .collection-group-title{margin-bottom:10px}
  .catalog-library-page :is(.skill-tool-grid,.catalog-shelf){gap:16px}
- .collection-sheet{margin:0 7px 7px;padding:14px 15px 12px;gap:8px}
+ .collection-sheet{margin:0 7px 7px;padding:14px 15px;gap:9px;--art-size:40px}
+ .catalog-resource-card .collection-sheet{gap:10px}
+ .library-card-heading,.skill-card-title a{gap:10px}
+ .library-card-source{margin-top:3px}
+ .collection-arrow{width:25px;height:25px;padding:4px}
  .skill-card-bottom{gap:10px}
  .skill-card-tags>span{padding:4px 6px;font-size:11px}
 }
@@ -190,6 +206,12 @@ html[data-ui] .catalog-library-page .catalog-shelf--resources .collection-sheet 
 @media(max-width:360px){
  .catalog-library-page .collection-share{padding:0 11px;font-size:12px}
  .collection-share svg{display:none}
+ .collection-sheet{--art-size:34px;padding-inline:12px}
+ .skill-card-title a,.library-card-heading{gap:8px}
+ .collection-arrow{width:20px;height:20px;padding:1px;background:none}
+ @layer rbp{
+  html[data-ui] .catalog-library-page .collection-sheet :is(h2,h3){font-size:16px!important}
+ }
  @layer rbp{
   html[data-ui] .catalog-library-page .collection-heading h1{font-size:22px!important}
  }
@@ -197,6 +219,7 @@ html[data-ui] .catalog-library-page .catalog-shelf--resources .collection-sheet 
 @media(max-width:767px) and (max-height:680px){
  .collection-heading{margin-bottom:4px}
  .collection-results{margin-bottom:0}
- .skill-tool-card .collection-sheet{padding-top:10px;gap:6px}
+ .skill-tool-card .collection-sheet{padding-top:9px;gap:5px}
+ .skill-card-title a{min-height:var(--art-size)}
  html[data-ui] .catalog-library-page .skill-tool-card p.skill-card-summary{-webkit-line-clamp:2;line-height:1.55}
 }

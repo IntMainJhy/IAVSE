@@ -19,6 +19,7 @@ import {CatalogNavigation} from './CatalogNavigation';
 import {ArrowRight,ArrowUpRight,Globe,BookOpen,Sparkles} from 'lucide-react';
 import {websitePicks} from '@/lib/creator-picks.mjs';
 import {DirectoryFacet} from './DirectoryFacet';
+import {CatalogArtwork} from './CatalogArtwork';
 import {catalogCardIdentity} from '@/lib/catalog-card-presentation.mjs';
 import '@/app/catalog-collection.css';
 const referenceIds=new Set(resourceWebsites.map(item=>item.id));
@@ -45,13 +46,17 @@ export async function CatalogCards({items,kind='docs'}:{items:any[];kind?:string
     <span className="collection-tab"><Glyph size={16} aria-hidden="true"/>{kind==='docs'?String(index+1).padStart(2,'0'):t(catalogCategoryLabel(item.category||catalogNames[kind]))}</span>
     <div className="collection-sheet">
      <div className="library-card-heading">
-      {item.coverId?<img src={'/media/'+item.coverId} alt="" width={42} height={42} loading="lazy"/>:kind!=='docs'&&<span className="library-card-mark" aria-hidden="true">{identity.mark}</span>}
-      <h3>{reference?t(item.title):item.title}</h3>
+      <CatalogArtwork id={item.id} category={item.category} mark={kind==='resources'?identity.mark:undefined} coverId={item.coverId}/>
+      <div className="library-card-identity">
+       <h3>{reference?t(item.title):item.title}</h3>
+       <div className="library-card-source"><span>{identity.hostname||item.authorName||'IAVSE'}</span>
+        {kind==='docs'&&item.sectionCount>0&&<span className="library-sections">{t('{0} 节',[item.sectionCount])}</span>}
+        <SiteOwnerBadge siteOwner={item.authorSiteOwner} compact/></div>
+      </div>
       <Arrow className="collection-arrow" size={20} aria-hidden="true"/>
      </div>
      <p>{reference?t(item.summary):item.summary}</p>
      {item.supportedTools?.length>0&&<ul className="shared-tools">{item.supportedTools.map((tool:string)=><li key={tool}>{tool}</li>)}</ul>}
-     <div className="library-card-source"><span>{identity.hostname||item.authorName||'IAVSE'}</span><SiteOwnerBadge siteOwner={item.authorSiteOwner} compact/></div>
     </div>
    </Link>
   </article>

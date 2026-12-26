@@ -13,10 +13,12 @@ import {notFound} from 'next/navigation';
 import {localizeContent,localizeProfile} from '@/lib/content-locales.mjs';
 import {getConfig, publicContent, publicBySlug, fileInfo} from '@/lib/db.mjs';
 import {Icon} from './Icons';
+import {FolderOpen} from 'lucide-react';
 import {Tracker, TrackedLink} from './Tracker';
 
 import {SiteFrame} from './rbp/layout/site-frame';
 import {AboutPage as PortfolioAbout} from './rbp/AboutPage';
+import '@/app/public-sections.css';
 import {ResumePrint} from './ResumePrint';
 
 type Doc = Record<string, any>;
@@ -70,8 +72,8 @@ async function Timeline({profile, limit = 200}: {profile: Doc, limit?: number}) 
     <div>{x.type && <span className="organic-note">{x.type}</span>}<h3>{x.title}</h3><p className="organic-body-copy">{x.description}</p></div>
   </article>)}</div>;
 }
-async function Empty({title = '这一页，等下一次更新', text = '内容正在慢慢整理。也可以先从我的经历开始了解。', href = '/about', action = '去认识我'}: {title?: string, text?: string, href?: string, action?: string}) {const {t:tr}=await serverI18n();
-  return <div className="organic-empty"><span className="organic-empty-leaf" aria-hidden="true"/><h2>{tr(title)}</h2><p>{tr(text)}</p><TextLink href={href}>{tr(action)}</TextLink></div>;
+async function Empty({title = '这一页，等下一次更新', text = '这里暂时没有公开内容。可以先去资源目录看看。', href = '/resources', action = '资源目录'}: {title?: string, text?: string, href?: string, action?: string}) {const {t:tr}=await serverI18n();
+  return <div className="organic-empty"><FolderOpen className="public-empty-folder" size={42} aria-hidden="true"/><h2>{tr(title)}</h2><p>{tr(text)}</p><TextLink href={href}>{tr(action)}</TextLink></div>;
 }
 async function ProfileLinks({profile}: {profile: Doc}) {const {t:tr}=await serverI18n();
   return <div className="organic-profile-links">
@@ -117,7 +119,7 @@ async function Career({profile, site, projects}: {profile: Doc, site: Doc, proje
   {profile.skills?.length>0&&<section className="resume-section"><h2>{tr('技能')}</h2><ul className="resume-skills">{profile.skills.map((skill:string)=><li key={skill}>{skill}</li>)}</ul></section>}
   {experiences.length>0&&<section className="resume-section"><h2>{tr('教育与实践经历')}</h2>{experiences.map((item:Doc)=><article className="resume-entry" key={item.id}><div className="resume-entry-title"><h3>{item.title}</h3><p>{item.start?.replaceAll('-','.')} — {item.end?item.end.replaceAll('-','.'):tr('至今')}</p></div>{item.type&&<p className="resume-entry-type">{item.type}</p>}{item.description&&<p className="resume-description">{item.description}</p>}</article>)}</section>}
   {selected.length>0&&<section className="resume-section"><h2>{tr('精选项目与本人贡献')}</h2>{selected.map(item=><article className="resume-entry" key={item.id}><div className="resume-entry-title"><h3>{item.title}</h3><Link href={hrefFor('projects',item.slug)}>{tr('查看项目')} </Link></div>{item.summary&&<p className="resume-description">{item.summary}</p>}<dl className="resume-contributions">{[['role','我的角色'],['contribution','本人贡献'],['outcome','成果与收获']].filter(([key])=>item[key]).map(([key,label])=><div key={key}><dt>{tr(label)}</dt><dd>{item[key]}</dd></div>)}</dl>{item.tags?.length>0&&<p className="resume-project-tags">{item.tags.join(' · ')}</p>}</article>)}</section>}
-  <footer className="resume-footnote"><Link href="/about">{tr('完整个人介绍')} </Link><Link href="/projects">{tr('全部作品')} </Link></footer></article></div>;
+  <footer className="resume-footnote"><Link href="/about">{tr('关于 IAVSE')} </Link><Link href="/projects">{tr('全部作品')} </Link></footer></article></div>;
 }
 async function Detail({type, slug}: {type: string, slug: string}) {const {t:tr,locale}=await serverI18n();
   const item = localizeContent(publicBySlug(type, slug),locale) as Doc | null;
@@ -153,9 +155,9 @@ async function Collection({type, projects, articles, resources, taxonomy, query}
   const filtered = all.filter(item => (!q || (item.title + ' ' + item.summary).toLowerCase().includes(q.toLowerCase())) && (!category || item.category === category) && (!tag || item.tags.includes(tag)) && (!resourceType || item.kind === resourceType));
   const pages = Math.max(1, Math.ceil(filtered.length / 12)), page = Math.min(pages, Math.max(1, Math.floor(Number(query.page)) || 1)), items = filtered.slice((page - 1) * 12, page * 12);
   const pageUrl = (n: number) => '?' + new URLSearchParams({q, category, tag, type: resourceType, page: String(n)});
-  const [title, emphasis] = type === 'projects' ? ['项目与作品，', '把想法落在实处。'] : type === 'articles' ? ['随手记下，', '让思考慢慢扎根。'] : ['好用的资源，', '也想分享给你。'];
+  const title = type === 'projects' ? '项目与作品' : type === 'articles' ? '文章' : '资源目录';
   return <div className={'catalog-page catalog-'+type}>
-    <header className="organic-page-heading"><h1>{tr(title)}<em>{tr(emphasis)}</em></h1>{type==='resources'&&<><p>{tr('工具、模板、素材与实用网站，集中收在这里。')}</p><nav className="resource-shortcuts" aria-label={tr('资源入口')}><Link href="/docs">{tr('教程与文档')}<Icon name="link"/></Link><Link href="/skills">Skill<Icon name="link"/></Link></nav></>}</header>
+    <header className="organic-page-heading"><h1>{tr(title)}</h1>{type==='resources'&&<><p>{tr('工具、模板、素材与实用网站，集中收在这里。')}</p><nav className="resource-shortcuts" aria-label={tr('资源入口')}><Link href="/docs">{tr('教程与文档')}<Icon name="link"/></Link><Link href="/skills">Skill<Icon name="link"/></Link></nav></>}</header>
     <Form className="organic-filters page-search-toolbar" action={'/'+type}>
       <CatalogSearch className="page-search-control" value={q} label={tr("搜索内容")} placeholder={type === 'resources' ? tr("找找资源名称、用途或关键词") : tr("搜索标题或摘要")} submit={false}/>
       <div className="organic-filter-row"><label className="organic-visually-hidden" htmlFor="public-category">{tr("分类")}</label><select key={category} className={input} id="public-category" name="category" defaultValue={category}><option value="">{tr("全部分类")}</option>{taxonomy.categories.map((x: string) => <option key={x} value={x}>{tr(x)}</option>)}</select>

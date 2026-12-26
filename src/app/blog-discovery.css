@@ -1,58 +1,68 @@
-/* Hallmark · redesign: full · scope: app · theme: white / ink / lime · surface: absolute · v2.0.0 */
-/* Critique: the retained 3D scene invites exploration; the searchable directory stays complete. */
-html:root[data-ui][data-color-mode] body .blog-spaces-page.blog-directory-page{width:min(1400px,calc(100% - 80px));padding-top:64px;--creator-ink:var(--platform-ink);--creator-muted:var(--platform-muted);--creator-line:var(--platform-line)}
-.blog-directory-page .blog-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:32px;margin-bottom:40px}
-.blog-directory-page .blog-directory-heading h1{font:650 clamp(28px,3.2vw,44px)/1.4 var(--platform-font);letter-spacing:-.035em;overflow-wrap:break-word;min-width:0}
-.blog-directory-page .blog-directory-heading p{font-size:16px;line-height:1.8;margin-top:16px;max-width:48ch}
-html:root[data-ui][data-color-mode] body .blog-directory-page .blog-directory-create{border-radius:999px;min-height:48px;padding:12px 24px;border-color:var(--platform-ink);background:var(--platform-ink);color:var(--platform-paper);font:500 15px/1.5 var(--platform-font);transition:background-color var(--motion-short) ease,color var(--motion-short) ease,transform var(--motion-fast) ease}
-html:root[data-ui][data-color-mode] body .blog-directory-page .blog-directory-create:hover{background:var(--platform-lime);color:var(--platform-ink);border-color:var(--platform-lime)}
-.blog-discovery-gallery{position:relative;isolation:isolate;border:1px solid var(--platform-line);border-radius:24px;background:var(--platform-soft);padding:24px 20px 24px;margin-bottom:64px}
-.blog-discovery-caption{position:relative;z-index:1;display:flex;align-items:center;gap:16px;padding:0 8px;pointer-events:none}
-.blog-discovery-caption h2{margin:0;font:600 15px/1.5 var(--platform-font)}
-.blog-discovery-caption>span{font-size:13px;color:var(--platform-muted)}
-.blog-discovery-gallery .blog-gallery{margin-top:-24px;padding-bottom:0}
-.blog-discovery-gallery .blog-gallery[data-mode=spatial] .blog-gallery-exhibits{height:clamp(510px,60vh,650px)}
-.blog-discovery-gallery .gallery-current{margin-bottom:12px}
-.blog-discovery-gallery .gallery-authors>button[aria-pressed=true]{background:var(--platform-lime);border-color:var(--platform-lime-line)}
-.blog-discovery-gallery .gallery-view-tools>button{font-size:13px}
-.blog-discovery-note{max-width:90ch;margin:12px auto 0;color:var(--platform-muted);font-size:12px;line-height:1.8;text-align:center}
-.blog-directory-listing{max-width:1120px;margin:0 auto;scroll-margin-top:110px}
-.blog-directory-page .blog-directory-search{gap:12px;margin-bottom:32px}
-.blog-directory-page .blog-directory-search-field{border-radius:999px;padding-inline:20px}
-.blog-directory-page .blog-directory-search input{min-height:52px;font-size:16px}
-.blog-directory-page .blog-directory-search>button{border-radius:999px;padding-inline:28px;font-size:15px}
-.blog-directory-page .blog-directory-search>button:hover{background:var(--platform-lime);border-color:var(--platform-lime);color:var(--platform-ink)}
-.blog-directory-page .blog-directory-section-heading h2{font-size:20px}
-.blog-directory-page .blog-directory-count{border:0;border-radius:999px;background:var(--platform-soft);font-size:13px;min-width:28px;min-height:28px}
-.blog-directory-page .blog-directory-grid{gap:20px}
-.blog-directory-page .blog-directory-card{min-height:230px;padding:28px;border-radius:18px;gap:20px;transition:transform var(--motion-short) var(--motion-ease),border-color var(--motion-short) ease,box-shadow var(--motion-short) ease}
-.blog-directory-page .blog-directory-card:is(:hover,:focus-visible){transform:translateY(-3px);border-color:var(--platform-lime-line);background:var(--platform-paper);box-shadow:var(--platform-shadow)}
-.blog-directory-page .blog-directory-intro{font-size:15px}
-.blog-directory-page .blog-directory-card-footer{font-size:14px}
-.blog-directory-page .blog-directory-card-footer>.icon{transition:transform var(--motion-short) var(--motion-ease)}
-.blog-directory-page .blog-directory-card:is(:hover,:focus-visible) .blog-directory-card-footer>.icon{transform:translateX(4px)}
-.blog-directory-page .blog-directory-empty{padding:44px 24px;border-radius:18px}
-.blog-directory-page :is(a,button,summary):focus-visible{outline:2px solid var(--platform-ink);outline-offset:4px}
-@media(max-width:767px){
- html:root[data-ui][data-color-mode] body .blog-spaces-page.blog-directory-page{width:calc(100% - 36px);padding-top:32px}
- .blog-directory-page .blog-directory-heading{align-items:flex-start;flex-direction:column;gap:24px;margin-bottom:28px}
- .blog-directory-page .blog-directory-heading h1{font-size:28px;max-width:none;line-height:1.5;text-wrap:balance}
- .blog-directory-page .blog-directory-heading p{font-size:15px;margin-top:12px}
- .blog-discovery-gallery{padding:20px 0;border-radius:18px;margin-bottom:40px}
- .blog-discovery-caption{padding-inline:20px;gap:12px}
- .blog-discovery-caption>span{font-size:12px}
- .blog-discovery-gallery .blog-gallery{margin-top:16px}
- .blog-discovery-gallery .blog-gallery[data-mode=spatial] .blog-gallery-exhibits{height:510px}
- .blog-discovery-gallery .gallery-view-tools{top:0;right:8px}
- .blog-discovery-gallery .gallery-view-tools>button{font-size:12px}
- .blog-discovery-gallery .gallery-overview-hint{font-size:13px;padding:0 16px}
- .blog-discovery-note{padding-inline:20px;text-align:left}
- .blog-directory-page .blog-directory-grid{grid-template-columns:1fr;gap:16px}
- .blog-directory-page .blog-directory-card{min-height:210px;padding:24px}
- .blog-directory-page .blog-directory-search{gap:8px}
- .blog-directory-page .blog-directory-search-field{padding-inline:16px;gap:8px}
- .blog-directory-page .blog-directory-search>button{padding-inline:20px}
+/* Keep the gallery controls above the perspective viewport so no homepage
+   can slide behind the labels. The scene still measures its own geometry. */
+.blog-discovery-gallery{
+ --gallery-gutter:20px;
+ position:relative;isolation:isolate;padding:12px var(--gallery-gutter) 16px;
+ border-radius:18px;background:var(--platform-soft);
 }
-@media(prefers-reduced-motion:reduce){.blog-directory-page :is(a,button,.icon){transition:none}.blog-directory-page .blog-directory-card:is(:hover,:focus-visible),.blog-directory-page .blog-directory-card:is(:hover,:focus-visible) .blog-directory-card-footer>.icon{transform:none}}
-
-.blog-directory-page .blog-directory-title{display:flex;align-items:center;gap:12px}
+.blog-discovery-caption{
+ display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;min-height:44px;
+ margin:0 310px 4px 4px;color:var(--platform-ink);
+}
+.blog-discovery-caption h2{display:flex;align-items:center;gap:8px;margin:0;font:600 16px/1.5 var(--platform-font)}
+.blog-discovery-caption h2>.icon{flex:none;width:19px;height:19px}
+.blog-discovery-caption>span{font-size:13px;color:var(--platform-muted)}
+.blog-discovery-gallery .blog-gallery[data-mode=spatial]{padding:0}
+.blog-discovery-gallery .gallery-view-tools{top:-48px;right:0;gap:6px}
+.blog-discovery-gallery .gallery-view-tools>button{
+ min-width:44px;border-radius:24px;background:var(--platform-paper);color:var(--platform-ink);
+ font:500 13px/1.5 var(--platform-font);
+}
+.blog-discovery-gallery .gallery-view-tools>button:is(:hover,[aria-pressed=true]){background:var(--platform-selected)}
+.blog-discovery-gallery .gallery-view-tools>button>.icon{width:16px;height:16px}
+.blog-discovery-gallery .blog-gallery[data-mode=spatial] .blog-gallery-exhibits{height:clamp(510px,62svh,660px)}
+.blog-discovery-gallery .gallery-current{min-height:54px;margin:8px auto}
+.blog-discovery-gallery .gallery-return,.blog-discovery-gallery .gallery-current>a{
+ padding:8px 16px;gap:8px;border:0;border-radius:24px;background:var(--platform-paper);color:var(--platform-ink);
+ font:550 14px/1.5 var(--platform-font);
+}
+.blog-discovery-gallery .gallery-current>a{background:var(--platform-ink);color:var(--platform-paper)}
+.blog-discovery-gallery .gallery-return:hover{background:var(--platform-selected)}
+.blog-discovery-gallery .gallery-current>a:hover{background:var(--platform-accent);text-decoration:none}
+.blog-discovery-gallery .gallery-overview-hint{font-size:14px;text-wrap:balance}
+.blog-discovery-gallery .gallery-authors>button{min-width:0;max-width:100%;font-size:13px}
+.blog-discovery-gallery .gallery-authors>button[aria-pressed=true]{background:var(--platform-selected);border-color:transparent}
+.blog-discovery-gallery .gallery-author-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.blog-discovery-gallery .feed-avatar{
+ display:inline-grid;place-items:center;background:var(--platform-selected);color:var(--platform-ink);
+ font-weight:600;border-radius:50%;overflow:hidden;
+}
+.blog-discovery-gallery .feed-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.blog-discovery-gallery .blog-gallery-placeholder :is(.gallery-avatar,.feed-avatar){flex:0 0 auto;aspect-ratio:1;margin-top:0}
+.blog-discovery-gallery .blog-gallery-signature{
+ width:fit-content;max-width:100%;margin:6px auto 0;padding:4px 12px 4px 4px;gap:8px;
+ border-radius:24px;background:var(--platform-paper);font-size:15px;
+}
+.blog-discovery-gallery .blog-gallery-signature span:last-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.blog-discovery-gallery .blog-gallery[data-mode=spatial] .blog-gallery-scroll{
+ width:fit-content;margin:10px auto 0;gap:6px;color:var(--platform-accent);font:550 14px/1.5 var(--platform-font);
+}
+@media(max-width:767px){
+ .blog-discovery-gallery{--gallery-gutter:0;padding-block:12px;border-radius:16px}
+ .blog-discovery-caption{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;margin-inline:14px 112px}
+ .blog-discovery-caption h2{font-size:14px;gap:6px}
+ .blog-discovery-caption h2>.icon{width:17px;height:17px}
+ .blog-discovery-caption>span{font-size:12px}
+ .blog-discovery-gallery .gallery-view-tools{right:10px}
+ .blog-discovery-gallery .gallery-view-tools>button{justify-content:center;padding:0}
+ .blog-discovery-gallery .gallery-view-tools>button>span{display:none}
+ .blog-discovery-gallery .blog-gallery[data-mode=spatial] .blog-gallery-exhibits{height:clamp(380px,49svh,510px)}
+ .blog-discovery-gallery .blog-gallery-signature{font-size:13px;gap:5px}
+ .blog-discovery-gallery .gallery-current{margin:8px auto 12px;min-height:44px;gap:8px}
+ .blog-discovery-gallery .gallery-return,.blog-discovery-gallery .gallery-current>a{padding:8px 12px;gap:6px;font-size:13px}
+ .blog-discovery-gallery .gallery-overview-hint{padding:0 8px;font-size:13px}
+ .blog-discovery-gallery .gallery-authors>button{min-width:44px}
+}
+@media print{
+ .blog-discovery-gallery{display:none}
+}
