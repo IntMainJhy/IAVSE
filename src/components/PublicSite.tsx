@@ -186,7 +186,7 @@ export async function PublicSite({path = [], query = {}}: {path?: string[], quer
 }
 export async function PublicFrame({path=[],children}:{path?:string[],children:React.ReactNode}){const {t:tr}=await serverI18n();
  const section=path[0]||'';
- const native=!(path.length===0||['about','blogs','resources'].includes(section)&&path.length===1);
+ const native=!(path.length===0||['about','blogs','resources','author','competitions'].includes(section)&&path.length===1);
  const styleCookies=await cookies(),dark=homeStyleColorMode(normalizeHomeStyle(styleCookies.get(HOME_STYLE_COOKIE)?.value),styleCookies.get('site-color-mode')?.value)==='dark';
  return <div className={'rbp-surface'+(dark?' dark':'')} data-rbp-route={section||'home'}>
    <SiteFrame/><a className="skip-to-content" href="#main">{tr('跳到主要内容')}</a><Tracker/>

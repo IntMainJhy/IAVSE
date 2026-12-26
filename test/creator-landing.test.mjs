@@ -115,7 +115,7 @@ test('three locales preserve resource, community, blog and account destinations 
   const guest=await render(locale),c=guest.copy.landingCopy(locale);
   const header=find(guest.document,n=>Object.hasOwn(n.attribs,'data-iavse-header'))[0];
   const nav=find(header,n=>n.name==='nav'&&n.attribs['aria-label']===c.nav)[0];
-  assert.deepEqual(find(nav,n=>n.name==='a').map(n=>n.attribs.href),['/','/community','/blogs','/about']);
+  assert.deepEqual(find(nav,n=>n.name==='a').map(n=>n.attribs.href),['/','/competitions','/community','/blogs','/author','/about']);
   assert.equal(find(nav,n=>n.name==='a')[0].attribs['aria-label'],c.resources);
   assert.equal(find(guest.document,n=>Object.hasOwn(n.attribs,'data-language-switcher')).length,1);
   for(const href of ['/login','/community','/blogs','/about',...categoryHrefs,'https://github.com/IntMainJhy/IAVSE','https://atomgit.com/InMainJhy/IAVSE'])assert.ok(find(guest.document,n=>n.name==='a'&&n.attribs.href===href).length,`${locale}: ${href}`);
@@ -183,13 +183,13 @@ test('legacy spatial helpers remain bounded while the directory stays usable wit
  }
 });
 
-test('four primary destinations expose only the current route across all locales',async()=>{
- const routes=[['/','/'],['/about','/about'],['/community/discussion','/community'],['/resources/designs','/'],['/docs/showcase','/'],['/skills/example','/'],['/blogs','/blogs'],['/login',null]];
+test('six primary destinations expose only the current route across all locales',async()=>{
+ const routes=[['/author','/author'],['/competitions','/competitions'],['/','/'],['/about','/about'],['/community/discussion','/community'],['/resources/designs','/'],['/docs/showcase','/'],['/skills/example','/'],['/blogs','/blogs'],['/login',null]];
  for(const locale of ['zh','en','ja'])for(const[pathname,active]of routes){
   const{document,copy}=await render(locale,{pathname}),c=copy.landingCopy(locale);
   const nav=find(document,n=>n.name==='nav'&&n.attribs['aria-label']===c.nav)[0],links=find(nav,n=>n.name==='a');
-  assert.deepEqual(links.map(n=>n.attribs.href),['/','/community','/blogs','/about']);
-  assert.equal(links[0].attribs['aria-label'],c.resources);assert.equal(links[3].attribs['aria-label'],c.navAbout);
+  assert.deepEqual(links.map(n=>n.attribs.href),['/','/competitions','/community','/blogs','/author','/about']);
+  assert.equal(links[0].attribs['aria-label'],c.resources);assert.equal(links[5].attribs['aria-label'],c.navAbout);
   assert.deepEqual(links.filter(n=>n.attribs['aria-current']==='page').map(n=>n.attribs.href),active?[active]:[]);
  }
 });
@@ -228,11 +228,11 @@ test('the plain header keeps brand, account and language controls without glass 
 });
 
 test('mobile navigation merges home and resources while keeping all community and account actions accessible',()=>{
- const cases=[['/','/'],['/community/members','/community'],['/resources/designs/a','/'],['/docs/guide','/'],['/skills/example','/'],['/blogs','/blogs'],['/workspace/notifications','account'],['/login','account'],['/about','/about']];
+ const cases=[['/competitions','/competitions'],['/','/'],['/community/members','/community'],['/resources/designs/a','/'],['/docs/guide','/'],['/skills/example','/'],['/blogs','/blogs'],['/workspace/notifications','account'],['/login','account'],['/about','/about']];
  for(const[pathname,expected]of cases){
   const loaded=components('zh',{pathname}),doc=parseDocument(renderToStaticMarkup(React.createElement(loaded.runtime.PortfolioRuntime)));
   const dock=find(doc,n=>n.name==='nav'&&n.attribs.class==='iavse-mobile-dock')[0],bar=find(dock,n=>n.attribs.class==='iavse-mobile-dock__items')[0];
-  assert.deepEqual(find(bar,n=>n.name==='a').map(n=>n.attribs.href),['/','/community','/blogs','/about']);
+  assert.deepEqual(find(bar,n=>n.name==='a').map(n=>n.attribs.href),['/','/competitions','/community','/blogs','/about']);
   const trigger=find(bar,n=>n.name==='button')[0],panel=find(dock,n=>n.name==='dialog')[0];
   assert.equal(find(bar,n=>n.name==='button').length,1);assert.equal(trigger.attribs['aria-controls'],panel.attribs.id);
   assert.equal(trigger.attribs['aria-haspopup'],'dialog');assert.equal(trigger.attribs['aria-expanded'],'false');
@@ -253,7 +253,7 @@ test('mobile navigation merges home and resources while keeping all community an
 });
 
 test('configured site updates appear once on visitor routes and stay outside management and authoring screens',()=>{
- for(const [pathname,expected] of [['/',1],['/community',1],['/resources',1],['/blogs',1],['/admin',0],['/admin/settings',0],['/workspace/blog',0],['/login',0]]){
+ for(const [pathname,expected] of [['/',1],['/competitions',1],['/author',1],['/community',1],['/resources',1],['/blogs',1],['/admin',0],['/admin/settings',0],['/workspace/blog',0],['/login',0]]){
   const {notices,runtime}=components('en',{pathname});
   const html=renderToStaticMarkup(React.createElement(notices.SiteAnnouncementsProvider,{initial:{enabled:true,items:[{title:'Public notice',url:'/about'}]}},React.createElement(runtime.PortfolioRuntime)));
   assert.equal(find(parseDocument(html),node=>node.name==='aside'&&node.attribs.class==='site-announcement').length,expected,pathname);
@@ -279,7 +279,7 @@ test('every shared platform header keeps the same functional destinations away f
   const{document,copy}=await render('zh',{pathname,style:'brand'}),header=find(document,n=>Object.hasOwn(n.attribs,'data-iavse-header'))[0];
   assert.ok(header,pathname+' has the shared header');
   const nav=find(header,n=>n.name==='nav'&&n.attribs['aria-label']===copy.landingCopy('zh').nav)[0];
-  assert.deepEqual(find(nav,n=>n.name==='a').map(n=>n.attribs.href),['/','/community','/blogs','/about']);
+  assert.deepEqual(find(nav,n=>n.name==='a').map(n=>n.attribs.href),['/','/competitions','/community','/blogs','/author','/about']);
   assert.equal(find(header,n=>Object.hasOwn(n.attribs,'data-language-switcher')).length,1);
   assert.equal(find(header,n=>Object.hasOwn(n.attribs,'data-style-option')||(n.attribs.class||'').includes('home-style')).length,0);
  }

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import {NavigationLinkFeedback} from './NavigationLinkFeedback';
 import {useEffect, useId, useRef, useState, type CSSProperties} from 'react';
-import {Bell, BookOpen, Bookmark, FileText, Info, Layers, MessagesSquare, PenLine, Settings, Shield, UserRound, UsersRound, X} from 'lucide-react';
+import {Bell, BookOpen, Bookmark, FileText, Info, Layers, MessagesSquare, PenLine, Settings, Shield, Trophy, UserRound, UsersRound, X} from 'lucide-react';
 import {useLocale} from '@/components/LocaleProvider';
 import {usePlatformAccount} from '@/components/PlatformAccount';
 import {useResource} from '@/components/PageResources';
@@ -44,6 +44,7 @@ export function IavseMobileDock({path}: {path: string}) {
   const profile = user ? communityProfileDestination(user) : null;
   const destinations = [
     {href: '/',         label: copy.resources, short: copy.resources,                                   icon: Layers,         active: path === '/' || /^\/(?:resources|docs|skills)(?:\/|$)/.test(path)},
+    {href: '/competitions', label: locale === 'en' ? 'Contests' : locale === 'ja' ? 'コンテスト' : '竞赛', short: locale === 'en' ? 'Events' : locale === 'ja' ? '大会' : '竞赛', icon: Trophy, active: path === '/competitions'},
     {href: '/community',label: copy.community, short: locale === 'en' ? 'Feed' : locale === 'ja' ? '交流' : '社区', icon: MessagesSquare, active: /^\/community(?:\/|$)/.test(path)},
     {href: '/blogs',    label: locale === 'en' ? 'Blog spaces' : locale === 'ja' ? 'ブログ空間' : '博客空间', short: locale === 'en' ? 'Blogs' : locale === 'ja' ? 'ブログ' : '博客', icon: BookOpen, active: /^\/blogs?(?:\/|$)/.test(path)},
     {href: '/about',    label: copy.navAbout,  short: copy.navAbout,                                     icon: Info,           active: /^\/about(?:\/|$)/.test(path)},

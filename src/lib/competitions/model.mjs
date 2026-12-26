@@ -1,0 +1,56 @@
+// Civil dates from organizers stay as written. We compare them to the calendar day in China.
+export function todayInChina(now = Date.now()) {
+  return new Date(Number(now) + 8 * 3600000).toISOString().slice(0, 10);
+}
+export function validDay(value) {
+  return typeof value === 'string' && /^20\d\d-\d\d-\d\d$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value;
+}
+export function dayAfter(value) {
+  return new Date(Date.parse(value) + 86400000).toISOString().slice(0,10);
+}
+export function phaseOf(item, today) {
+  if (item.isArchive || (item.end && item.end < today)) return 'past';
+  if (item.deadline && item.deadline >= today) return 'deadline';
+  if (item.start && item.start > today) return item.deadline ? 'closed' : 'soon';
+  if (item.start && item.end && item.start <= today) return 'live';
+  if (item.deadline) return 'closed';
+  return 'check';
+}
+export function focusDate(item, today) {
+  return phaseOf(item, today) === 'deadline' ? item.deadline : item.start || item.deadline || item.end;
+}
+export function eventDays(item) {
+  // A multi-month contest shouldn't fill unrelated dates in the calendar.
+  return [...new Set([item.start, item.deadline, item.end].filter(Boolean))];
+}
+export function scheduleOrder(item, today) {
+  const date = eventDays(item).filter(d => d >= today).sort()[0];
+  if (date) return '0' + date;
+  return '1' + (99999999 - Number((item.end || item.start || item.deadline || '').replaceAll('-', '')));
+}
+const escapeText = value => value.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&');
+function fold(s) {
+  let result='', bytes=0;
+  const encoder = new TextEncoder();
+  for (const char of s) {
+    const size=encoder.encode(char).length;
+    if (bytes+size > 75) { result+='\r\n '; bytes=1; }
+    result+=char;
+    bytes+=size;
+  }
+  return result;
+}
+export function makeCalendar(item, prefix='', now=new Date()) {
+  const events=[];
+  for (const [label,start,end] of [['event',item.start,item.end||item.start],['deadline',item.deadline,item.deadline]]) {
+    if (!start) continue;
+    events.push('BEGIN:VEVENT','UID:'+item.id+'-'+label+'@iavse',
+      'DTSTAMP:'+now.toISOString().split('.')[0].replace(/[-:]/g,'')+'Z',
+      'DTSTART;VALUE=DATE:'+start.replaceAll('-',''),
+      'DTEND;VALUE=DATE:'+dayAfter(end).replaceAll('-',''),
+      'TRANSP:TRANSPARENT','SUMMARY:'+escapeText((label==='deadline'?prefix:'')+item.title),
+      'URL:'+item.url,'DESCRIPTION:'+escapeText(item.url),'END:VEVENT');
+  }
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//IAVSE//Competitions//ZH',...events,'END:VCALENDAR',''].map(fold).join('\r\n');
+}

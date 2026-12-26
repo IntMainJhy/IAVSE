@@ -11,7 +11,7 @@ export function publicView(path: string, query: {get(key: string): string | null
   }
   if (path === '/skills' || path === '/docs') return path.slice(1);
   if (path === '/resources/legal-consultation') return 'legal';
-  if (path === '/about' || path === '/blogs' || path === '/downloads') return path;
+  if (path === '/author' || path === '/competitions' || path === '/about' || path === '/blogs' || path === '/downloads') return path;
   if (/^\/community(?:\/|$)/.test(path)) return path;
   if (/^\/(?:resources|skills|docs)\/.+/.test(path) && !/\/preview\/?$/.test(path)) return path;
   return null;
@@ -20,7 +20,9 @@ export function publicView(path: string, query: {get(key: string): string | null
 // The header and the mobile dock have the same reading order. Within Resources
 // follow the tab order, and reverse the motion on returning from a detail.
 function section(view: string) {
-  if (view === '/about') return 3;
+  if (view === '/about') return 5;
+  if (view === '/author') return 4;
+  if (view === '/competitions') return .5;
   if (view === '/blogs') return 2;
   if (view.startsWith('/community')) return 1;
   return 0;
@@ -42,6 +44,8 @@ export function publicRouteTargets(view: string) {
     case 'docs':
     case 'resources': return ['.collection-heading', '.catalog-shelf > .catalog-resource-card'];
     case 'legal': return ['.legal-profile-copy', '.legal-portrait'];
+    case '/author': return ['.author-intro', '.author-project'];
+    case '/competitions': return ['.contest-heading', '.contest-result'];
     case '/about': return ['.about-intro > div', '.about-resources'];
     case '/blogs': return ['.blog-directory-heading', '.blog-discovery-caption'];
     case '/downloads': return ['.product-section-heading', '.product-download-option'];

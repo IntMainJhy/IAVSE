@@ -22,13 +22,18 @@ export function IavseHeader({className = '', floating = false}: IavseHeaderProps
   const {locale} = useLocale();
   const copy = landingCopy(locale);
   const blogLabel = locale === 'en' ? 'Blog spaces' : locale === 'ja' ? 'ブログ空間' : '博客空间';
+  const contests = locale === 'en' ? 'Contests' : locale === 'ja' ? 'コンテスト' : '竞赛';
+  const author = locale === 'en' ? 'Creator' : locale === 'ja' ? '運営者' : '站长主页';
   const items = [
     {id: 'resources', href: '/', label: copy.resources, compactLabel: copy.resources},
+    {id: 'competitions', href: '/competitions', label: contests, compactLabel: locale === 'ja' ? '大会' : contests},
     {id: 'community', href: '/community', label: copy.community, compactLabel: locale === 'en' ? 'Feed' : locale === 'ja' ? '交流' : '社区'},
     {id: 'blogs', href: '/blogs', label: blogLabel, compactLabel: locale === 'en' ? 'Blogs' : locale === 'ja' ? 'ブログ' : '博客'},
+    {id: 'author', href: '/author', label: author, compactLabel: locale === 'zh' ? '站长' : author},
     {id: 'about', href: '/about', label: copy.navAbout, compactLabel: copy.navAbout},
   ];
   const active = path === '/' || /^\/(?:resources|docs|skills)(?:\/|$)/.test(path) ? 'resources'
+    : path === '/competitions' ? 'competitions' : path === '/author' ? 'author'
     : /^\/community(?:\/|$)/.test(path) ? 'community'
       : /^\/blogs?(?:\/|$)/.test(path) ? 'blogs'
         : /^\/about(?:\/|$)/.test(path) ? 'about' : null;

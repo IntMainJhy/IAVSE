@@ -1,0 +1,79 @@
+[
+  {
+    "sourceId": "aieventnow", "kind": "hackathon", "title": "别从头讲了｜The Handoff 烂摊子接力赛",
+    "url": "https://aieventnow.com/e/172731d724/",
+    "country": "中国", "region": "上海", "mode": "offline",
+    "start": "2027-01-09", "end": "2027-01-09", "deadline": "",
+    "summary": "上海徐汇区的 AI 记忆主题黑客松。参赛者用 MemOS 为项目保存开发经验，现场展示成果。"
+  },
+  {
+    "sourceId": "aieventnow", "kind": "hackathon", "title": "别从头讲了｜The Handoff 烂摊子接力赛",
+    "url": "https://aieventnow.com/e/b1558db7b4/",
+    "country": "中国", "region": "北京", "mode": "offline",
+    "start": "2027-01-16", "end": "2027-01-16", "deadline": "",
+    "summary": "在北京海淀区用 MemOS 为 AI 项目接入记忆功能，可现场组队并参与作品试玩。"
+  },
+  {
+    "sourceId": "aieventnow", "kind": "hackathon", "title": "Build on SGLang",
+    "url": "https://aieventnow.com/e/a25dcc4c37/",
+    "country": "", "region": "", "mode": "online",
+    "start": "2027-01-11", "end": "2027-01-17", "deadline": "",
+    "summary": "线上团队可基于 SGLang 开发智能体应用，也可改进框架的推理性能。"
+  },
+  {
+    "sourceId": "luma", "kind": "hackathon", "title": "Grok Build Hackathon Wuhan｜武汉黑客松",
+    "url": "https://luma.com/spacexai-wuhan0109",
+    "country": "中国", "region": "武汉", "mode": "offline",
+    "start": "2027-01-09", "end": "2027-01-09", "deadline": "",
+    "summary": "武汉江岸区的一日开发赛。可以个人身份报名，比赛时需组队。"
+  },
+  {
+    "sourceId": "luma", "kind": "hackathon", "title": "Grok Bot Chengdu Hackathon × Seeedstudio 成都柴火",
+    "url": "https://luma.com/28i962gj",
+    "country": "中国", "region": "成都", "mode": "offline",
+    "start": "2027-01-09", "end": "2027-01-09", "deadline": "2026-12-13",
+    "summary": "使用 Grok 和 Seeed Studio 硬件制作空间交互原型，现场实测并演示。"
+  },
+  {
+    "sourceId": "luma", "kind": "hackathon", "title": "青少年 AI 黑客松 @ 大湾区",
+    "url": "https://luma.com/ym7gxt0e?locale=zh",
+    "country": "中国", "region": "深圳", "mode": "hybrid",
+    "start": "2027-01-23", "end": "2027-01-31", "deadline": "",
+    "summary": "深港澳青少年组队开发 AI 智能体，围绕教育与青少年创业等主题完成原型和路演。"
+  },
+  {
+    "sourceId": "hackclub", "kind": "hackathon", "title": "Earth Hacks 2027",
+    "url": "https://earthhacks.dev/",
+    "country": "美国", "region": "San Francisco", "mode": "offline",
+    "start": "2027-01-23", "end": "2027-01-24", "deadline": "",
+    "summary": "旧金山的中学生黑客松。日期按 Hack Club 公布的 UTC 时间列出。"
+  },
+  {
+    "sourceId": "hackclub", "kind": "hackathon", "title": "checkpoint journeys — hanoi",
+    "url": "https://hanoi.checkpointhacks.org/",
+    "country": "越南", "region": "Hà Đông", "mode": "offline",
+    "start": "2027-03-20", "end": "2027-03-20", "deadline": "",
+    "summary": "在越南河内举办的中学生黑客松。日期按 Hack Club 公布的 UTC 时间列出。"
+  },
+  {
+    "sourceId": "hackalendar", "kind": "hackathon", "title": "Generathon #5 · New Year, New You",
+    "url": "https://hackalendar.com/e/generathon-new-year-new-you-paris-2027",
+    "country": "法国", "region": "Paris", "mode": "offline",
+    "start": "2027-01-09", "end": "2027-01-10", "deadline": "",
+    "summary": "在巴黎用 AI 工具创作短视频，完成作品后进行现场展示。"
+  },
+  {
+    "sourceId": "codeforces", "kind": "programming", "title": "Hello 2027",
+    "url": "https://codeforces.com/contest/2306",
+    "country": "", "region": "", "mode": "online",
+    "start": "2027-01-05", "end": "2027-01-06", "deadline": "",
+    "summary": "北京时间 22:35 开赛，赛程 180 分钟。"
+  },
+  {
+    "sourceId": "atcoder", "kind": "programming", "title": "AtCoder Beginner Contest 491 (Promotion of Engineer Guild Fes)",
+    "url": "https://atcoder.jp/contests/abc491",
+    "country": "", "region": "", "mode": "online",
+    "start": "2027-01-02", "end": "2027-01-02", "deadline": "",
+    "summary": "北京时间 20:00 开赛，赛程 100 分钟。"
+  }
+]

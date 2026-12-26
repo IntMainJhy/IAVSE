@@ -5,7 +5,7 @@ import {useRouter} from 'next/navigation';
 import {useLocale} from './LocaleProvider';
 import {preloadCommunity} from './RouteClients';
 
-const destinations=new Set(['/','/community','/blogs','/resources','/about']);
+const destinations=new Set(['/','/community','/blogs','/resources','/about','/author','/competitions']);
 const mainNavigation='.organic-header .organic-desktop-nav>a,.organic-header .organic-mobile-menu>nav>a,[data-iavse-header] .iavse-header__nav a[href],[data-iavse-header] a.iavse-header__brand,.iavse-mobile-dock a.iavse-mobile-dock__tab';
 const catalogNavigation='.resource-hub-tabs .resource-tab-link[href]';
 const detailNavigation='.skill-card-title a[href],.creator-pick[href],.catalog-resource-card>a[href]';

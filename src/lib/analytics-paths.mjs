@@ -4,7 +4,7 @@ export function isPublicAnalyticsPath(path) {
  let decoded;
  try { decoded = decodeURIComponent(path); } catch { return false; }
  if (/[?#\\\s]/.test(decoded) || decoded.includes('..') || decoded.includes('//')) return false;
- if (/^\/(?:$|about$|career$|blogs$|downloads$)/.test(decoded)) return true;
+ if (/^\/(?:$|about$|author$|competitions$|career$|blogs$|downloads$)/.test(decoded)) return true;
  if (/^\/(?:projects|articles|resources|community|skills|docs)(?:\/[^/]{1,200})?$/.test(decoded)) return true;
  if (/^\/(?:docs|skills|resources)\/shared\/[^/]{1,200}$/.test(decoded)) return true;
  if (/^\/community\/members\/[^/]{1,100}$/.test(decoded)) return true;

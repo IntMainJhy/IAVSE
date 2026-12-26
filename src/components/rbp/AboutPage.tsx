@@ -108,6 +108,8 @@ export function AboutPage({locale = 'zh'}: {locale?: string}) {
    <div className="about-actions">
     <Link href="https://github.com/IntMainJhy/IAVSE" target="_blank" rel="noopener noreferrer">GitHub<ArrowUpRight size={16} aria-hidden="true"/></Link>
     <ContactButton locale={locale}/>
+    <Link href="/author">{say('站长主页', 'Meet the creator', '運営者の紹介')}</Link>
+    <Link href="/competitions">{say('竞赛日历', 'Competition calendar', '大会カレンダー')}</Link>
     <Link href="/report">{say('举报与投诉', 'Report a concern', '通報・苦情')}</Link>
    </div>
    <footer className="about-footer">

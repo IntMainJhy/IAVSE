@@ -20,7 +20,7 @@
   .iavse-mobile-dock__items {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(5,minmax(0,1fr));
+    grid-template-columns: repeat(6,minmax(0,1fr));
     height: var(--iavse-dock-height);
   }
   .iavse-mobile-dock__tab {
@@ -45,7 +45,7 @@
   .iavse-mobile-dock__indicator {
     position: absolute;
     top: 0;
-    left: calc(10% + var(--dock-index) * 20%);
+    left: calc((var(--dock-index) + .5) * 100% / 6);
     width: 20px;
     height: 3px;
     border-radius: 0 0 3px 3px;

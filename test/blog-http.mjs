@@ -39,12 +39,25 @@ try{
   return publicLinks;
  }
  const login=await call('/api/auth/login',{username:'hosting_http',password:'hosting-http-password-2026'});assert.equal(login.status,200);const member=login.headers.get('set-cookie').split(';')[0];
- // Route splitting must keep the final authored home geometry after older glass rules.
+ // The resource directory is the homepage. Keep creator and calendar pages directly reachable.
  const homepage=await fetch(base+'/',{headers:{Cookie:'site-locale=zh'}}),homeNodes=elements(parseDocument(await homepage.text()));
  const styles=homeNodes.filter(node=>node.name==='link'&&node.attribs.rel==='stylesheet').map(node=>node.attribs.href);
  const homeCss=(await Promise.all(styles.map(async href=>{const response=await fetch(new URL(href,base));assert.equal(response.status,200);return response.text();}))).join('\n');
- assert.ok(homeNodes.some(node=>Object.hasOwn(node.attribs||{},'data-iavse-landing')),'the current homepage is rendered');
- assert.ok(homeCss.includes('.iavse-landing .iv-hero')&&homeCss.includes('min-height:100dvh'),'the current homepage ships its full-height hero styles');
+ assert.equal(homepage.status,200);
+ assert.ok(homeNodes.some(node=>node.attribs?.['data-resource-kind']==='designs'),'the current directory is rendered');
+ assert.ok(homeCss.includes('#design-directory')&&homeCss.includes('.iavse-header__nav'),'the directory and its navigation have styles');
+ for(const [href,title] of [['/author','站长主页'],['/competitions','竞赛日历']]){
+  assert.ok(homeNodes.some(n=>n.name==='a'&&n.attribs.href===href),href+' must be reachable from the homepage');
+  const response=await fetch(base+href,{headers:{Cookie:'site-locale=zh'}});
+  assert.equal(response.status,200,href);
+  const nodes=elements(parseDocument(await response.text()));
+  assert.ok(nodes.some(n=>n.name==='title'&&text(n).includes(title)),title);
+  assert.ok(nodes.some(n=>n.name==='link'&&n.attribs.rel==='canonical'&&n.attribs.href===base+href),href);
+  assert.ok(nodes.some(n=>n.name==='a'&&n.attribs.href===href&&n.attribs['aria-current']==='page'),href);
+  assert.ok(nodes.some(n=>n.name==='h1'&&text(n).trim()),href+' needs a visible heading');
+  if(href==='/competitions')assert.ok(nodes.some(n=>hasClass(n,'contest-result')),'offline seeds render without a fetch');
+  else assert.ok(!nodes.some(n=>n.attribs?.href==='/workspace/blog#author-experiences'),'guests do not see edit controls');
+ }
  const initialScripts=homeNodes.filter(node=>node.name==='script'&&node.attribs.src).map(node=>node.attribs.src);
  const initialCode=(await Promise.all(initialScripts.map(async src=>{const response=await fetch(new URL(src,base));assert.equal(response.status,200);return response.text();}))).join('\n');
  assert.doesNotMatch(initialCode,/className:\s*["']bd-page-shell["']/,'the homepage must not preload the full public blog template implementation');
@@ -147,12 +160,27 @@ try{
  assert.ok((await gallery()).has('/blog/'+anx.handle),'An eligible author can return to discovery');
  {const database=D.db();database.prepare("INSERT OR REPLACE INTO config VALUES('siteOwnerAccount',?)").run(JSON.stringify({id}));database.close();delete globalThis.__personalSiteDb;}
  assert.equal((await(await fetch(base+'/api/auth/me',{headers:{Cookie:member}})).json()).user.role,'member','the public author badge does not grant administration');
- const landingHome=await(await fetch(base+'/')).text(),creatorPreview=elements(parseDocument(landingHome)).find(node=>hasClass(node,'iv-space-board'));assert.ok(creatorPreview,'The public creator preview must exist');assert.doesNotMatch(landingHome,/v2-space-journey|v2-scene-switcher/,'The restored glass homepage has no space journey or scene controls');assert.match(text(creatorPreview),/Taylor Quinn/);assert.doesNotMatch(text(creatorPreview),/Unreviewed replacement/);
+ const landingHome=await(await fetch(base+'/')).text();
+ assert.doesNotMatch(landingHome,/v2-space-journey|v2-scene-switcher/,'the directory has no retired scene controls');
+ const creatorResponse=await fetch(base+'/author'),creatorHtml=await creatorResponse.text();
+ assert.equal(creatorResponse.status,200);
+ const creatorPreview=elements(parseDocument(creatorHtml)).find(node=>hasClass(node,'author-intro'));
+ assert.ok(creatorPreview,'the dedicated creator page must show the verified public author');
+ assert.match(text(creatorPreview),/Taylor Quinn/);
+ assert.doesNotMatch(creatorHtml,/Unreviewed replacement/);
+ const creatorSignedIn=elements(parseDocument(await(await fetch(base+'/author',{headers:{Cookie:member}})).text()));
+ assert.ok(creatorSignedIn.some(n=>n.name==='a'&&n.attribs.href==='/workspace/blog#author-experiences'),'the bound creator can edit their timeline');
 
  for(const route of ['/workspace/profile','/workspace/library','/workspace/files','/workspace/insights','/workspace/connect','/workspace/preview']){const redirect=await fetch(base+route,{redirect:'manual',headers:{Cookie:member}});assert.equal(redirect.status,307);assert.equal(new URL(redirect.headers.get('location'),base).pathname,'/workspace/blog');}const editor=await fetch(base+'/workspace/blog?template=anx',{redirect:'manual',headers:{Cookie:member}});assert.equal(editor.status,200);assert.match(await editor.text(),/blog-editor/);const legacyHome=await fetch(base+'/my-space',{redirect:'manual'});assert.equal(new URL(legacyHome.headers.get('location'),base).pathname,'/blogs');
  const ownerData=await json('/api/admin/bootstrap',undefined,owner);const ownerHandle=ownerData.profile.alias.toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,28)||'member';
  const ownerCanonical=await(await fetch(base+'/blog/'+ownerHandle)).text();assert.match(ownerCanonical,/data-home-theme="anx"/);assert.doesNotMatch(ownerCanonical,/blog-create-link|homepage-studio/);
- const finalAnx=await json('/api/spaces/mine',undefined,member);await json('/api/spaces/offline',{revision:finalAnx.revision},member);assert.equal((await fetch(base+'/blog/'+anx.handle)).status,404);assert.equal((await fetch(base+'/api/spaces/blog-qr/'+anx.handle)).status,404,'A hidden homepage cannot be shared via QR');assert.equal((await gallery()).has('/blog/'+anx.handle),false,'Taking down the selected author removes that card without taking down the directory');const noFeatured=await(await fetch(base+'/')).text(),emptyPreview=elements(parseDocument(noFeatured)).find(node=>hasClass(node,'iv-space-showcase'));assert.ok(emptyPreview);assert.ok(elements(emptyPreview).some(node=>hasClass(node,'iv-space-unavailable')),'A hidden featured author cannot silently fall back to a different homepage preview');featured('');assert.equal((await fetch(base+'/blogs')).status,200);
+ const finalAnx=await json('/api/spaces/mine',undefined,member);await json('/api/spaces/offline',{revision:finalAnx.revision},member);assert.equal((await fetch(base+'/blog/'+anx.handle)).status,404);assert.equal((await fetch(base+'/api/spaces/blog-qr/'+anx.handle)).status,404,'A hidden homepage cannot be shared via QR');assert.equal((await gallery()).has('/blog/'+anx.handle),false,'Taking down the selected author removes that card without taking down the directory');
+ const hiddenAuthor=await(await fetch(base+'/author')).text();
+ const fallback=elements(parseDocument(hiddenAuthor)).find(n=>hasClass(n,'author-intro'));
+ assert.ok(fallback,'the public project introduction remains available');
+ assert.ok(!elements(fallback).some(n=>n.name==='a'&&n.attribs.href?.startsWith('/blog/')),'A withdrawn author must not be replaced by another member');
+ assert.doesNotMatch(hiddenAuthor,/Taylor Quinn|Unreviewed replacement/,'withdrawn content must also disappear from hydration data');
+ featured('');assert.equal((await fetch(base+'/blogs')).status,200);
  const ownerMine=await json('/api/spaces/mine',undefined,owner);await json('/api/spaces/offline',{revision:ownerMine.revision},owner);assert.equal((await fetch(base+'/blog/'+ownerMine.handle)).status,404,'The owner permalink also respects takedown');assert.equal((await gallery()).size,0,'An empty directory remains usable without inventing a replacement profile');
  console.log('Homepage HTTP checks passed: static isolation, published authored pages, bilingual sharing, full public directory, independent metadata, private/unlisted/restricted/taken-down exclusions and featured homepage selection.');
 }finally{if(adminServer)await stopServer(adminServer);if(server)await stopServer(server);await rm(directory,{recursive:true,force:true})}

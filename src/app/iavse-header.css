@@ -105,3 +105,47 @@ html:has([data-iavse-header]){--iavse-header-reserved:80px;--iavse-header-extra:
  body .iavse-platform-shell:is([data-iavse-platform=home],[data-iavse-platform=public]) .iavse-header.iavse-header--plain[data-iavse-header]{padding-block:calc(6px + env(safe-area-inset-top,0px)) 6px}
 }
 @media(prefers-reduced-motion:reduce){.iavse-header.iavse-header--plain[data-iavse-header] .iavse-header__link-label[data-nav-pending=true]::after{animation:none}}
+
+/* Keep the creator visible beside the mark when the other sections use the dock. */
+@media(max-width:767px){
+ html:root[data-home-style] body .iavse-header.iavse-header--plain[data-iavse-header]{grid-template-columns:auto minmax(0,1fr) auto}
+ .iavse-header.iavse-header--plain[data-iavse-header] .iavse-header__brand>span{display:none}
+ .iavse-header.iavse-header--plain[data-iavse-header] .iavse-header__nav{display:flex}
+ .iavse-header.iavse-header--plain[data-iavse-header] .iavse-header__nav>a:not([href="/author"]){display:none}
+ html:root[data-home-style] body .iavse-header.iavse-header--plain[data-iavse-header] a[href="/author"]{padding:3px 5px;min-height:42px;font-size:13px}
+ .iavse-header.iavse-header--plain[data-iavse-header] .iavse-header__link[href="/author"]:not([aria-current]){color:var(--header-ink)}
+}
+@media(max-width:380px){
+ .iavse-header.iavse-header--plain[data-iavse-header] .iavse-header__full-label{display:none}
+ .iavse-header.iavse-header--plain[data-iavse-header] .iavse-header__compact-label{display:inline}
+}
+@media (min-width:768px) and (max-width:1220px){
+ html:root[data-home-style] body .iavse-header.iavse-header--plain[data-iavse-header]{gap:14px;padding-inline:18px}
+ html:root[data-home-style] body .iavse-header.iavse-header--plain[data-iavse-header] .iavse-header__link{padding-inline:clamp(6px,calc(2vw - 10px),12px)}
+}
+@media (min-width:768px) and (max-width:999px){
+ .iavse-header.iavse-header--plain[data-iavse-header] .iavse-header__brand>span{display:none}
+}
+
+@media (min-width:1101px) and (max-width:1230px){
+ .iavse-header.iavse-header--plain[data-iavse-header] .iavse-header__full-label{display:none}
+ .iavse-header.iavse-header--plain[data-iavse-header] .iavse-header__compact-label{display:inline}
+ html:root[data-home-style] body .iavse-header.iavse-header--plain[data-iavse-header] .iavse-header__link{padding-inline:8px}
+}
+@media (min-width:768px) and (max-width:882px){
+ html:root[data-home-style] body .iavse-header.iavse-header--plain[data-iavse-header] .organic-login-nav{padding-inline:10px}
+ .iavse-header.iavse-header--plain[data-iavse-header] .organic-login-nav :is(.auth-entry-person,svg){display:none}
+}
+@media (min-width:1440px) and (max-width:1620px){
+ html:root[data-home-style] body .iavse-header.iavse-header--plain[data-iavse-header] .header-contact-wide button>span{display:none}
+}
+@media (max-width:389px),(min-width:768px) and (max-width:840px){
+ .iavse-header.iavse-header--plain[data-iavse-header] .language-trigger>span{font-size:0}
+ .iavse-header.iavse-header--plain[data-iavse-header] .language-trigger>span:after{font-size:13px;content:"中"}
+ .iavse-header.iavse-header--plain[data-iavse-header] .language-trigger>span:lang(en):after{content:"EN"}
+ .iavse-header.iavse-header--plain[data-iavse-header] .language-trigger>span:lang(ja):after{content:"日"}
+}
+@media (max-width:368px){
+ html:root[data-home-style] body .iavse-header.iavse-header--plain[data-iavse-header]{padding-inline:10px;gap:4px}
+ .iavse-header.iavse-header--plain[data-iavse-header] .iavse-header__identity{gap:2px}
+}

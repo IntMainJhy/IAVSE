@@ -23,7 +23,7 @@ export function PortfolioRuntime(){
     return()=>observer.disconnect();
   },[path]);
   if(!chrome.atmosphere&&!chrome.header)return null;
-  const publicNotice=chrome.header && /^\/(?:$|(?:about|community|resources|docs|skills|blogs|downloads)(?:\/|$))/.test(path);
+  const publicNotice=chrome.header && /^\/(?:$|(?:about|author|competitions|community|resources|docs|skills|blogs|downloads)(?:\/|$))/.test(path);
   return <div className="iavse-platform-shell" data-site-chrome={publicNotice?'platform':undefined} data-iavse-platform={path==='/'?'home':chrome.header?'public':'tools'}>
     {chrome.atmosphere&&<SiteStyleAtmosphere/>}
     {chrome.header&&<PlatformAccountProvider>

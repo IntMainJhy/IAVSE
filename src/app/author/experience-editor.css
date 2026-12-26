@@ -1,0 +1,22 @@
+.bc-publish-panel .author-editor {
+ margin-bottom:20px; padding:0 0 16px; border-bottom:1px solid var(--studio-line);
+ color:var(--studio-text); font:400 14px/1.55 var(--platform-font); overflow-wrap:anywhere;
+}
+.author-editor summary { cursor:pointer; padding-block:12px; font-weight:620; }
+.author-editor summary:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+.author-editor a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
+.author-editor > button { margin-block-start:12px; }
+.author-editor label:not(.be-checkbox) { display:grid; gap:5px; margin-top:12px; min-width:0; }
+.author-editor :is(input:not([type=checkbox]),select,textarea) {
+ min-height:44px; width:100%; min-width:0; border:1px solid var(--studio-line);
+ box-sizing:border-box; padding:9px; font-size:16px; border-radius:8px;
+}
+.author-editor textarea { resize:vertical; }
+.author-editor-dates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.author-editor-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.author-editor-actions button:last-child { margin-inline-start:auto; }
+#author-experiences button { min-height:44px; }
+/* Override the editor’s compact selects only inside this form. */
+@layer rbp {
+ .rbp-application .blog-canvas-editor .author-editor select { min-height:44px!important; font-size:16px!important; }
+}
