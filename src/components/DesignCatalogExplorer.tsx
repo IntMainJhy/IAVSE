@@ -4,6 +4,7 @@ import {preload} from 'react-dom';
 import {templateCoverSrcSet} from '@/lib/template-cover.mjs';
 import {memo,useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {useSearchParams} from 'next/navigation';
+import {ArrowDownUp,SlidersHorizontal} from 'lucide-react';
 import {Icon} from './Icons';
 import {DirectoryFacet} from './DirectoryFacet';
 import {SearchOrbit} from './SearchOrbit';
@@ -34,14 +35,26 @@ const CatalogCards = memo(function CatalogCards({items, batchStart, query, favor
  const {t} = useLocale();
  const suffix = '?' + new URLSearchParams({directory: query});
  const detailHref = (slug: string) => '/resources/designs/' + slug + suffix;
- return items.map((entry,index)=>{const origin=entry.creator||entry.source;return <article className="design-card design-gallery-card" key={entry.slug} data-template-slug={entry.slug}>
+ return items.map((entry,index)=>{
+  const origin=entry.creator||entry.source;
+  const saved=favorites.includes(entry.slug);
+  const isGuide=entry.template?.kind==='design-system';
+  const credit=' · '+origin.name;
+  // If the license includes the same byline, show the credit once as the source link.
+  const license=entry.license?.name;
+  const licenseLabel=license?.endsWith(credit)?license.slice(0,-credit.length):license;
+  return <article className="design-card design-gallery-card" key={entry.slug} data-template-slug={entry.slug}>
    <DesignPreviewCard entry={entry} eager={batchStart>=0&&index>=batchStart&&index<batchStart+4} onPreview={element=>onPreview(entry,element)}/>
    <div className="design-gallery-caption">
-    <div className="design-card-identity"><h2><Link prefetch={false} href={detailHref(entry.slug)}>{entry.title}</Link></h2><p>{t(entry.template?.kind==='design-system'?'设计规范预览':'网站模板')}{entry.license?.name&&<> · {entry.license.name}</>}</p></div>
-    <button className="design-gallery-favorite" type="button" onClick={()=>favorite(entry.slug)} aria-pressed={favorites.includes(entry.slug)} aria-label={(favorites.includes(entry.slug)?t('取消收藏'):t('收藏'))+' · '+entry.title}><Icon name="heart"/></button>
+    <h2><Link prefetch={false} href={detailHref(entry.slug)}>{entry.title}</Link></h2>
+    <button className="design-gallery-favorite" type="button" onClick={()=>favorite(entry.slug)} aria-pressed={saved} aria-label={(saved?t('取消收藏'):t('收藏'))+' · '+entry.title}><Icon name="heart"/></button>
    </div>
-   <a className="design-card-source" href={entry.template?.kind==='design-system'?entry.source.url:entry.template?.repository||entry.source.url} target="_blank" rel="noopener noreferrer" aria-label={'GitHub · '+entry.title} title={t('原作者')+' · '+origin.name}>{origin.name} <span>↗</span></a>
-  </article>});
+   <div className="design-card-credit">
+    <span>{t(isGuide?'设计规范预览':'网站模板')}{licenseLabel&&<> · {licenseLabel}</>}</span>
+    <a className="design-card-source" href={isGuide?entry.source.url:entry.template?.repository||entry.source.url} target="_blank" rel="noopener noreferrer" aria-label={origin.name+' · GitHub · '+entry.title} title={t('原作者')+' · '+origin.name}>{origin.name} <span aria-hidden="true">↗</span></a>
+   </div>
+  </article>;
+ });
 });
 
 export function DesignCatalogExplorer({initial,navigation,recommendations}:{initial:CatalogPage;navigation?:ReactNode;recommendations?:ReactNode}){
@@ -117,7 +130,7 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
  const items = current ? page.items : [];
  const hasMore = current && !!page.nextCursor;
  const counts = page.facets.counts;
- const favoriteCount = current ? page.favoriteCount : 0;
+ const favoriteCount = page.favoriteCount;
  const waitingForFavorites = filters.favorites === '1' && !favoritesReady;
  const loading = busy === 'first' || switching;
  const visibleItems = useMemo(() => {
@@ -135,31 +148,65 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
  const favorite=useCallback((slug:string)=>{if(!favorites.includes(slug)&&favorites.length>=1000){setStorageMessage(t('收藏已达 1000 项，请先移除部分收藏。'));return;}const next=favorites.includes(slug)?favorites.filter(item=>item!==slug):[...favorites,slug];setFavorites(next);try{localStorage.setItem(favoriteKey,JSON.stringify(next));setStorageMessage('')}catch{setStorageMessage(t('浏览器未允许保存，收藏仅在本次访问中保留。'))}},[favorites,t]);
  const selectedFacetCount=[filters.scenario,filters.industry,filters.visual].filter(Boolean).length;
  const active=filters.q||selectedFacetCount||filters.favorites;
+ const quickStyles=visualChoices.filter((style,index)=>index<6||style.id===filters.visual);
  const directoryQuery=catalogQuery(filters).toString();
  const openPreview = useCallback((entry: CatalogDesign, trigger: HTMLButtonElement) => {
   previewTrigger.current = trigger;
   setPreview(entry);
  }, []);
  return <section className="design-studio design-directory design-explorer" id="design-directory">
-  <header className="design-library-heading"><div><h1>{locale==='en'?'Good design starts here.':locale==='ja'?'よいデザインは、ここから。':'好设计，从这里开始。'}</h1><p>{t('网站模板、设计规范与源码。')}</p></div><SearchOrbit><form className="directory-search" role="search" onSubmit={event=>{event.preventDefault();update({q:searchQuery.trim()})}}><Icon name="search"/><label className="community-sr" htmlFor="design-directory-query">{t('搜索设计资源')}</label><input id="design-directory-query" type="search" name="q" maxLength={120} value={searchQuery} onChange={event=>setSearchQuery(event.target.value)} placeholder={t('搜索模板、设计规范、风格或关键词')} autoComplete="off"/>{searchQuery&&<button className="directory-search-clear" type="button" aria-label={t('清空搜索')} onClick={()=>{setSearchQuery('');update({q:''})}}><Icon name="close"/></button>}<button type="submit" className="directory-search-submit">{t('搜索')}</button></form></SearchOrbit></header>
+  <header className="design-library-heading">
+   <div>
+    <h1>{locale==='en'?<><em>Good design</em> starts here.</>:locale==='ja'?<><em>よいデザイン</em>は、ここから。</>:<><em>好设计</em>，从这里开始。</>}</h1>
+    <p>{t('网站模板、设计规范与源码。')}</p>
+   </div>
+   <SearchOrbit>
+    <form className="directory-search" role="search" onSubmit={event=>{event.preventDefault();update({q:searchQuery.trim()})}}>
+     <Icon name="search"/>
+     <label className="community-sr" htmlFor="design-directory-query">{t('搜索设计资源')}</label>
+     <input id="design-directory-query" type="search" name="q" maxLength={120} value={searchQuery} onChange={event=>setSearchQuery(event.target.value)} placeholder={t('搜索设计资源')} autoComplete="off"/>
+     {searchQuery&&<button className="directory-search-clear" type="button" aria-label={t('清空搜索')} onClick={()=>{setSearchQuery('');update({q:''})}}><Icon name="close"/></button>}
+     <button type="submit" className="directory-search-submit">{t('搜索')}</button>
+    </form>
+   </SearchOrbit>
+  </header>
   {recommendations}
-  {navigation}
-  <div className="directory-toolbar">
+  <div className="design-browse">
+   {navigation}
+   <div className="design-actions">
+    <button type="button" className="dir-action dir-favorites" aria-pressed={filters.favorites==='1'} onClick={()=>update({favorites:filters.favorites?'':'1'})}>
+     <Icon name="heart"/><span className="favorite-label">{t('收藏')}</span> <small>{favoriteCount}</small>
+    </button>
+    <label className="directory-sort" data-sorted={filters.sort==='name'}>
+     <ArrowDownUp size={16} aria-hidden="true"/>
+     <select aria-label={t('排序')} title={t(filters.sort==='name'?'名称 A–Z':'推荐顺序')} value={filters.sort} onChange={event=>update({sort:event.target.value})}>
+      <option value="recommended">{t('推荐顺序')}</option>
+      <option value="name">{t('名称 A–Z')}</option>
+     </select>
+    </label>
+    <button type="button" className="dir-action directory-filter-toggle" aria-expanded={filtersOpen} aria-controls="design-directory-filters" onClick={()=>setFiltersOpen(value=>!value)}>
+     <SlidersHorizontal size={16} aria-hidden="true"/><span className="filter-label">{t('筛选')}</span>{selectedFacetCount>0&&<span>{selectedFacetCount}</span>}
+    </button>
+   </div>
    <DirectoryFacet label={t('内容类型')}>
     {groups.map(([id,label])=><button key={id} type="button" onClick={()=>update({collection:id,...(id==='project'?{industry:''}:{}),...(id==='design-system'?{scenario:''}:{})})} aria-pressed={filters.collection===id}>{t(label)} <span>{counts[id]}</span></button>)}
    </DirectoryFacet>
-   <button type="button" className="dir-action dir-favorites" aria-pressed={filters.favorites==='1'} onClick={()=>update({favorites:filters.favorites?'':'1'})}><Icon name="heart"/>{t('收藏')} <small>{favoriteCount}</small></button>
-   <label className="directory-sort">{t('排序')}<select value={filters.sort} onChange={event=>update({sort:event.target.value})}><option value="recommended">{t('推荐顺序')}</option><option value="name">{t('名称 A–Z')}</option></select></label>
-   <button type="button" className="dir-action directory-filter-toggle" aria-expanded={filtersOpen} aria-controls="design-directory-filters" onClick={()=>setFiltersOpen(value=>!value)}>{t('筛选')}{selectedFacetCount>0&&<span>{selectedFacetCount}</span>}</button>
-   {active&&<button className="dir-action dir-reset" type="button" onClick={()=>update({...empty,collection:filters.collection})}>{t('清除筛选')}</button>}
+   <div className="design-directory-meta">
+    <p className="design-result" role="status">{waitingForFavorites?t('正在读取收藏…'):loading&&!items.length?t('加载中…'):<>{page.total} {t('项资源')}{hasMore&&<span> · {t('已显示')} {items.length}</span>}</>}</p>
+    {active&&<button className="dir-reset" type="button" onClick={()=>update({...empty,collection:filters.collection})}><Icon name="close"/><span>{t('清除筛选')}</span></button>}
+   </div>
   </div>
    <div className="directory-more" id="design-directory-filters" hidden={!filtersOpen}>
     {filters.collection!=='design-system'&&<DirectoryFacet label={t('网站用途')}>{[{id:'',label:'全部'},...availableScenarios].map(({id,label})=><button key={id} type="button" aria-pressed={filters.scenario===id} onClick={()=>update({scenario:id,...(id?{industry:''}:{})})}>{t(label)}</button>)}</DirectoryFacet>}
     {filters.collection!=='project'&&<DirectoryFacet label={t('参考行业')}>{[{id:'',label:'全部参考行业'},...industryChoices].map(({id,label})=><button key={id} type="button" aria-pressed={filters.industry===id} onClick={()=>update({industry:id,...(id?{scenario:''}:{})})}>{t(label)}</button>)}</DirectoryFacet>}
     <DirectoryFacet label={t('视觉风格')}>{[{id:'',label:'全部视觉风格'},...visualChoices].map(({id,label})=><button key={id} type="button" aria-pressed={filters.visual===id} onClick={()=>update({visual:id})}>{t(label)}</button>)}</DirectoryFacet>
    </div>
-  <div className="directory-quick-filters" role="group" aria-label={t('视觉风格')}><button type="button" aria-pressed={!filters.visual} onClick={()=>update({visual:''})}>{t('全部风格')}</button>{visualChoices.slice(0,6).map(({id,label})=><button type="button" key={id} aria-pressed={filters.visual===id} onClick={()=>update({visual:id})}>{t(label)}</button>)}</div>
-  <div className="design-directory-meta"><p className="design-result" role="status">{waitingForFavorites?t('正在读取收藏…'):loading&&!items.length?t('加载中…'):<>{page.total} {t('项资源')}{hasMore&&<> · {t('已显示')} {items.length}</>}</>}</p><span>{t(filters.collection==='design-system'?'配色、字体与组件规范 · 与完整项目分开收录':'原始实现、项目来源与许可分别列明')}</span></div>
+  {!filtersOpen&&<div className="directory-quick-filters" role="group" aria-label={t('视觉风格')}>
+   <button type="button" aria-pressed={!filters.visual} onClick={()=>update({visual:''})}>{t('全部风格')}</button>
+   {quickStyles.map(({id,label})=><button type="button" key={id} aria-pressed={filters.visual===id} onClick={()=>update({visual:id})}>
+    <span className="style-swatch" data-style={id} aria-hidden="true"/>{t(label)}
+   </button>)}
+  </div>}
   {storageMessage&&<p className="explorer-storage" role="status">{storageMessage}</p>}
   <div className="design-grid" aria-busy={busy!=='idle'||switching} inert={switching} data-filtered={switching || page.batchStart===0 || undefined}>
    <CatalogCards items={visibleItems} batchStart={switching ? 0 : page.batchStart} query={directoryQuery} favorites={favorites} favorite={favorite} onPreview={openPreview}/>

@@ -1,10 +1,8 @@
 /* Owner-requested playful details; keep navigation and input usable immediately. */
-html:root[data-ui][data-color-mode] body #design-directory .design-library-heading{padding-top:44px;padding-bottom:12px;gap:0}
 html:root[data-ui][data-color-mode] body .site-announcement .notice-star{border:0;background:transparent;border-radius:0;display:inline-flex;align-items:center;justify-content:center;width:22px;min-width:22px;height:24px;font-size:18px;line-height:1;transform:rotate(-7deg)}
 .site-announcement:hover .notice-star{animation:notice-hello 700ms var(--motion-ease) both}
 @keyframes notice-hello{30%{transform:rotate(16deg) translateY(-2px)}65%{transform:rotate(-12deg)}to{transform:rotate(0)}}
 .iavse-header__link[aria-busy=true]{background:var(--platform-lime-soft)}
-@media(max-width:767px){html:root[data-ui][data-color-mode] body #design-directory .design-library-heading{padding-top:28px;padding-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.site-announcement .notice-star,.navigation-link-state{animation:none!important}}
 
 .resource-tab-link,.iavse-mobile-dock__tab{position:relative}
