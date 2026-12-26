@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {Script} from 'node:vm';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import entries from '../src/lib/template-library.json' with {type:'json'};
@@ -75,6 +76,17 @@ test('complete examples ship their own runnable source, cover, offline download 
   assert.ok(html.includes(license),path);
   assert.match(html,/<script>/);
   assert.match(html,/<svg\b/);
+  assert.ok(!html.includes('@@'),path+' contains unresolved assets');
+  assert.ok(!/\son(?:click|change|input|submit)\s*=/i.test(html),path+' has a handler blocked by the preview sandbox');
+  const scripts=[...html.matchAll(/<script>([\s\S]+?)<\/script>/g)];
+  assert.ok(scripts.length>0,path);
+  for(const [,source] of scripts)new Script(source,{filename:path});
+  assert.ok(html.includes('hashchange'),path+' needs to respond to back and forward navigation');
+  for(const [,encoded] of html.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
+   const bytes=Buffer.from(encoded,'base64');
+   assert.equal(bytes.toString('ascii',8,12),'WEBP',path);
+   assert.equal(bytes.readUInt32LE(4)+8,bytes.length,path+' incomplete image');
+  }
   assert.doesNotMatch(html,/<(?:script|img|iframe)\b[^>]*\ssrc\s*=|<link\b[^>]*href\s*=|\bfetch\s*\(/i);
   for (const url of ['/examples/other/index.html','/examples/../admin/index.html',path+'?url=other','/examples/example.html']) {
    assert.equal(templatePreviewUrl({...entry,previewUrl:url}),null);

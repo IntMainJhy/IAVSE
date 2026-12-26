@@ -1,245 +1,219 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>拾光展馆 · 展览与预约</title>
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拾光展馆 · 数字艺术空间</title>
 <style>
-:root{--paper:#ededeb;--ink:#101113;--line:#414245;--signal:#d5fc5b;--mono:"SFMono-Regular",Consolas,monospace;--gutter:clamp(20px,4vw,68px)}
+:root{--bg:#09090b;--fg:#f4f3ee;--line:#ffffff37;--muted:#b6b5bb;--accent:#e3fb5c;--pad:clamp(20px,5vw,110px);color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.6 "Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;background:var(--ink);color:var(--paper)}
-button{background:none;border:none;color:inherit;font:inherit;min-height:44px;padding:0;cursor:pointer;touch-action:manipulation}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
-button:active{transform:scale(.985)}
-h1,h2,h3,p,figure{margin:0}
-header,main,footer{max-width:1640px;margin:auto;padding:0 var(--gutter)}
-header,nav,.brand,.row,.tools,.info,.numbers,#open,.title,.tickethead,.meta{display:flex;align-items:center}
-header,.row,.info,.title,.tickethead{justify-content:space-between}
-header{height:83px;border-bottom:1px solid var(--line)}
-.brand{font-size:23px;letter-spacing:.08em;gap:12px;font-weight:650;line-height:1}
-.brand svg{width:43px;color:var(--signal)}
-nav{gap:32px}
-nav button{font-size:14px}
-nav button:last-child{border:1px solid #808183;border-radius:32px;padding-inline:19px}
-#count{color:var(--signal)}
-#featured{display:grid;grid-template-columns:43% 57%;border-bottom:1px solid var(--line)}
-#featured article{display:flex;flex-direction:column;align-items:start;justify-content:space-between;gap:28px;padding:clamp(32px,4.2vw,76px) 24px clamp(34px,4vw,68px) 0}
-.meta{gap:12px;font-size:14px}
-.live{color:var(--signal);font:13px/1.3 var(--mono);letter-spacing:.05em}
-.live:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:9px}
-h1{font-size:clamp(36px,5.9vw,96px);line-height:1.12;font-weight:550;letter-spacing:-.06em;text-wrap:balance}
-#en{font:italic clamp(24px,2.9vw,44px)/1.3 Georgia,serif;color:#bbbdc1;letter-spacing:-.04em;margin-top:12px}
-#idea{max-width:23em;color:#bbbdc1;font-size:clamp(14px,1.12vw,18px);margin-top:22px}
-#open,.primary{background:var(--signal);color:var(--ink);padding:0 24px;min-height:53px;font-weight:600;border-radius:2px;justify-content:space-between;gap:45px}
-#open span{font-size:24px;font-weight:400}
-#canvas{min-height:460px;height:clamp(460px,39vw,650px);position:relative;overflow:hidden}
-#canvas svg{display:block;width:100%;height:100%}
-#canvas figcaption{position:absolute;bottom:5%;left:5%;right:5%;display:flex;justify-content:space-between;align-items:end;font:12px/1.3 var(--mono);letter-spacing:1px;color:white}
-#canvas em{font:normal 44px/.8 Georgia,serif}
-.title{padding:28px 0 16px}
-h2{font-size:22px;font-weight:550}
-.title span{font:13px var(--mono);color:#aaa}
-#shows{border-top:1px solid var(--line)}
-.show{display:grid;grid-template-columns:60px 1fr 23% 16% 44px;gap:12px;width:100%;align-items:center;text-align:left;border-bottom:1px solid var(--line);padding:18px 0}
-.show small{font:15px var(--mono);color:#bbb}
-.show b{font-size:20px;font-weight:500}
-.show span{font-size:14px;color:#bcbdbe}
-.show i{font-style:normal;font-size:24px;text-align:center}
-.show[aria-pressed=true] :is(small,b,i){color:var(--signal)}
-footer{padding-block:32px 46px;color:#acadb1;font-size:13px}
-dialog{width:min(92vw,545px);max-height:91dvh;overscroll-behavior:contain;padding:0 30px 28px;border:0;color:var(--ink);background:var(--paper);border-radius:5px}
-body:has(dialog[open]){overflow:hidden}
-dialog::backdrop{background:#000a}
-dialog .row{gap:10px}
-#top{padding:12px 0;position:sticky;top:0;z-index:1;background:var(--paper);border-bottom:1px solid #c6c5c4;margin-bottom:18px}
-#close{width:44px;font:27px Arial}
-dialog h3{font-size:18px;margin-top:18px}
-dialog p{font-size:14px;color:#4c5056;line-height:1.75;margin:10px 0}
-dialog .primary{display:block;width:100%;margin-top:20px}
-.preview{width:100%;height:175px;display:block}
-.info{padding:16px 0;border-bottom:1px solid #cdcdcb;font-size:14px}
-.info b{font-weight:600}
-.secondary{text-decoration:underline;text-underline-offset:4px;font-size:14px}
-fieldset{padding:0;border:0;margin:20px 0;min-width:0}
-legend{padding:0 0 10px;font-weight:600}
-.options{display:grid;gap:6px;grid-template-columns:repeat(3,1fr)}
-.dates{grid-template-columns:repeat(4,1fr)}
-.options button{padding:8px 0;border:1px solid #b9bbba;font-size:14px}
-.options button[aria-pressed=true]{color:var(--signal);background:var(--ink);border-color:var(--ink)}
-.options small{display:block;font-size:12px}
-.numbers{gap:14px}
-.numbers button{border:1px solid #b9bbba;width:44px;font-size:20px}
-.ticket{background:#fff;padding:20px;margin-top:16px;border-left:7px solid var(--ticket)}
-.tickethead strong{font-size:21px;font-weight:550}
-.tickethead span{font:13px var(--mono)}
-.ticket .row{border-top:1px dashed #bbb;padding-top:8px}
-.ticket small{color:#4d5a61}
-.ticket .secondary{color:#a1332d}
-#body p.notice{padding:12px;background:#dff0a9;color:#1c3012}
-@media(hover:hover){nav button:hover,.show:hover b{color:var(--signal)}.show:hover i{translate:4px 0}#open:hover,.primary:hover{background:white}.secondary:hover{text-decoration-thickness:2px}}
-@media(prefers-reduced-motion:no-preference){.show i,button{transition:background-color .24s,color .2s,translate .25s}#canvas svg,dialog[open]{animation:rise .35s cubic-bezier(.2,.75,.26,1)}@keyframes rise{from{opacity:.35;transform:translateY(6px)}}}
-@media(max-width:760px){
- header{height:66px}.brand{gap:8px;font-size:18px;letter-spacing:0}.brand svg{width:32px}
- nav{gap:13px}nav button{font-size:13px}nav button:last-child{padding-inline:12px;min-height:42px}
- #featured{display:flex;flex-direction:column-reverse}
- #canvas{margin-inline:calc(-1 * var(--gutter));min-height:0;height:clamp(230px,72vw,373px)}
- #canvas figcaption{font-size:10px;bottom:7%}#canvas em{font-size:28px}
- #featured article{padding:22px 0 25px;gap:15px}
- .meta,.live{font-size:12px}
- h1{font-size:clamp(36px,11vw,57px)}#en{font-size:23px;margin-top:5px}#idea{margin-top:10px;max-width:none}
- #open{width:100%;min-height:46px;padding-inline:16px}
- h2{font-size:19px}.title{padding:21px 0 13px}
- .show{grid-template-columns:28px 1fr auto 28px;gap:7px;padding:13px 0}
- .show b{font-size:16px}.show small,.show span{font-size:12px}.show span:nth-child(3){display:none}
- dialog{padding:0 18px 18px}.preview{height:140px}.ticket{padding:15px}.tickethead strong{font-size:17px}
-}
-@media(max-width:360px){nav{gap:10px}nav button:last-child{padding-inline:8px}.brand{font-size:16px}.brand svg{width:27px}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 "Helvetica Neue","PingFang SC",system-ui,sans-serif}
+button,a{color:inherit;background:none;border:none;cursor:pointer;font:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0;touch-action:manipulation;transition:color .23s,background .23s}
+button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled),a:hover,nav [aria-current]{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.15}p{color:var(--muted)}h1{font-size:clamp(40px,5.6vw,100px);letter-spacing:-.055em}h2{font-size:clamp(26px,2.8vw,52px);letter-spacing:-.03em}h3{font-size:22px}small{font-size:13px}em{font:italic 1em/1.2 Georgia,serif}svg{width:22px;height:22px}
+header,footer,.wrap{padding-inline:var(--pad);max-width:1880px;margin:auto}.row,.pair,.logo,nav{display:flex;align-items:center;gap:20px}.pair{justify-content:space-between}.row{flex-wrap:wrap}
+header{height:84px;border-bottom:1px solid var(--line)}.logo{font-size:21px;font-weight:800;line-height:1.3;gap:11px;letter-spacing:.03em}.logo svg{width:40px;height:42px}.logo small{font:600 11px/1.15 Arial;letter-spacing:.07em;display:block}
+nav{gap:clamp(20px,3.5vw,60px);font-size:15px}.outline,.round,.btn{border:1px solid var(--line);font-size:14px;padding:0 19px;min-height:46px}.round{border-radius:50%;width:48px;height:48px;padding:0}
+.btn{color:#121209;background:var(--accent);border-color:transparent;font-weight:650;min-height:52px;font-size:16px;gap:30px;padding:0 23px}.btn:hover:not(:disabled){color:#101010;background:white}
+.kicker{font:500 13px/1.5 ui-monospace,"SFMono-Regular",monospace;text-transform:uppercase;letter-spacing:.09em}.lime{color:var(--accent)}
+main{min-height:70vh}.stage{position:relative;isolation:isolate;display:grid;align-items:center;grid-template-columns:43% 1fr;min-height:clamp(480px,43vw,770px);overflow:hidden}
+.stage .work{display:block;position:absolute;inset:0 0 0 34%;z-index:-1}.stage canvas{width:100%;height:100%;object-fit:contain}
+.stage h1{margin-top:42px;white-space:nowrap}.stage em{display:block;font-size:clamp(28px,3.4vw,65px);margin-top:6px;letter-spacing:-.03em}.stage p{text-wrap:balance;margin:20px 0 34px;max-width:22em}.stage .tools{position:absolute;bottom:25px;right:0;gap:8px}.tools .kicker{margin-right:15px}.tools button{background:#0a0a0ca1;backdrop-filter:blur(12px)}
+.sheet{padding-block:clamp(38px,5vw,94px);border-top:1px solid var(--line)}.heading{margin-bottom:32px;align-items:end}.heading h2 .kicker{margin-left:14px;vertical-align:middle;color:var(--muted)}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.tile{display:block;min-width:0}.plate{aspect-ratio:1.43;overflow:hidden;background:#17171b;margin-bottom:16px}.plate canvas{width:100%;height:100%;display:block;transition:transform .55s}.tile:hover canvas{transform:scale(1.065)}.tile p{font-size:14px;margin-top:6px}.tile .pair{gap:8px}.tile h3{min-width:0}
+.white{background:#e9e8e3;color:#151519;--muted:#55565b;--line:#0003;--accent:#4c4791}.white .pair{align-items:start}.columns{display:grid;grid-template-columns:1fr 1fr;gap:5vw}.columns p{margin-block:18px}.columns h3{margin-top:22px}.big{font-size:clamp(23px,2.4vw,42px);line-height:1.55}.white .btn{color:white}.white a{border-color:#343433}.white a:hover{color:white;background:#141415}.list a,.item{display:flex;justify-content:space-between;border-block-start:1px solid var(--line);padding:20px 0;text-align:left}.list a svg{flex-shrink:0}
+footer{padding-block:48px}footer p{margin-top:22px;font-size:13px}
+.back{margin-block:20px;font-size:14px}.intro{margin-block:12px 40px}.intro h1{margin:14px 0}.switch{gap:5px;margin-bottom:26px}.switch button{padding:0 15px;font-size:15px;border-bottom:2px solid transparent}.switch button[aria-pressed=true]{color:var(--accent);border-color:currentColor}
+.space{padding-bottom:60px}.panel{background:#19191e;padding:clamp(20px,2.6vw,50px)}.panel h3{margin:0 0 20px}.panel p{margin:16px 0}.panel .item{padding:15px 0}.detail{grid-template-columns:minmax(0,1.4fr) minmax(290px,1fr);gap:4vw;align-items:start}.sticky{position:sticky;top:20px}
+.screen{position:relative;aspect-ratio:1.62;background:#131316;overflow:hidden}.screen canvas{width:100%;height:100%}.screen .round{position:absolute;right:15px;bottom:15px;background:#111a}.bar{margin:14px 0}.bar input{flex:1;min-width:40px;accent-color:var(--accent);height:44px}.floor{position:relative;height:315px;overflow:hidden;background:radial-gradient(#ffffff2c 1px,transparent 1px) 0 0/15px 15px}
+.floor a{position:absolute;left:22%;width:58%;height:90px;transform:skewY(-11deg);border:1px solid white;font-weight:bold;background:#18181b}.floor a:hover,.floor a[aria-current]{background:var(--accent);color:black;border-color:var(--accent)}
+.copy{max-width:780px;margin:auto}.copy p{font-size:18px;line-height:2;margin:18px 0 32px}.questions details{padding-block:18px;border-bottom:1px solid var(--line)}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between}summary:after{content:'＋'}details[open] summary:after{content:'−'}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0 28px}.choices button{padding:8px;border:1px solid var(--line);font-size:15px}.choices [aria-pressed=true]{background:var(--accent);color:black}.choices small{display:block}#seats button{border-radius:50%;width:44px;border:1px solid var(--line)}.full{width:100%;margin-top:15px}.ticket{background:var(--fg);color:var(--bg);max-width:620px;margin:auto;--line:#0003}.ticket .plate{margin:0;aspect-ratio:3.2}.ticket p{color:#56565d}.ticket section{padding:24px}.ticket h2{margin:12px 0}.code{padding:24px 0 0;border-top:2px dashed #aaa;letter-spacing:.14em;font:700 18px monospace}.code b{display:block;height:40px;margin-top:8px;background:repeating-linear-gradient(to right,#111 0 3px,transparent 3px 6px,#111 6px 8px,transparent 8px 13px,#111 13px 19px,transparent 19px 21px)}
+#notice{color:#ffbd98;margin-top:14px}.center{justify-content:center;text-align:center}.center .intro{margin:30px 0}.notice{font-size:14px}
+@media(prefers-reduced-motion:no-preference){.intro,.gallery,.sheet,.copy{animation:up .36s ease-out both}@keyframes up{from{opacity:0;transform:translateY(9px)}}}
+@media(max-width:850px){header{height:auto;display:grid!important;grid-template-columns:1fr auto;padding-top:12px;gap:6px!important}nav{grid-area:2/1/3/3;justify-content:space-between;gap:10px}nav a{font-size:14px}header .logo{justify-self:start}.logo{font-size:18px}.logo svg{width:35px}.logo small{font-size:11px;letter-spacing:0}.columns{grid-template-columns:minmax(0,1fr);gap:24px}.stage{min-height:410px}.stage p{font-size:14px}.gallery{gap:14px}.tile h3{font-size:18px}.stage h1{font-size:42px}.pair{gap:12px}.detail{display:flex;flex-direction:column}.detail>*{width:100%}.sticky{position:static}.heading h2 .kicker{display:none}}
+@media(max-width:650px){.stage{display:flex;flex-direction:column;align-items:stretch;min-height:0;padding-bottom:26px}.stage .work{position:relative;inset:auto;height:clamp(240px,73vw,360px);margin:0 -10px -8px}.stage h1{margin-top:12px;font-size:clamp(37px,11vw,54px)}.stage em{font-size:26px}.stage p{margin:14px 0 23px}.stage .tools{bottom:auto;top:12px}.tools .round{width:44px;height:44px}.tools .kicker{display:none}.stage .tools button:not(:first-of-type){display:none}.stage .btn{min-height:46px;font-size:15px;gap:12px;padding:0 16px}.stage .mobile{position:absolute;right:0;bottom:26px;display:flex;gap:6px}.mobile .round{width:44px;height:44px}.gallery{grid-template-columns:1fr;gap:28px}.tile h3{font-size:22px}.heading{margin-bottom:18px}.heading a{font-size:14px}.switch{gap:3px}.switch button{padding:0 10px;font-size:14px}.intro .btn{margin-top:15px}.intro.pair,footer .pair{flex-direction:column;align-items:start}.panel .choices{grid-template-columns:repeat(2,minmax(0,1fr))}.row{gap:12px}.row.center{gap:8px}.copy p{font-size:16px}.outline{padding-inline:13px}.back{margin-block:10px}.ticket section{padding:19px}}
+@media(min-width:651px){.mobile{display:none}}
 </style>
-</head>
 <body>
-<header>
- <div class="brand"><svg viewBox="0 0 46 38" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><ellipse cx="13" cy="19" rx="10" ry="16"/><ellipse cx="23" cy="19" rx="10" ry="16"/><ellipse cx="33" cy="19" rx="10" ry="16"/></svg>拾光展馆</div>
- <nav><button id="visit">参观须知</button><button id="mine">我的预约 <span id="count" aria-live="polite">0</span></button></nav>
-</header>
-<main>
- <section id="featured" aria-label="本期展览">
-  <article>
-   <div class="meta"><span class="live">ON VIEW</span><span id="room"></span></div>
-   <div aria-live="polite"><h1></h1><div id="en" lang="en"></div><p id="idea"></p></div>
-   <button id="open">展览详情与预约 <span>↗</span></button>
-  </article>
-  <figure id="canvas"></figure>
- </section>
- <div class="title"><h2>在展目录</h2><span>01 — 03</span></div>
- <section id="shows" aria-label="选择展览"></section>
-</main>
-<footer>拾光展馆 · 虚构展览与本地预约演示，预约凭证不作实际入馆用途。</footer>
-<dialog aria-labelledby="title">
- <div id="top" class="row"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div>
- <div id="body"></div>
-</dialog>
+<header class="pair"></header><main tabindex="-1" style="outline:none"></main><footer></footer>
 <script>
 const shows=[
- ['回声的形状','The Shape of Echoes','光影装置','一层 A 厅','一根发光的线在黑暗里振动，慢慢长成一座可以穿行的声音雕塑。','沿着三道声场依次前行。第一道捕捉脚步，第二道将回声织成一片蓝色的网，第三道留下只有离场时才能看清的光痕。','45 分钟','#173ad8'],
- ['余温档案','After the Sun','版画与摄影','二层 B 厅','二十七张以太阳曝光的版画，记录一个街区从正午到黄昏的颜色。','从暗红色的窗框走向橙黄的天台。底片与手工印刷的版画交替陈列，日光的角度决定着它们的留白。','35 分钟','#a0301a'],
- ['折叠的花园','Folded Gardens','空间雕塑','三层 C 厅','薄如纸片的金属在风里舒展，让一座花园拥有了自己的呼吸。','六组折叠铝片悬浮在展厅上空，缓慢变化的气流让它们次第展开。沿着回廊走一圈，可以看到同一片叶子的两种颜色。','50 分钟','#146044']
-];
-const $=s=>document.querySelector(s),modal=$('dialog'),body=$('#body');
-let current=0,serial=0,tickets=[];
-function artwork(index,key){
- const shade=shows[index][7],id=key+index;
- let lines='';
- if(index===0){
-  // Mesh the silhouette with a family of offset, rotating orbits.
-  for(let j=0;j<155;j++){
-   const t=j/154*Math.PI*2;
-   const x=350+152*Math.cos(t),y=265+94*Math.sin(2*t+.33);
-   lines+='<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="141" ry="67" transform="rotate('+(j*2.34+33).toFixed(1)+' '+x.toFixed(1)+' '+y.toFixed(1)+')" stroke="url(#'+id+')" stroke-width="1.6" fill="none"/>';
+ {name:'回声的形状',en:'The Shape of Echoes',type:'光影装置',room:'一层 A 厅',time:45,artist:'袁澈',lead:'脚步化成光，走过的人也成了作品的一部分。',essay:'艺术家袁澈在空置的排练厅收集了三十六组脚步声。发声者走远以后，墙面、地板与高高的穹顶仍在接力。这里的每一条细线都对应一段回声的轨迹，当它们叠在一起，时间便有了体积。',works:[['长尾','在入口处停留片刻。最外圈的线比中央慢半拍，那是最后一次反射留下的轮廓。'],['相位差','两组相近的频率不断相遇，又慢慢错开。试着调节画面下方的振幅，观察波峰如何重叠。'],['空房间','最后一束光回到原点。向后退几步，看整个线团缓慢收拢。']]},
+ {name:'余温档案',en:'After the Sun',type:'数字版画',room:'二层 B 厅',time:35,artist:'桑禾',lead:'黄昏消失以后，太阳还在旧城的每一面墙上短暂停留。',essay:'桑禾把同一扇窗前拍下的影像分解为三原色，用等距的印刷网线重新组织每一束光。太阳不断下沉，周围琐碎的街道细节都消失了，只剩下那一轮模糊的橘红。',works:[['南窗','看一束光穿过横百叶窗，形成干净利落的横线。'],['天台','晚霞先从墙根消失。网线变得密集时，楼顶也融进日光。'],['显影','用余晖给底片做最后一次曝光，画面缓缓浮现。']]},
+ {name:'折叠的花园',en:'A Garden Folded',type:'生成艺术',room:'三层 C 厅',time:40,artist:'折线小组',lead:'用一条简单的折线，种出一座持续生长的数字花园。',essay:'风经过叶片时会留下褶皱。折线小组把植物标本放到扫描仪上，重复采集同一张叶片的形态，再让电脑沿着主脉重建侧枝。规律与偶然在花园中不断交换位置。',works:[['萌芽','最先出现的两片叶子遵循同一个角度。'],['向光性','透明薄片在中央弯折，边缘指向一个没有画出来的光源。'],['花期','线条绕同一条轴旋转，一朵想象中的花就此绽放。']]}
+]
+const $=q=>document.querySelector(q),root=$('main'),pad=i=>String(i).padStart(2,'0')
+const icons={next:'M3 12h18m-8-8 8 8-8 8',prev:'M21 12H3m8-8-8 8 8 8',out:'M4 20 20 4M4 4h16v16',stop:'M8 5v14m8-14v14',play:'M6 4v16l13-8Z',ticket:'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4Zm12 3v2m0 4v2'}
+const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`
+const logo=`<a class="logo" href="#home"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true">${Array.from({length:10},(_,i)=>`<ellipse stroke="#e3fb5c" stroke-width="1.6" cx="22" cy="22" rx="20" ry="7" transform="rotate(${i*18} 22 22)"/>`).join('')}</svg><span>拾光展馆<small>LIGHT ARCHIVE</small></span></a>`
+const canvas=(i,w=0,live=false)=>`<canvas role="img" aria-label="${shows[i].works[w][0]} · 数字作品" data-art="${i}" data-work="${w}" ${live?'id="live"':''}></canvas>`
+const round=(act,t,k)=>`<button data-act="${act}" class="round" aria-label="${t}">${icon(k)}</button>`
+const action=(url,t)=>`<a href="#${url}" class="btn">${t} ${icon('next')}</a>`
+const back=(url,t)=>`<a class="back" href="#${url}">${icon('prev')} ${t}</a>`
+const mq=matchMedia('(prefers-reduced-motion:reduce)')
+let paused=mq.matches,raf=0,t=0,amp=.6
+// Three original digital prints. The animated edition advances only while visible.
+function draw(c){
+ const w=c.clientWidth,h=c.clientHeight
+ if(!w||!h)return
+ const d=Math.min(devicePixelRatio,1.75),id=+c.dataset.art,j=+c.dataset.work,k=c.id?t:1,a=c.id?amp:.6
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+ const g=c.getContext('2d'),size=Math.min(w,h*1.42)/720
+ g.setTransform(d,0,0,d,0,0);g.globalCompositeOperation='source-over'
+ g.fillStyle=c.closest('.stage')?'#09090b':['#131027','#231319','#0a241e'][id];g.fillRect(0,0,w,h)
+ g.translate(w/2,h/2);g.scale(size,size)
+ const tau=Math.PI*2
+ if(id===0){
+  const glow=g.createRadialGradient(20,0,0,0,0,335)
+  glow.addColorStop(0,'#382276aa');glow.addColorStop(1,'#3014af00');g.fillStyle=glow;g.fillRect(-370,-310,740,620)
+  g.globalCompositeOperation='lighter';g.rotate(-.31)
+  const n=c.id?220:136
+  for(let b=0;b<n;b++){
+   const u=tau*b/n, x=(174+j*9)*Math.cos(u),y=101*Math.sin(u)
+   const phase=u*(2+j)+.3*k,rad=93+(22+40*a)*Math.sin(phase),r=rad*(.7+.2*Math.sin(2*u+.33*k))
+   const shade=.5+.5*Math.cos(u+.35*k)
+   g.lineWidth=c.id?.97:1.6;g.strokeStyle=`rgba(${Math.round(43+153*shade)},${Math.round(46+110*(1-shade))},252,${.38+(.3*Math.cos(phase))})`
+   g.beginPath();g.ellipse(x,y,rad*1.08,r,.78*u*2+Math.cos(phase)*a,0,tau);g.stroke()
   }
- }else if(index===1){
-  for(let j=0;j<28;j++){
-   lines+='<rect x="'+(113+j*7)+'" y="'+(48+j*7)+'" width="'+(474-j*14)+'" height="'+(434-j*14)+'" fill="none" stroke="url(#'+id+')" stroke-width="5" transform="rotate('+(j*3-41)+' 350 265)"/>';
+ }else if(id===1){
+  g.rotate(-.12*j);const gradient=g.createLinearGradient(-170,-172,140,180)
+  gradient.addColorStop(0,'#fff692');gradient.addColorStop(.46,'#ff6337');gradient.addColorStop(1,'#7f1541')
+  g.fillStyle=gradient
+  for(let y=-210;y<=210;y+=4){
+   const x=Math.sqrt(44500-y*y),offset=45*a*Math.sin(y*.049+2*k+j)
+   g.fillRect(-x+offset,y,2*x,2.3+Math.cos(y*.04))
   }
-  lines+='<circle cx="350" cy="265" r="51" fill="#ffcf69"/>';
+  g.fillStyle='#ff643b';g.fillRect(-345,88,690,1);g.fillRect(200,-193,1,386)
  }else{
-  for(let j=0;j<28;j++){
-   lines+='<path d="M350 265Q165 45 385 47Q510 85 350 265" fill="url(#'+id+')" stroke="#09241b" transform="rotate('+(j*360/28)+' 350 265)"/>';
+  g.globalCompositeOperation='screen';g.rotate(k*.13)
+  for(let b=0;b<170;b++){
+   const u=b*tau/170,q=146+70*Math.cos((5+j)*u+.45*k)
+   g.rotate(tau/170);g.strokeStyle=`hsla(${154+61*Math.cos(u+k)},92%,74%,.52)`;g.beginPath()
+   g.moveTo(14,0);g.bezierCurveTo(78,49,q,82*a,q,0);g.bezierCurveTo(q,-83*a,58,-29,14,0);g.stroke()
   }
  }
- const palette=[['#94fff5','#f9f7ff','#ff90d3'],['#ffe68b','#ff9a4a','#f04c1f'],['#edff77','#72dfb3','#15212e']][index];
- return '<svg viewBox="0 0 700 530" preserveAspectRatio="xMidYMid meet" style="background:'+shade+'" aria-hidden="true" class="preview"><defs><linearGradient id="'+id+'" x1="0" y1="1" x2="1" y2="0"><stop stop-color="'+palette[0]+'"/><stop offset=".5" stop-color="'+palette[1]+'"/><stop offset="1" stop-color="'+palette[2]+'"/></linearGradient></defs>'+lines+'</svg>';
 }
-function choose(i){
- current=i;
- const [title,en,type,room,idea]=shows[i];
- $('h1').textContent=title;$('#en').textContent=en;$('#room').textContent=type+'　/　'+room;$('#idea').textContent=idea;
- $('#canvas').innerHTML=artwork(i,'hero')+'<figcaption><span>SG / EXHIBITION</span><em>0'+(i+1)+'</em></figcaption>';
- for(const b of $('#shows').children)b.setAttribute('aria-pressed',+b.value===i);
+let start=0
+function loop(now){
+ const c=$('#live');if(!c||paused||document.hidden)return
+ if(now-start>40){if(c.getBoundingClientRect().bottom>0){t+=Math.min(80,now-start)*.001;draw(c)}start=now}
+ raf=requestAnimationFrame(loop)
 }
-function panel(title,html){
- $('#title').textContent=title;body.innerHTML=html;
- if(!modal.open)modal.showModal();
- modal.scrollTop=0;$('#close').focus({preventScroll:true});
+function refresh(){cancelAnimationFrame(raf);document.querySelectorAll('canvas').forEach(draw);if(!paused&&$('#live'))raf=requestAnimationFrame(loop)}
+document.addEventListener('visibilitychange',refresh);window.addEventListener('resize',refresh)
+const pauseButton=()=>round('pause',paused?'播放作品':'暂停作品',paused?'play':'stop')
+const arrows=()=>round('prev','上一场展览','prev')+round('next','下一场展览','next')
+const heading=(cn,en,url='',label='')=>`<div class="pair heading"><h2>${cn}<span class="kicker">${en}</span></h2>${url?`<a href="#${url}">${label} ${icon('out')}</a>`:''}</div>`
+const tile=(i,j=-1)=>{const s=shows[i];return `<a class="tile" href="#${j<0?'show/'+i:'work/'+i+'/'+j}"><div class="plate">${canvas(i,Math.max(j,0))}</div><div class="pair"><h3>${j<0?s.name:s.works[j][0]}</h3>${icon('out')}</div><p>${j<0?s.type+'　/　'+s.room:s.artist+'　·　'+s.type}</p></a>`}
+let feature=0,filter=-1
+function stage(){
+ const s=shows[feature]
+ return `<section class="stage"><a href="#work/${feature}/0" aria-label="体验作品 · ${s.works[0][0]}" class="work">${canvas(feature,0,true)}</a>
+ <div><span class="kicker lime">ON VIEW　 /　${s.room}</span><h1>${s.name}</h1><em>${s.en}</em><p>${s.lead}</p>${action('show/'+feature,'展览详情与预约')}</div>
+ <div class="tools row"><span class="kicker">${pad(feature+1)}　/　03</span>${pauseButton()}${arrows()}</div><div class="mobile">${arrows()}</div></section>`
 }
-const info=(name,value)=>'<div class="info"><span>'+name+'</span><b>'+value+'</b></div>';
-function details(){
- const [title,,type,room,idea,desc,time]=shows[current];
- panel(title,artwork(current,'detail')+'<h3>'+type+' · '+room+'</h3><p>'+idea+desc+'</p>'+info('预计参观',time)+info('入馆方式','免费预约 · 每次最多 4 人')+'<button class="primary" id="book">预约参观</button>');
- $('#book').onclick=reserve;
+const home=()=>`<div class="wrap">${stage()}<div class="sheet">${heading('正在展出','Exhibitions','art','探索作品')}<div class="gallery">${shows.map((s,i)=>tile(i)).join('')}</div></div></div>
+<div class="white"><div class="wrap sheet columns"><div>${heading('计划到访','Visit')}<p>周二至周日　10:00 – 18:00<br>周一闭馆，最后入场时间 16:30</p>${action('visit','参观指南')}</div><div class="list">${shows.map((s,i)=>`<a href="#book/${i}">${s.room}　 ${s.name}<span>预约 ${icon('out')}</span></a>`).join('')}</div></div></div>`
+function art(){return `<div class="wrap block space">${back('home','首页')}<div class="intro"><h1>线上馆藏</h1></div><div class="row switch">${['全部',...shows.map(s=>s.type)].map((n,i)=>`<button aria-pressed="${filter===i-1}" data-act="filter/${i-1}">${n}</button>`).join('')}</div><div class="gallery">${shows.map((s,i)=>i===filter||filter===-1?s.works.map((_,j)=>tile(i,j)).join(''):'').join('')}</div></div>`}
+function viewer(i,j){
+ const s=shows[i],work=s.works[j]
+ return `<div class="wrap space">${back('art','线上馆藏')}<div class="columns detail"><div><div class="screen">${canvas(i,j,true)}${pauseButton()}</div><label class="bar row">振幅 <input aria-label="振幅" type="range" min="0" max="100" value="${amp*100}"><output>${Math.round(amp*100)}%</output></label></div>
+ <div><span class="kicker lime">ARTWORK　 ${pad(j+1)} / 03</span><div class="intro"><h1>${work[0]}</h1></div><p>${s.artist}　·　${s.type}</p><p>${work[1]}</p>${action('show/'+i,'查看展览')}<div class="list" style="margin-top:32px"><a href="#work/${i}/${(j+1)%3}">下一件　${s.works[(j+1)%3][0]} ${icon('out')}</a></div></div></div></div>`
 }
-const times=['10:00','13:00','16:00'];
-const two=n=>String(n).padStart(2,'0');
-function dates(){
- const result=[],d=new Date();
- d.setHours(12,0,0,0);
- while(result.length<8){
-  d.setDate(d.getDate()+1);
-  if(d.getDay()===1)continue;
-  result.push({text:two(d.getMonth()+1)+'/'+two(d.getDate()),label:d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日',week:'周'+'日一二三四五六'[d.getDay()]});
+function show(i){
+ const s=shows[i]
+ return `<div class="wrap">${back('home','正在展出')}<div class="intro pair"><div><h1>${s.name}</h1><em class="big">${s.en}</em></div>${action('book/'+i,'预约参观')}</div><div class="columns detail space"><div><div class="screen">${canvas(i,0,true)}${pauseButton()}</div><h3>关于展览</h3><p>${s.essay}</p></div>
+ <div class="panel sticky"><h3>展览信息</h3>${[['展厅',s.room],['创作',s.artist],['媒介',s.type],['参观时长',s.time+' 分钟'],['票价','免费，需预约']].map(([k,v])=>`<div class="item"><span>${k}</span>${v}</div>`).join('')}<a class="outline full" href="#visit/${i}">楼层导览 ${icon('out')}</a></div></div><div class="sheet">${heading('展览作品','Works')}<div class="gallery">${s.works.map((_,j)=>tile(i,j)).join('')}</div></div></div>`
+}
+function visit(i){
+ const s=shows[i]
+ return `<div class="wrap space">${back('home','首页')}<div class="intro"><h1>参观指南</h1></div><div class="columns"><div><h2>楼层导览</h2><p>点选展厅，查看展览和入场信息。</p><div class="floor">${shows.map((r,k)=>`<a href="#visit/${k}" ${i===k?'aria-current="true"':''} style="top:${210-92*k}px">${r.room}　${r.name}</a>`).join('')}</div></div>
+ <div class="panel"><span class="lime kicker">${s.room}</span><h2>${s.name}</h2><p>${s.lead}</p><p>预计参观 ${s.time} 分钟<br>周二至周日 10:00 – 18:00，周一闭馆</p>${action('show/'+i,'进入展览')}</div></div>
+ <div class="sheet questions">${heading('到馆须知','Information')}${[['怎样找到展馆？','示例展馆位于白沙岛南岸的旧水厂，入口为东侧长廊。展馆与地址均为虚构。'],['是否提供无障碍设施？','三个展厅均设有无台阶入口。无障碍电梯和服务台在一层中庭右侧，二层设休息区。'],['可以改签或取消吗？','在“我的预约”中打开凭证，选择更改场次或取消预约。所有操作仅在当前浏览器内模拟。'],['展厅允许摄影吗？','可以手持设备拍照。请关闭闪光灯，保持走道畅通。']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div>`
+}
+const times=['10:00','11:30','13:00','16:30']
+const key='light-archive-v2'
+let tickets=[]
+try{tickets=JSON.parse(localStorage.getItem(key))||[]}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(tickets))}catch{}}
+const dateList=[]
+const now=new Date()
+for(let offset=1;dateList.length<8;offset++){
+ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset)
+ if(d.getDay()!==1)dateList.push({date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),day:'周'+'日一二三四五六'[d.getDay()]})
+}
+let page,id,no,editing,chosen=0,time=0,count=1,confirm=false
+function capacity(k){
+ const date=dateList[chosen].date
+ return Math.max(0,[6,4,8,3,0][(k+chosen)%5]-tickets.filter(a=>a!==editing&&!a.canceled&&a.id===id&&a.date===date&&a.time===k).reduce((n,a)=>n+a.count,0))
+}
+function book(){
+ const s=shows[id],max=Math.min(4,capacity(time))
+ return `<div class="wrap space">${back(editing?'ticket/'+editing.no:'show/'+id,editing?'返回凭证':'展览详情')}<div class="intro"><h1>${editing?'更改场次':'预约参观'}</h1></div><div class="columns detail">
+ <div class="panel"><h3>参观日期</h3><div class="choices">${dateList.map(({date,day},i)=>`<button data-act="date/${i}" aria-pressed="${chosen===i}">${date.slice(5).replace('-','/')} ${day}</button>`).join('')}</div>
+ <h3>入场时间</h3><div class="choices">${times.map((tm,i)=>`<button data-act="time/${i}" aria-pressed="${time===i}" ${capacity(i)?'':'disabled'}>${tm}　${capacity(i)?'余 '+capacity(i):'已满'}</button>`).join('')}</div>
+ <div class="pair" id="seats"><b>参观人数</b><div class="row"><button data-act="minus" aria-label="减少人数" ${count<=1?'disabled':''}>−</button>${count} 人<button data-act="plus" aria-label="增加人数" ${count>=max?'disabled':''}>＋</button></div></div></div>
+ <div class="sticky"><h2>${s.name}</h2><p>${s.room}　·　${s.time} 分钟</p><div class="item">入场 <b>${dateList[chosen].date}　${times[time]}</b></div><div class="item">免费参观 <b>${count} 人</b></div><small>每次最多预约 4 人。模拟预约仅在本页生效，凭证不能用于实际入馆。</small><button class="btn full" data-act="submit" ${!max?'disabled':''}>${editing?'确认更改':'确认预约'} ${icon('next')}</button></div></div></div>`
+}
+function list(){
+ return `<div class="wrap space">${back('home','首页')}<div class="intro"><h1>我的预约</h1></div>${!tickets.length?`<div class="panel"><h3>暂时没有预约</h3>${action('home','浏览展览')}</div>`:`<div class="list">${tickets.map(a=>`<a href="#ticket/${a.no}"><div><small class="lime">${a.canceled?'已取消':'已预约'}</small><h3>${shows[a.id].name}</h3><p>${a.date}　${times[a.time]}　·　${a.count} 人</p></div>${icon('out')}</a>`).join('')}</div>`}</div>`
+}
+function ticket(){
+ const a=tickets.find(t=>t.no===id)
+ if(!a)return list()
+ const s=shows[a.id]
+ return `<div class="copy wrap space">${back('tickets','我的预约')}<div class="center"><div class="intro"><h2>${a.canceled?'已取消预约':'预约已生成'}</h2></div></div>
+ <article class="ticket"><div class="plate">${canvas(a.id)}</div><section><span class="kicker">LIGHT ARCHIVE　 /　模拟凭证</span><h2>${s.name}</h2><div class="pair item"><b>${a.date}　${times[a.time]}</b>${a.count} 人</div><div class="item">${s.room}　·　${s.time} 分钟</div>
+ <div class="code">${a.canceled?'已失效':'LA–'+a.no} ${a.canceled?'':'<b></b>'}</div><small>虚构展览体验，不可用于实际入场</small></section></article>
+ <div class="row center" style="margin-top:24px">${a.canceled?action('book/'+a.id,'重新预约'):confirm?`<button class="btn" data-act="cancel">确认取消</button><button class="outline" data-act="undo">保留预约</button>`:`<a class="outline" href="#book/${a.id}/${a.no}">更改场次</a><button class="outline" data-act="ask">取消预约</button>`}</div></div>`
+}
+const pages={home:'展览',art:'线上馆藏',visit:'参观指南',about:'关于'}
+function about(){return `<div class="wrap space">${back('home','首页')}<article class="copy"><div class="intro"><h1>关于拾光</h1></div><p>拾光是一座虚构的数字美术馆。我们用三间展厅来讨论一个问题，光可以留下怎样的记忆？</p><div class="plate">${canvas(2,1)}</div><h2>三种观看的速度</h2><p>一楼的装置从极短的回声出发，二楼记录一天中最后二十分钟的日照，三楼把植物数月的生长压缩进一朵花的展开过程。进入线上馆藏，拖动滑杆可以改变每件作品的振幅。</p>${action('art','浏览九件作品')}</article></div>`}
+function render(top=false){
+ $('header').innerHTML=logo+`<nav>${Object.entries(pages).map(([k,n])=>`<a href="#${k}" ${k===({show:'home',work:'art'}[page]||page)?'aria-current="page"':''}>${n}</a>`).join('')}</nav><a class="outline" href="#tickets">${icon('ticket')}我的预约</a>`
+ root.innerHTML=({home,show:()=>show(id),work:()=>viewer(id,no),art,visit:()=>visit(id),book,about,tickets:list,ticket})[page]()
+ if(top){window.scrollTo(0,0);root.focus({preventScroll:true})}
+ refresh()
+}
+function navigate(){
+ const [p,x,j]=location.hash.slice(1).split('/')
+ page=[...Object.keys(pages),'show','work','ticket','tickets','book'].includes(p)?p:'home'
+ id=page==='ticket'?Number(x):shows[Number(x)]?Number(x):0;no=Number(j)||0
+ confirm=false;editing=page==='book'?tickets.find(a=>!a.canceled&&a.id===id&&a.no===no):null
+ if(page==='work'&&!shows[id].works[no])no=0
+ chosen=Math.max(0,dateList.findIndex(d=>d.date===editing?.date));time=editing?.time||0;count=editing?.count||1
+ if(!capacity(time))time=Math.max(0,times.findIndex((_,k)=>capacity(k)))
+ t=0;render(true)
+}
+$('footer').innerHTML=`<div class="pair">${logo}<div class="row"><a href="#about">关于展馆</a><a href="#visit">参观指南</a><a href="#tickets">我的预约</a></div></div><p>数字艺术线上示例。展馆、作品及预约记录均为演示内容。</p>`
+root.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return
+ const [act,n]=b.dataset.act.split('/'),i=Number(n)
+ if(act==='pause'){paused=!paused;b.outerHTML=pauseButton();$('[data-act="pause"]').focus({preventScroll:true});refresh();return}
+ if(act==='next'||act==='prev'){feature=(feature+(act==='next'?1:2))%3;$('.stage').outerHTML=stage();refresh();return}
+ if(act==='filter')filter=i
+ if(act==='time')time=i
+ if(act==='date'){chosen=i;if(!capacity(time))time=Math.max(0,times.findIndex((_,k)=>capacity(k)));if(time<0)time=0}
+ if(act==='plus')count++
+ if(act==='minus')count--
+ if(page==='book')count=Math.max(1,Math.min(count,4,capacity(time)))
+ if(act==='submit'){
+  if(count>capacity(time))return
+  const a=editing||{id,no:Date.now(),canceled:false}
+  Object.assign(a,{count,time,date:dateList[chosen].date})
+  if(!editing)tickets.unshift(a)
+  save();location.hash='ticket/'+a.no;return
  }
- return result;
-}
-function reserve(){
- const options=dates();
- let day=0,slot=0,people=1;
- panel('预约参观','<b>'+shows[current][0]+' · '+shows[current][3]+'</b><fieldset><legend>参观日期</legend><div class="options dates"></div></fieldset><fieldset><legend>入馆时间</legend><div class="options times"></div></fieldset><div class="row"><b>参观人数</b><div class="numbers"><button aria-label="减少人数" id="less">−</button><strong id="people" aria-live="polite"></strong><button aria-label="增加人数" id="more">+</button></div></div><p id="review" aria-live="polite"></p><button class="primary" id="submit">确认预约</button><button class="secondary" id="back">返回展览详情</button>');
- const remaining=n=>8-tickets.filter(t=>t.index===current&&t.date===options[day].label&&t.time===times[n]).reduce((total,t)=>total+t.people,0);
- function update(){
-  for(const b of $('.dates').children)b.setAttribute('aria-pressed',+b.value===day);
-  for(const b of $('.times').children){
-   const n=+b.value,left=remaining(n);
-   b.innerHTML=times[n]+'<small>'+(left?'余 '+left+' 位':'已约满')+'</small>';
-   b.disabled=!left;b.setAttribute('aria-pressed',n===slot);
-  }
-  const max=Math.min(4,remaining(slot));
-  people=Math.max(1,Math.min(people,max));
-  $('#people').textContent=people;$('#less').disabled=people===1;$('#more').disabled=people>=max;
-  $('#submit').disabled=max<1;
-  $('#review').textContent=max?options[day].label+' '+times[slot]+' · '+people+' 人 · 免费演示，不产生实际预约。':'当天场次已满，请选其他日期。';
- }
- options.forEach((d,n)=>{
-  const b=document.createElement('button');b.value=n;b.innerHTML=d.text+'<small>'+d.week+'</small>';
-  b.onclick=()=>{day=n;slot=Math.max(0,times.findIndex((_,i)=>remaining(i)>0));update()};
-  $('.dates').append(b);
- });
- times.forEach((_,n)=>{
-  const b=document.createElement('button');b.value=n;b.onclick=()=>{slot=n;update()};
-  $('.times').append(b);
- });
- $('#less').onclick=()=>{people--;update()};$('#more').onclick=()=>{people++;update()};
- $('#back').onclick=details;
- $('#submit').onclick=()=>{
-  if(remaining(slot)<people)return;
-  tickets.unshift({id:++serial,index:current,date:options[day].label,time:times[slot],people});
-  mine('预约已生成，凭证仅在本次浏览中保留。');
- };
- slot=Math.max(0,times.findIndex((_,i)=>remaining(i)>0));update();
-}
-function mine(note=''){
- $('#count').textContent=tickets.length;
- panel('我的预约',(note?'<p class="notice" role="status">'+note+'</p>':'')+(tickets.length?tickets.map(t=>{
-  const s=shows[t.index];
-  return '<section class="ticket" style="--ticket:'+s[7]+'"><div class="tickethead"><strong>'+s[0]+'</strong><span>SG '+String(t.id).padStart(4,'0')+'</span></div><p>'+t.date+'　'+t.time+'<br>'+s[3]+' · '+t.people+' 人</p><div class="row"><small>演示凭证</small><button class="secondary" data-cancel="'+t.id+'">取消预约</button></div></section>';
- }).join(''):'<p>还没有预约，可以从在展目录挑选喜欢的展览。</p>')+'<button id="explore" class="primary">浏览展览</button>');
- $('#explore').onclick=()=>{modal.close();$('.title').scrollIntoView()};
- for(const b of body.querySelectorAll('[data-cancel]'))b.onclick=()=>{
-  const id=+b.dataset.cancel,t=tickets.find(x=>x.id===id);
-  panel('取消这次预约？','<p>'+shows[t.index][0]+' · '+t.date+' '+t.time+' · '+t.people+' 人</p><button class="primary" id="keep">保留预约</button><button class="secondary" id="cancel">确认取消</button>');
-  $('#keep').onclick=()=>mine();
-  $('#cancel').onclick=()=>{tickets=tickets.filter(x=>x!==t);mine('已取消预约，名额已退回。')};
- };
-}
-$('#visit').onclick=()=>panel('参观须知',info('开放时间','周二至周日 10:00 – 18:00')+info('预约时段','10:00 / 13:00 / 16:00')+info('入馆人数','每次 1 至 4 人')+'<p>每周一闭馆。可选择从明天起的八个开放日，按预约时段前往对应展厅。计划有变时，请在「我的预约」中取消。</p><p>本页面为虚构展馆演示，关闭或重新载入网页后，预约记录会清空。</p>');
-$('#open').onclick=details;$('#mine').onclick=()=>mine();$('#close').onclick=()=>modal.close();
-shows.forEach(([title,,type,room],i)=>{
- const b=document.createElement('button');b.className='show';b.value=i;
- b.innerHTML='<small>0'+(i+1)+'</small><b>'+title+'</b><span>'+type+'</span><span>'+room+'</span><i aria-hidden="true">↗</i>';
- b.onclick=()=>{choose(i);details()};$('#shows').append(b);
-});
-choose(0);
-</script>
-</body></html>
+ if(act==='ask')confirm=true
+ if(act==='undo')confirm=false
+ if(act==='cancel'){tickets.find(a=>a.no===id).canceled=true;confirm=false;save()}
+ const y=scrollY;render();window.scrollTo(0,y)
+ const newBtn=[...root.querySelectorAll('button')].find(x=>x.dataset.act===b.dataset.act&&!x.disabled)
+ newBtn?.focus({preventScroll:true})
+})
+root.addEventListener('input',e=>{if(e.target.type==='range'){amp=e.target.value/100;$('output').textContent=e.target.value+'%';draw($('#live'))}})
+mq.addEventListener('change',()=>{paused=mq.matches;render()})
+window.addEventListener('hashchange',navigate);navigate()
+</script></body></html>
+
 <!--
 MIT License
 
