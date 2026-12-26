@@ -10,21 +10,21 @@ import '@/app/design-quick-preview.css';
 export type DesignPreviewItem=Pick<DesignEntry,'template'|'license'|'studio'|'slug'|'title'|'image'|'external'|'previewUrl'|'previewVariants'|'websiteUrl'|'source'|'collection'|'preview'|'palette'|'creator'|'referenceSite'|'production'|'previewPolicy'>;
 
 /** Covers never create browsing contexts, observers, or live website previews. */
-export function DesignMedia({entry,large=false}:{entry:DesignPreviewItem;large?:boolean}){
+export function DesignMedia({entry,large=false,eager=false}:{entry:DesignPreviewItem;large?:boolean;eager?:boolean}){
  const {t}=useLocale(),picture=useRef<HTMLImageElement>(null),[failedSrc,setFailedSrc]=useState(''),[loadedSrc,setLoadedSrc]=useState('');
  const src=entry.image||(!entry.template&&!entry.external&&!entry.studio?'/media/designs/'+entry.slug+'.webp':'');
  const failed=failedSrc===src,loaded=loadedSrc===src;
  useEffect(()=>{const image=picture.current;if(image?.complete){if(image.naturalWidth>0)setLoadedSrc(src);else if(image.currentSrc)setFailedSrc(src)}},[src]);
  return <div className={'design-media'+(large?' is-large':'')} data-frame="false">
-  {src&&!failed&&<img ref={picture} src={src} srcSet={templateCoverSrcSet(src,large)} alt={entry.title} width={1200} height={800} loading={large?'eager':'lazy'} decoding="async" style={{opacity:loaded?1:0}} onLoad={()=>setLoadedSrc(src)} onError={()=>setFailedSrc(src)}/>}
+  {src&&!failed&&<img ref={picture} src={src} srcSet={templateCoverSrcSet(src,large)} alt={entry.title} width={1200} height={800} loading={large||eager?'eager':'lazy'} decoding="async" style={{opacity:loaded?1:0}} onLoad={()=>setLoadedSrc(src)} onError={()=>setFailedSrc(src)}/>}
   {(!src||failed||!loaded)&&<div className="design-media-fallback"><span className="design-cover-kind">{t(entry.template?.kind==='project'?'开源项目':entry.template?.kind==='design-system'?'设计规范预览':'页面模板')}</span><strong>{entry.title}</strong><div>{entry.palette.slice(0,5).map((color,index)=><i key={index} style={{background:color}}/>)}</div><span>{entry.template?.stack?.slice(0,3).join(' · ')||entry.creator?.name||entry.source.name}</span></div>}
  </div>;
 }
 
 /** A directory passes one opener to every card and owns a single mounted dialog. */
-export function DesignPreviewCard({entry,onPreview}:{entry:DesignPreviewItem;onPreview:(trigger:HTMLButtonElement)=>void}){
+export function DesignPreviewCard({entry,onPreview,eager=false}:{entry:DesignPreviewItem;eager?:boolean;onPreview:(trigger:HTMLButtonElement)=>void}){
  const {t}=useLocale(),externalOnly=entry.previewPolicy==='external-only',experience=entry.websiteUrl||entry.previewUrl||entry.source.url;
- return <div className={'design-card-preview'+(externalOnly?' design-reference-only':'')}><DesignMedia entry={entry}/>{externalOnly&&!entry.image?<a className="design-original-link" href={experience} target="_blank" rel="noopener noreferrer">{t('在原站查看')} ↗</a>:<button type="button" className="design-preview-trigger" onClick={event=>onPreview(event.currentTarget)} aria-label={t(externalOnly?'查看界面':'打开预览')+' · '+entry.title} aria-haspopup="dialog"><span><Icon name="eye"/>{t(externalOnly?'查看界面':'打开预览')}</span></button>}</div>;
+ return <div className={'design-card-preview'+(externalOnly?' design-reference-only':'')}><DesignMedia entry={entry} eager={eager}/>{externalOnly&&!entry.image?<a className="design-original-link" href={experience} target="_blank" rel="noopener noreferrer">{t('在原站查看')} ↗</a>:<button type="button" className="design-preview-trigger" onClick={event=>onPreview(event.currentTarget)} aria-label={t(externalOnly?'查看界面':'打开预览')+' · '+entry.title} aria-haspopup="dialog"><span><Icon name="eye"/>{t(externalOnly?'查看界面':'打开预览')}</span></button>}</div>;
 }
 
 type PreviewViewport='fit'|'desktop'|'tablet'|'mobile';

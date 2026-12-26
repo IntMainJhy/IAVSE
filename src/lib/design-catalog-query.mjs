@@ -54,5 +54,9 @@ export function queryDesignCatalog(input={},snapshot=publishedDesignCatalogSnaps
  requireValue(offset<=matches.length,'续读位置无效');
  const items=matches.slice(offset,offset+DESIGN_BATCH_SIZE),next=offset+items.length;
  const favoriteCount=validFavorites.length?filterCatalog(snapshot.entries,{collection:filters.collection,favorites:'1'},validFavorites,snapshot.index).length:0;
- return{filters,revision:snapshot.revision,items,total:matches.length,favoriteCount,validFavorites,facets:snapshot.facets,nextCursor:next<matches.length?Buffer.from(JSON.stringify([snapshot.revision,key,next])).toString('base64url'):null};
+ // Only hint at local covers for the next row. The cursor still controls the actual results.
+ const nextCovers = matches.slice(next, next + 4)
+  .map(entry => entry.image)
+  .filter(src => typeof src === 'string' && src.startsWith('/template-covers/'));
+ return{filters,revision:snapshot.revision,items,nextCovers,total:matches.length,favoriteCount,validFavorites,facets:snapshot.facets,nextCursor:next<matches.length?Buffer.from(JSON.stringify([snapshot.revision,key,next])).toString('base64url'):null};
 }

@@ -4,6 +4,7 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
+import {gunzipSync} from 'node:zlib';
 import entries from '../src/lib/template-library.json' with {type:'json'};
 
 const dir=mkdtempSync(path.join(tmpdir(),'iavse-bounded-catalog-'));
@@ -26,6 +27,19 @@ test('SSR and subsequent batches carry at most 24 summaries, with stable combine
  const page=queryDesignCatalog({},buildDesignCatalogSnapshot(fixtures,'large'));
  assert.equal(page.total,10000);assert.equal(page.items.length,24);assert.equal(JSON.stringify(page).includes('fixture-9999'),false);
  assert.ok(Buffer.byteLength(JSON.stringify(page))<60000,'first-batch payload stays bounded as the directory grows');
+});
+
+test('cover hints follow the next filtered row and stop at the final page', () => {
+ const snapshot = buildDesignCatalogSnapshot(entries, 'covers');
+ const filters = {collection: 'design-system', sort: 'name'};
+ let page = queryDesignCatalog({filters}, snapshot);
+ assert.ok(page.nextCursor);
+ while (page.nextCursor) {
+  const next = queryDesignCatalog({filters, cursor: page.nextCursor}, snapshot);
+  assert.deepEqual(page.nextCovers, next.items.slice(0, 4).map(entry => entry.image));
+  page = next;
+ }
+ assert.deepEqual(page.nextCovers, []);
 });
 
 test('cursors reject changed filters and revisions, invalid input cannot request an unbounded response',()=>{
@@ -51,6 +65,26 @@ test('committed snapshot cache reuses only the current revision and invalidates 
  const withdrawn=publishedDesignCatalogSnapshot();assert.throws(()=>queryDesignCatalog({cursor:oldCursor}),error=>error.status===409);assert.notEqual(withdrawn,published);assert.equal(queryDesignCatalog({filters:{q:'Published fixture'}},withdrawn).total,0);
  db.prepare("UPDATE design_intake_entries SET visibility='public' WHERE id=?").run(item.id);const restored=publishedDesignCatalogSnapshot();assert.equal(queryDesignCatalog({filters:{q:'Published fixture'}},restored).total,1);
  db.prepare('DELETE FROM design_intake_entries WHERE id=?').run(item.id);assert.notEqual(publishedDesignCatalogSnapshot(),restored);
+});
+
+test('compressed catalog pages preserve cursors and honor clients that disable gzip', async () => {
+ const query = (encoding, cursor) => handle(new Request('http://catalog.test/api/design-catalog', {
+  method: 'POST',
+  headers: {origin: 'http://catalog.test', 'content-type': 'application/json', 'accept-encoding': encoding},
+  body: JSON.stringify({filters: {collection: 'design-system'}, cursor}),
+ }));
+ const first = await (await query('identity')).json();
+ assert.ok(first.nextCursor);
+ const plain = await query('br, gzip;q=0', first.nextCursor);
+ assert.equal(plain.headers.get('content-encoding'), null);
+ const expected = await plain.text();
+ const response = await query('gzip, deflate, br', first.nextCursor);
+ assert.equal(response.headers.get('content-encoding'), 'gzip');
+ assert.equal(response.headers.get('cache-control'), 'no-store');
+ assert.equal(response.headers.get('vary'), 'Accept-Encoding');
+ const bytes = Buffer.from(await response.arrayBuffer());
+ assert.ok(bytes.length < Buffer.byteLength(expected));
+ assert.equal(gunzipSync(bytes).toString(), expected);
 });
 
 test('the public query API enforces origin, JSON size, method and no-store without disclosing unpublished fields',async()=>{
