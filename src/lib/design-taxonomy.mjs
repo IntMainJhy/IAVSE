@@ -13,6 +13,7 @@ const scenarioIds=new Set(SCENARIOS.map(item=>item.id)),tagIds=new Set(STYLE_TAG
 const referenceIndustryIds=new Set(REFERENCE_INDUSTRIES.map(item=>item.id)),visualStyleIds=new Set(VISUAL_STYLES.map(item=>item.id));
 export const TEMPLATE_KINDS=['project','page','design-system'];
 const collectionIds=new Set(['all',...TEMPLATE_KINDS]);
+const compareCatalogNames = new Intl.Collator('zh-CN', {numeric: true, sensitivity: 'base'}).compare;
 const text=value=>typeof value==='string'?value.trim():'';
 const normalized=value=>String(value??'').normalize('NFKC').toLocaleLowerCase();
 const sourceStyle=entry=>{
@@ -84,5 +85,8 @@ export function filterCatalog(entries=[],filters={},favorites=[],index=null){
   if(!query)return true;
   return (search??searchText(entry,facets)).includes(query);
  }).map(row=>row.entry);
- return options.sort==='name'?[...matches].sort((a,b)=>String(a.title||a.slug).localeCompare(String(b.title||b.slug),'zh-CN',{numeric:true,sensitivity:'base'})):matches;
+ if (options.sort === 'name') {
+  matches.sort((a, b) => compareCatalogNames(String(a.title || a.slug), String(b.title || b.slug)));
+ }
+ return matches;
 }

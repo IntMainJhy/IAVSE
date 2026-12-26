@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import seed from '../src/lib/design-taxonomy-seed.json' with {type:'json'};
-import {SCENARIOS,STYLE_TAGS,INDUSTRIES,TAXONOMY_PROVENANCE,designFacets,catalogPresentationEntries,filterCatalog} from '../src/lib/design-taxonomy.mjs';
+import {SCENARIOS,STYLE_TAGS,INDUSTRIES,TAXONOMY_PROVENANCE,designFacets,catalogPresentationEntries,createCatalogIndex,filterCatalog} from '../src/lib/design-taxonomy.mjs';
 
 const templates=[
  {slug:'project-atlas',title:'Atlas',summary:'A portfolio starter',category:'通用',tags:['portfolio'],source:{name:'A Studio'},creator:{name:'Anne'},license:{name:'MIT'},template:{kind:'project',stack:['Astro','TypeScript'],features:['Content collections'],scenarios:['portfolio','blog'],author:'Anne'}},
@@ -51,4 +51,18 @@ test('malformed input never exposes source discovery records as templates',()=>{
  for(const filters of [null,undefined,{}, {collection:'all',scenario:'all'}, {q:{},scenario:[]}])assert.equal(filterCatalog(templates,filters).length,3);
  assert.deepEqual(filterCatalog(null),[]);assert.deepEqual(catalogPresentationEntries([null,{}]),[]);
  assert.doesNotThrow(()=>filterCatalog(templates,{favorites:'1'},{}));
+});
+
+test('name sorting keeps numeric order, stable ties and the original recommended order', () => {
+ const entries = [
+  {...templates[0], slug: 'atlas-ten', title: 'Atlas 10'},
+  {...templates[0], slug: 'atlas-first', title: 'atlas 2'},
+  {...templates[0], slug: 'atlas-second', title: 'Atlas 2'},
+  {...templates[0], slug: 'Atlas 1', title: ''},
+ ];
+ const index = createCatalogIndex(entries);
+ const expected = ['Atlas 1', 'atlas-first', 'atlas-second', 'atlas-ten'];
+ assert.deepEqual(slugs(filterCatalog(entries, {sort: 'name'})), expected);
+ assert.deepEqual(slugs(filterCatalog(entries, {sort: 'name'}, [], index)), expected);
+ assert.deepEqual(slugs(filterCatalog(entries, {}, [], index)), slugs(entries));
 });
