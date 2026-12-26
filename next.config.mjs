@@ -2,6 +2,11 @@ import {fileURLToPath} from 'node:url';
 
 // Preserve authored CSS order when shared rules are extracted across route bundles.
 const config={
+ // A short, shareable site address. Serve the same isolated HTML as the
+ // downloadable file, without mounting a Next page or another preview frame.
+ async rewrites(){
+  return [{source:'/examples/:site([a-z0-9-]+)',destination:'/examples/:site/index.html'}];
+ },
  webpack(config, {dev}) {
   if (!dev) {
    config.module.rules.push({

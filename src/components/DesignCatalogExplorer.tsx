@@ -5,7 +5,7 @@ import {templateCoverSrcSet} from '@/lib/template-cover.mjs';
 import {followChoices,reducedMotion,selectedIndex,showResults} from '@/lib/catalog-motion';
 import {memo,useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {useSearchParams} from 'next/navigation';
-import {ArrowDownUp,ChevronDown,PanelsTopLeft,SlidersHorizontal,SwatchBook} from 'lucide-react';
+import {ArrowDownUp,ArrowUpRight,ChevronDown,CodeXml,PanelsTopLeft,SlidersHorizontal,SwatchBook} from 'lucide-react';
 import {Icon} from './Icons';
 import {DirectoryFacet} from './DirectoryFacet';
 import {SearchOrbit} from './SearchOrbit';
@@ -52,6 +52,7 @@ const CatalogCards = memo(function CatalogCards({items, batchStart, query, favor
   const origin=entry.creator||entry.source;
   const saved=favorites.includes(entry.slug);
   const isGuide=entry.template?.kind==='design-system';
+  const standalone=entry.previewUrl?.startsWith('/examples/')&&entry.websiteUrl;
   const credit=' · '+origin.name;
   // If the license includes the same byline, show the credit once as the source link.
   const license=entry.license?.name;
@@ -62,7 +63,7 @@ const CatalogCards = memo(function CatalogCards({items, batchStart, query, favor
    <div className="design-card-folder" data-kind={entry.template?.kind} style={{'--folder-tint':folderTint(entry.palette,isGuide)} as CSSProperties}>
     <div className="design-card-tab">
      <KindIcon aria-hidden="true" size={15}/>
-     {t(isGuide?'品牌设计规范':entry.previewUrl?.startsWith('/examples/')?'完整示例':'网站模板')}
+     {t(isGuide?'品牌设计规范':standalone?'完整示例':'网站模板')}
     </div>
     {isGuide?<div className="design-card-palette" aria-hidden="true">
      {entry.palette.slice(0,4).map((color,index)=><i key={index} style={{backgroundColor:color}}/>)}
@@ -72,9 +73,14 @@ const CatalogCards = memo(function CatalogCards({items, batchStart, query, favor
    <div className="design-gallery-caption">
     <h2><Link prefetch={false} href={detailHref(entry.slug)}>{title}</Link></h2>
     <button className="design-gallery-favorite" type="button" onClick={()=>favorite(entry.slug)} aria-pressed={saved} aria-label={(saved?t('取消收藏'):t('收藏'))+' · '+entry.title}><Icon name="heart"/></button>
-    <div className="design-card-credit">
+    <div className="design-card-credit" data-standalone={standalone?true:undefined}>
+     {standalone&&<a className="design-launch" href={standalone} target="_blank" rel="noopener noreferrer" aria-label={t('打开网站')+' · '+entry.title}>
+      {t('打开网站')}<ArrowUpRight size={15} aria-hidden="true"/>
+     </a>}
      {licenseLabel&&<span>{licenseLabel}</span>}
-     <a className="design-card-source" href={isGuide||entry.previewUrl?.startsWith('/examples/')?entry.source.url:entry.template?.repository||entry.source.url} target="_blank" rel="noopener noreferrer" aria-label={origin.name+' · GitHub · '+entry.title} title={t('原作者')+' · '+origin.name}>{origin.name}<span aria-hidden="true">&nbsp;↗</span></a>
+     <a className="design-card-source" href={isGuide||standalone?entry.source.url:entry.template?.repository||entry.source.url} target="_blank" rel="noopener noreferrer" aria-label={origin.name+' · GitHub · '+entry.title} title={t('原作者')+' · '+origin.name}>
+      {standalone&&<CodeXml size={17} aria-hidden="true"/>}<span>{origin.name}<span aria-hidden="true">&nbsp;↗</span></span>
+     </a>
     </div>
    </div>
   </article>;

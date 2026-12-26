@@ -14,9 +14,36 @@ header{height:84px;border-bottom:1px solid var(--line)}.logo{font-size:21px;font
 nav{gap:clamp(20px,3.5vw,60px);font-size:15px}.outline,.round,.btn{border:1px solid var(--line);font-size:14px;padding:0 19px;min-height:46px}.round{border-radius:50%;width:48px;height:48px;padding:0}
 .btn{color:#121209;background:var(--accent);border-color:transparent;font-weight:650;min-height:52px;font-size:16px;gap:30px;padding:0 23px}.btn:hover:not(:disabled){color:#101010;background:white}
 .kicker{font:500 13px/1.5 ui-monospace,"SFMono-Regular",monospace;text-transform:uppercase;letter-spacing:.09em}.lime{color:var(--accent)}
-main{min-height:70vh}.stage{position:relative;isolation:isolate;display:grid;align-items:center;grid-template-columns:43% 1fr;min-height:clamp(480px,43vw,770px);overflow:hidden}
-.stage .work{display:block;position:absolute;inset:0 0 0 34%;z-index:-1}.stage canvas{width:100%;height:100%;object-fit:contain}
-.stage h1{margin-top:42px;white-space:nowrap}.stage em{display:block;font-size:clamp(28px,3.4vw,65px);margin-top:6px;letter-spacing:-.03em}.stage p{text-wrap:balance;margin:20px 0 34px;max-width:22em}.stage .tools{position:absolute;bottom:25px;right:0;gap:8px}.tools .kicker{margin-right:15px}.tools button{background:#0a0a0ca1;backdrop-filter:blur(12px)}
+main{min-height:70vh}
+.stage{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(535px,45vw,810px);display:grid;align-items:center;padding-block:46px 96px}
+.visual{position:absolute;inset:0 0 0 26%;z-index:-1}
+.work,.work canvas{display:block;width:100%;height:100%}
+.work:focus-visible{outline-offset:-4px}
+.stage .story{width:fit-content;pointer-events:none}
+.story a{pointer-events:auto}
+.stage h1{font-size:clamp(46px,6.2vw,114px);letter-spacing:-.05em;margin:32px 0 6px}
+.stage em{display:block;font-size:clamp(24px,3.15vw,55px);letter-spacing:-.035em;font-family:"Times New Roman",serif}
+.stage p{margin:21px 0 32px;max-width:23em;color:#dfdfe4;text-wrap:balance}
+.stage .tools{position:absolute;inset:auto var(--pad) 22px;display:flex;gap:26px;align-items:center}
+.tags{display:flex;gap:14px;align-items:center;font-size:14px}
+.tags:before{content:"";width:8px;height:8px;background:var(--accent);border-radius:50%}
+.tools .row{gap:8px}.tools .counter{margin-right:auto;display:flex;align-items:center;gap:15px;font:15px monospace}
+.counter b{font-size:22px}.counter i{height:2px;width:clamp(100px,13vw,245px);background:var(--line)}
+.counter i:before{content:"";width:33.333%;background:var(--accent);height:100%;display:block;transform:translateX(calc(100% * var(--index)))}
+.tools button,.visual button{background:#08080b99}
+.visual .round{position:absolute;right:var(--pad);top:24px}
+.tools .kicker{font-size:12px;color:#e6e6ea}.tools a svg{width:17px}
+.stage,.white .wrap{max-width:1880px;margin:auto}.stage{padding-inline:var(--pad)}
+.artist{display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center}
+.artist .plate{display:block;margin:0;aspect-ratio:1.62}
+.artist h3{font-size:clamp(26px,3vw,52px);margin-block:12px}
+.artist p{margin-bottom:13px;max-width:29em}
+.artist .switch{margin:0 0 22px}
+.artist .switch button{padding-inline:0;margin-right:18px}
+.artist .switch button:last-child{margin:0}
+.activity{display:flex;gap:12px;align-items:center}
+.activity i{width:72px;height:20px;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 5px);clip-path:polygon(0 48%,8% 30%,16% 15%,24% 45%,34% 5%,41% 26%,49% 17%,55% 47%,64% 2%,75% 36%,89% 22%,100% 45%,100% 56%,89% 78%,75% 64%,64% 98%,55% 53%,49% 83%,41% 74%,34% 95%,24% 55%,16% 85%,8% 70%,0 52%)}
+@media(max-width:780px){.artist{grid-template-columns:1fr;gap:22px}.artist .plate{order:-1}.artist .switch{margin-bottom:12px}}
 .sheet{padding-block:clamp(38px,5vw,94px);border-top:1px solid var(--line)}.heading{margin-bottom:32px;align-items:end}.heading h2 .kicker{margin-left:14px;vertical-align:middle;color:var(--muted)}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.tile{display:block;min-width:0}.plate{aspect-ratio:1.43;overflow:hidden;background:#17171b;margin-bottom:16px}.plate canvas{width:100%;height:100%;display:block;transition:transform .55s}.tile:hover canvas{transform:scale(1.065)}.tile p{font-size:14px;margin-top:6px}.tile .pair{gap:8px}.tile h3{min-width:0}
 .white{background:#e9e8e3;color:#151519;--muted:#55565b;--line:#0003;--accent:#4c4791}.white .pair{align-items:start}.columns{display:grid;grid-template-columns:1fr 1fr;gap:5vw}.columns p{margin-block:18px}.columns h3{margin-top:22px}.big{font-size:clamp(23px,2.4vw,42px);line-height:1.55}.white .btn{color:white}.white a{border-color:#343433}.white a:hover{color:white;background:#141415}.list a,.item{display:flex;justify-content:space-between;border-block-start:1px solid var(--line);padding:20px 0;text-align:left}.list a svg{flex-shrink:0}
 footer{padding-block:48px}footer p{margin-top:22px;font-size:13px}
@@ -27,10 +54,98 @@ footer{padding-block:48px}footer p{margin-top:22px;font-size:13px}
 .copy{max-width:780px;margin:auto}.copy p{font-size:18px;line-height:2;margin:18px 0 32px}.questions details{padding-block:18px;border-bottom:1px solid var(--line)}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between}summary:after{content:'＋'}details[open] summary:after{content:'−'}
 .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0 28px}.choices button{padding:8px;border:1px solid var(--line);font-size:15px}.choices [aria-pressed=true]{background:var(--accent);color:black}.choices small{display:block}#seats button{border-radius:50%;width:44px;border:1px solid var(--line)}.full{width:100%;margin-top:15px}.ticket{background:var(--fg);color:var(--bg);max-width:620px;margin:auto;--line:#0003}.ticket .plate{margin:0;aspect-ratio:3.2}.ticket p{color:#56565d}.ticket section{padding:24px}.ticket h2{margin:12px 0}.code{padding:24px 0 0;border-top:2px dashed #aaa;letter-spacing:.14em;font:700 18px monospace}.code b{display:block;height:40px;margin-top:8px;background:repeating-linear-gradient(to right,#111 0 3px,transparent 3px 6px,#111 6px 8px,transparent 8px 13px,#111 13px 19px,transparent 19px 21px)}
 #notice{color:#ffbd98;margin-top:14px}.center{justify-content:center;text-align:center}.center .intro{margin:30px 0}.notice{font-size:14px}
-@media(prefers-reduced-motion:no-preference){.intro,.gallery,.sheet,.copy{animation:up .36s ease-out both}@keyframes up{from{opacity:0;transform:translateY(9px)}}}
-@media(max-width:850px){header{height:auto;display:grid!important;grid-template-columns:1fr auto;padding-top:12px;gap:6px!important}nav{grid-area:2/1/3/3;justify-content:space-between;gap:10px}nav a{font-size:14px}header .logo{justify-self:start}.logo{font-size:18px}.logo svg{width:35px}.logo small{font-size:11px;letter-spacing:0}.columns{grid-template-columns:minmax(0,1fr);gap:24px}.stage{min-height:410px}.stage p{font-size:14px}.gallery{gap:14px}.tile h3{font-size:18px}.stage h1{font-size:42px}.pair{gap:12px}.detail{display:flex;flex-direction:column}.detail>*{width:100%}.sticky{position:static}.heading h2 .kicker{display:none}}
-@media(max-width:650px){.stage{display:flex;flex-direction:column;align-items:stretch;min-height:0;padding-bottom:26px}.stage .work{position:relative;inset:auto;height:clamp(240px,73vw,360px);margin:0 -10px -8px}.stage h1{margin-top:12px;font-size:clamp(37px,11vw,54px)}.stage em{font-size:26px}.stage p{margin:14px 0 23px}.stage .tools{bottom:auto;top:12px}.tools .round{width:44px;height:44px}.tools .kicker{display:none}.stage .tools button:not(:first-of-type){display:none}.stage .btn{min-height:46px;font-size:15px;gap:12px;padding:0 16px}.stage .mobile{position:absolute;right:0;bottom:26px;display:flex;gap:6px}.mobile .round{width:44px;height:44px}.gallery{grid-template-columns:1fr;gap:28px}.tile h3{font-size:22px}.heading{margin-bottom:18px}.heading a{font-size:14px}.switch{gap:3px}.switch button{padding:0 10px;font-size:14px}.intro .btn{margin-top:15px}.intro.pair,footer .pair{flex-direction:column;align-items:start}.panel .choices{grid-template-columns:repeat(2,minmax(0,1fr))}.row{gap:12px}.row.center{gap:8px}.copy p{font-size:16px}.outline{padding-inline:13px}.back{margin-block:10px}.ticket section{padding:19px}}
-@media(min-width:651px){.mobile{display:none}}
+
+.site-mark{color:var(--accent);fill:currentColor}
+header .outline{font-size:14px}.logo small{font-size:11px;letter-spacing:.08em;margin-top:3px}
+nav a{position:relative}nav a[aria-current]:after{content:"";position:absolute;bottom:0;height:2px;inset-inline:0;background:currentColor}
+.plate{position:relative}.tag{font:12px/1.5 monospace;letter-spacing:.07em;color:white;position:absolute;top:14px;left:16px;text-shadow:0 1px 5px #000}
+.tile p{display:flex;justify-content:space-between}
+.tile svg,.btn svg,.list svg,.round svg{flex-shrink:0;transition:transform .28s}
+.tile:hover svg,.list a:hover svg{transform:translate(3px,-3px)}
+.btn:hover svg,[data-act=next]:hover svg{transform:translateX(4px)}
+[data-act=prev]:hover svg{transform:translateX(-4px)}
+header .outline:hover,.round:hover,.switch button:hover{border-color:currentColor}
+.white{background:#eeede9;--accent:#262629}
+.white .btn:hover{color:#09090b;background:#e3fb5c}
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-block:36px}
+.ledger b{display:block;font:500 clamp(32px,4vw,64px)/1.2 "Helvetica Neue",Arial;letter-spacing:-.05em;font-variant-numeric:tabular-nums}.ledger span{display:block;font-size:14px}
+.list a span{display:flex;align-items:center;gap:14px}
+.bar{gap:12px;font-size:14px}.bar output{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+.screen [data-act=expand]{right:auto;left:15px}
+.screen.expanded{position:fixed;inset:0;z-index:5;background:#09090b;aspect-ratio:auto}
+body:has(.expanded){overflow:hidden}
+.expanded .round{bottom:max(24px,env(safe-area-inset-bottom))}
+
+.compact{margin-block:0}.panel{background:#18181c}
+.panel .plate,.strip{aspect-ratio:3.2}.panel .plate{margin-top:18px}
+.floor{height:350px;background:radial-gradient(#ffffff28 1px,transparent 1px) 0 0/14px 14px;background-color:#111115;margin-top:24px}
+.floor a{top:calc(221px - var(--level)*89px);height:78px;left:14%;width:72%;font-size:clamp(14px,1.45vw,24px);justify-content:space-between;padding:0 6%;border:1px solid #fff9;box-shadow:-8px 7px 0 -1px #151517,-8px 7px 0 #fff9;transition:transform .32s,background .32s}
+.floor a[aria-current]{transform:skewY(-11deg) translateX(10px);box-shadow:-8px 7px 0 -1px #151517,-8px 7px 0 var(--accent)}
+.floor a small{font:14px monospace}.floor a svg{width:19px}.questions{margin-top:56px}
+.choices button{display:block;line-height:1.5;font-weight:600;font-variant-numeric:tabular-nums}
+.choices button small{font-weight:400;opacity:.85}.choices button:not(:disabled):hover{border-color:var(--accent)}
+.choices [aria-pressed=true]:hover:not(:disabled){color:#111}
+.reserve{padding-bottom:24px}.reserve .item{padding:12px 0}
+.reserve p{margin:12px 0}.reserve h2{font-size:28px}.reserve small{color:#cbcad0}
+.ref{width:clamp(90px,16vw,220px);margin:0;aspect-ratio:1.6}.archive a{justify-content:flex-start;gap:22px}.archive svg{margin-left:auto}.archive h3{margin:5px 0}
+.pass .intro{margin:6px 0 26px}.ticket section{padding:20px 28px}.ticket .item{padding:12px 0}.ticket .code{padding-top:15px}.cancelled{filter:grayscale(1)}
+footer{border-top:1px solid var(--line)}
+.mast{margin:36px 0 0;padding-top:18px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mast p{margin:0}.mast button{font-size:14px;flex-shrink:0}
+@media(max-width:1000px){
+.stage p{max-width:18em;font-size:15px}
+.stage h1{font-size:5.9vw}
+.tools .kicker{display:none}
+}
+@media(max-width:850px){
+header{height:auto;display:grid!important;grid-template-columns:1fr auto;padding-top:12px;gap:6px!important}
+nav{grid-area:2/1/3/3;justify-content:space-between;gap:10px}
+nav a{font-size:14px}header .logo{justify-self:start}.logo{font-size:18px}.logo svg{width:36px}.logo small{letter-spacing:.05em}
+.columns{grid-template-columns:minmax(0,1fr);gap:24px}
+.stage{min-height:470px}.stage p{max-width:16em;font-size:14px}
+.gallery{gap:14px}.tile h3{font-size:18px}
+.pair{gap:12px}.detail{display:flex;flex-direction:column}.detail>*{width:100%}.sticky{position:static}.heading h2 .kicker{display:none}
+.ticket .item,.archive p{font-size:14px}.heading{margin-bottom:22px}
+}
+@media(max-width:650px){
+.stage{display:block;padding-block:0}.visual{position:relative;inset:auto;height:clamp(224px,73vw,400px);margin-inline:calc(-1 * var(--pad))}
+.visual .round{top:12px}.tags{font-size:13px;gap:10px}
+.stage h1{margin-top:12px;font-size:clamp(40px,12vw,64px)}.stage em{font-size:28px}
+.stage p{margin:13px 0 20px;max-width:100%}
+.stage .tools{position:static;padding:12px 0;gap:6px}
+.tools .round,.visual .round{width:44px;height:44px}
+.tools a{display:none}
+.stage .btn{min-height:46px;font-size:15px;gap:16px;padding:0 18px}
+.tools .counter{gap:10px;font-size:13px}.counter i{width:23vw}
+.gallery{grid-template-columns:1fr;gap:28px}.tile h3{font-size:22px}
+.heading a{font-size:14px}.switch{gap:3px}.switch button{padding:0 10px;font-size:14px}
+.intro .btn{margin-top:15px}.intro.pair,footer .pair{flex-direction:column;align-items:start}
+.panel .choices{gap:6px}.choices button{font-size:14px;padding:8px 1px}.choices button small{font-size:12px}
+.panel{padding:18px 14px}.row{gap:12px}.row.center{gap:8px}.copy p{font-size:16px}.outline{padding-inline:13px}.back{margin-block:10px}.ticket section{padding:19px}
+.archive a{gap:12px}.archive .ref{width:22%;aspect-ratio:1}.archive h3{font-size:18px}.archive p{font-size:12px}
+.floor{height:300px}.floor a{top:calc(189px - var(--level)*81px);height:68px;left:10%;width:79%}
+.mast{align-items:start}.mast p{max-width:18em}.ledger{margin-block:22px}
+.bar{gap:8px;font-size:13px}.questions{margin-top:26px}.intro{margin-bottom:24px}
+}
+@media(max-width:380px){
+.choices button{font-size:13px}
+.bar button{font-size:12px}
+.switch button{font-size:13px;padding:0 7px}
+.panel{padding:12px}
+.logo{gap:6px}.logo svg{width:30px}header .outline{gap:6px;padding-inline:10px}
+.tools .counter{gap:9px}.stage .tools{padding-block:9px}
+.white .list a,.ticket .item{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+@keyframes open{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(19px)}}
+@keyframes dim{to{opacity:.55;transform:scale(.985)}}
+::view-transition-old(root){animation:dim .3s both}
+::view-transition-new(root){animation:open .35s cubic-bezier(.3,.65,.25,1) both}
+.stage .story,.intro{animation:rise .4s ease-out both}
+.visual canvas{animation:rise .48s ease-out both}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <body>
 <header class="pair"></header><main tabindex="-1" style="outline:none"></main><footer></footer>
@@ -41,15 +156,15 @@ const shows=[
  {name:'折叠的花园',en:'A Garden Folded',type:'生成艺术',room:'三层 C 厅',time:40,artist:'折线小组',lead:'用一条简单的折线，种出一座持续生长的数字花园。',essay:'风经过叶片时会留下褶皱。折线小组把植物标本放到扫描仪上，重复采集同一张叶片的形态，再让电脑沿着主脉重建侧枝。规律与偶然在花园中不断交换位置。',works:[['萌芽','最先出现的两片叶子遵循同一个角度。'],['向光性','透明薄片在中央弯折，边缘指向一个没有画出来的光源。'],['花期','线条绕同一条轴旋转，一朵想象中的花就此绽放。']]}
 ]
 const $=q=>document.querySelector(q),root=$('main'),pad=i=>String(i).padStart(2,'0')
-const icons={next:'M3 12h18m-8-8 8 8-8 8',prev:'M21 12H3m8-8-8 8 8 8',out:'M4 20 20 4M4 4h16v16',stop:'M8 5v14m8-14v14',play:'M6 4v16l13-8Z',ticket:'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4Zm12 3v2m0 4v2'}
+const icons={enter:'M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7',leave:'M10 3v7H3m18 0h-7V3m0 18v-7h7M3 14h7v7',top:'M12 21V3m-8 8 8-8 8 8',next:'M3 12h18m-8-8 8 8-8 8',prev:'M21 12H3m8-8-8 8 8 8',out:'M4 20 20 4M4 4h16v16',stop:'M8 5v14m8-14v14',play:'M6 4v16l13-8Z',ticket:'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4Zm12 3v2m0 4v2'}
 const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`
-const logo=`<a class="logo" href="#home"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true">${Array.from({length:10},(_,i)=>`<ellipse stroke="#e3fb5c" stroke-width="1.6" cx="22" cy="22" rx="20" ry="7" transform="rotate(${i*18} 22 22)"/>`).join('')}</svg><span>拾光展馆<small>LIGHT ARCHIVE</small></span></a>`
+const logo=`<a class="logo" href="#home"><svg class="site-mark" viewBox="0 0 44 44" aria-hidden="true">${Array.from({length:12},(_,i)=>`<path d="M20 2 26 0 24 15 21 18Z" transform="rotate(${i*30} 22 22)"/>`).join('')}</svg><span>拾光展馆<small>LIGHT ARCHIVE</small></span></a>`
 const canvas=(i,w=0,live=false)=>`<canvas role="img" aria-label="${shows[i].works[w][0]} · 数字作品" data-art="${i}" data-work="${w}" ${live?'id="live"':''}></canvas>`
 const round=(act,t,k)=>`<button data-act="${act}" class="round" aria-label="${t}">${icon(k)}</button>`
 const action=(url,t)=>`<a href="#${url}" class="btn">${t} ${icon('next')}</a>`
 const back=(url,t)=>`<a class="back" href="#${url}">${icon('prev')} ${t}</a>`
 const mq=matchMedia('(prefers-reduced-motion:reduce)')
-let paused=mq.matches,raf=0,t=0,amp=.6
+let paused=mq.matches,raf=0,t=0,amp=.6,rate=1
 // Three original digital prints. The animated edition advances only while visible.
 function draw(c){
  const w=c.clientWidth,h=c.clientHeight
@@ -61,78 +176,190 @@ function draw(c){
  g.fillStyle=c.closest('.stage')?'#09090b':['#131027','#231319','#0a241e'][id];g.fillRect(0,0,w,h)
  g.translate(w/2,h/2);g.scale(size,size)
  const tau=Math.PI*2
+ // A scroll through the first screen opens a knot into a travelling wave.
+ const drift=!c.id||mq.matches||paused?0:Math.min(1,Math.max(0,-c.getBoundingClientRect().top/h))
+ const {sin,cos}=Math
  if(id===0){
-  const glow=g.createRadialGradient(20,0,0,0,0,335)
-  glow.addColorStop(0,'#382276aa');glow.addColorStop(1,'#3014af00');g.fillStyle=glow;g.fillRect(-370,-310,740,620)
-  g.globalCompositeOperation='lighter';g.rotate(-.31)
-  const n=c.id?220:136
+  const glow=g.createRadialGradient(0,0,10,0,0,350)
+  glow.addColorStop(0,'#29195fc9');glow.addColorStop(1,'#3914af00')
+  g.fillStyle=glow;g.fillRect(-380,-330,760,660)
+  g.globalCompositeOperation='lighter'
+  // The second print is a two-channel oscilloscope, the third a receding chamber.
+  if(j===1){
+   for(let side=0;side<2;side++){
+    for(let row=0;row<82;row++){
+     const v=row/81
+     g.strokeStyle=side?'rgba(247,76,166,.55)':'rgba(80,140,255,.6)'
+     g.beginPath()
+     for(let x=-335;x<=335;x+=5){
+      const env=cos(x*Math.PI/670),phase=side?-.5*k:.44*k
+      const y=env*((65+139*a)*sin(x*.021+phase+v*(side?2.3:1.9)+Math.PI*side)+(v-.5)*75)
+      g.lineTo(x,y)
+     }
+     g.stroke()
+    }
+   }
+   return
+  }
+  if(j===2){
+   for(let b=0;b<180;b++){
+    const v=b/180,r=154*(1-v)**2+14,p=v*4+k*.25
+    g.save();g.translate(100*a*sin(p*2),20*cos(p))
+    g.rotate(.86*sin(p));g.strokeStyle=`hsla(${197+125*v},92%,68%,.56)`
+    g.strokeRect(-r,-r*.86,r*2,1.72*r)
+    g.restore()
+   }
+   return
+  }
+  g.rotate(-.22+drift*.38)
+  const n=c.id?340:220
   for(let b=0;b<n;b++){
-   const u=tau*b/n, x=(174+j*9)*Math.cos(u),y=101*Math.sin(u)
-   const phase=u*(2+j)+.3*k,rad=93+(22+40*a)*Math.sin(phase),r=rad*(.7+.2*Math.sin(2*u+.33*k))
-   const shade=.5+.5*Math.cos(u+.35*k)
-   g.lineWidth=c.id?.97:1.6;g.strokeStyle=`rgba(${Math.round(43+153*shade)},${Math.round(46+110*(1-shade))},252,${.38+(.3*Math.cos(phase))})`
-   g.beginPath();g.ellipse(x,y,rad*1.08,r,.78*u*2+Math.cos(phase)*a,0,tau);g.stroke()
+   const u=tau*b/n,p=u*2+k*.36
+   const x=192*cos(u)+40*sin(p),y=109*sin(u)+48*cos(p+.4)
+   const twist=.32*k+u*2.5+.33*sin(u*3)
+   const r=85+47*(a+.3)*cos(2*u-k*.31)
+   const shade=.5+.5*cos(u-.25*k),hot=.5+.5*cos(u*3+.12*k)
+   g.lineWidth=c.id?1.35:2
+   g.strokeStyle=`rgba(${Math.round(50+183*shade)},${Math.round(45+92*hot)},${Math.round(255-150*shade**3)},${.24+.27*hot})`
+   g.beginPath()
+   g.ellipse(x*(1-drift)+drift*290*(u/Math.PI-1),y*(1-drift)+drift*98*sin(2*u+k),r,44+24*a*sin(p),twist,0,tau)
+   g.stroke()
   }
  }else if(id===1){
-  g.rotate(-.12*j);const gradient=g.createLinearGradient(-170,-172,140,180)
+  g.rotate(.3*drift)
+  const gradient=g.createLinearGradient(-170,-172,140,180)
   gradient.addColorStop(0,'#fff692');gradient.addColorStop(.46,'#ff6337');gradient.addColorStop(1,'#7f1541')
   g.fillStyle=gradient
-  for(let y=-210;y<=210;y+=4){
-   const x=Math.sqrt(44500-y*y),offset=45*a*Math.sin(y*.049+2*k+j)
-   g.fillRect(-x+offset,y,2*x,2.3+Math.cos(y*.04))
+  if(j===1){
+   // Rooftop silhouettes break up a striped sunset.
+   for(let y=-195;y<=195;y+=5){
+    const dx=Math.sqrt(195**2-y*y)
+    g.fillRect(-dx,y,dx*2,3+sin(k+y*.02)*a)
+   }
+   for(let layer=1;layer<=2;layer++){
+    g.fillStyle=layer===1?'#9e2740':'#511631'
+    for(let b=-10;b<10;b++){
+     const top=57*layer+64*sin(b*2.77+layer)+a*33*cos(k+b)
+     g.fillRect(b*31,top,30,205-top)
+    }
+   }
+   g.fillStyle='#ffbc83';g.fillRect(-340,60,680,1)
+   return
   }
-  g.fillStyle='#ff643b';g.fillRect(-345,88,690,1);g.fillRect(200,-193,1,386)
+  if(j===2){
+   g.translate(0,8);g.globalCompositeOperation='screen'
+   for(let b=-1;b<2;b++){
+    g.fillStyle=['#f93450','#f47910','#cd9f49'][b+1]
+    for(let q=-155;q<=155;q+=4){
+     const y=Math.sqrt(24500-q*q),shift=73*b+a*40*cos(k+2*b)
+     g.fillRect(q+shift,-y,2.5,2*y)
+    }
+   }
+   g.fillStyle='#ffa68e';g.fillRect(-335,173,670,1)
+   return
+  }
+  for(let y=-210;y<=210;y+=3){
+   const x=Math.sqrt(44500-y*y),offset=(54*a+drift*70)*sin(y*.044+k)
+   g.fillRect(-x+offset,y,2*x,1.8+.8*cos(y*.04))
+   g.fillRect(-x*.67-offset*2,y+2,1.34*x,.6)
+  }
+  g.fillStyle='#ffb88b';g.fillRect(-335,88,670,1);g.fillRect(200,-193,1,386)
  }else{
-  g.globalCompositeOperation='screen';g.rotate(k*.13)
-  for(let b=0;b<170;b++){
-   const u=b*tau/170,q=146+70*Math.cos((5+j)*u+.45*k)
-   g.rotate(tau/170);g.strokeStyle=`hsla(${154+61*Math.cos(u+k)},92%,74%,.52)`;g.beginPath()
-   g.moveTo(14,0);g.bezierCurveTo(78,49,q,82*a,q,0);g.bezierCurveTo(q,-83*a,58,-29,14,0);g.stroke()
+  g.globalCompositeOperation='screen';g.rotate(j===1?0:k*.13+drift)
+  if(j===1){
+   for(let side=-1;side<=1;side+=2){
+    for(let i=1;i<108;i++){
+     const p=i/108
+     g.save()
+     g.scale(side,1)
+     g.rotate(.4+(.5+a)*p+.25*sin(k))
+     g.strokeStyle=`hsla(${120+70*p},90%,65%,.58)`
+     g.beginPath();g.ellipse(0,-110*p,92*(1-p)+8,91,0,0,tau);g.stroke()
+     g.restore()
+    }
+   }
+   return
+  }
+  for(let b=0;b<220;b++){
+   const u=b*tau/220,q=154+(74+drift*22)*cos((3+2*j)*u+.45*k)
+   g.rotate(tau/220);g.strokeStyle=`hsla(${151+66*cos(u+k*.4)},92%,74%,.57)`;g.beginPath()
+   g.moveTo(14,0);g.bezierCurveTo(78,49,q,128*a,q,0);g.bezierCurveTo(q,-130*a,58,-29,14,0);g.stroke()
   }
  }
 }
 let start=0
 function loop(now){
  const c=$('#live');if(!c||paused||document.hidden)return
- if(now-start>40){if(c.getBoundingClientRect().bottom>0){t+=Math.min(80,now-start)*.001;draw(c)}start=now}
+ if(now-start>40){const bounds=c.getBoundingClientRect();if(bounds.bottom>0&&bounds.top<innerHeight){t+=Math.min(80,now-start)*.001*rate;draw(c)}start=now}
  raf=requestAnimationFrame(loop)
 }
-function refresh(){cancelAnimationFrame(raf);document.querySelectorAll('canvas').forEach(draw);if(!paused&&$('#live'))raf=requestAnimationFrame(loop)}
+function refresh(){cancelAnimationFrame(raf);document.querySelectorAll('canvas').forEach(draw);if(!document.hidden&&!paused&&$('#live'))raf=requestAnimationFrame(loop)}
 document.addEventListener('visibilitychange',refresh);window.addEventListener('resize',refresh)
 const pauseButton=()=>round('pause',paused?'播放作品':'暂停作品',paused?'play':'stop')
 const arrows=()=>round('prev','上一场展览','prev')+round('next','下一场展览','next')
 const heading=(cn,en,url='',label='')=>`<div class="pair heading"><h2>${cn}<span class="kicker">${en}</span></h2>${url?`<a href="#${url}">${label} ${icon('out')}</a>`:''}</div>`
-const tile=(i,j=-1)=>{const s=shows[i];return `<a class="tile" href="#${j<0?'show/'+i:'work/'+i+'/'+j}"><div class="plate">${canvas(i,Math.max(j,0))}</div><div class="pair"><h3>${j<0?s.name:s.works[j][0]}</h3>${icon('out')}</div><p>${j<0?s.type+'　/　'+s.room:s.artist+'　·　'+s.type}</p></a>`}
-let feature=0,filter=-1
+const tile=(i,j=-1)=>{
+ const s=shows[i]
+ return `<a class="tile" href="#${j<0?'show/'+i:'work/'+i+'/'+j}"><div class="plate">${canvas(i,Math.max(j,0))}<span class="tag">${j<0?'HALL '+ 'ABC'[i]:'LA / '+pad(i*3+j+1)}</span></div>
+ <div class="pair"><h3>${j<0?s.name:s.works[j][0]}</h3>${icon('out')}</div>
+ <p><span>${s.artist}　/　${s.type}</span>${j<0?s.time+' 分钟':s.room}</p></a>`
+}
+let feature=0,filter=-1,artist=0
+const bios=[
+ '袁澈用声音标记空间。在舞台、楼梯间和空旷的仓库里行走时，他把脚步声录下来，寻找建筑中最迟消散的一次回响。',
+ '桑禾在同一扇窗前拍摄了两年的日落。她用印刷网点代替像素，保留照片里那些稍纵即逝的颜色。',
+ '折线小组由两位植物观察者与一名程序员组成。他们把叶脉翻译成一组简单的重复指令，让植物在屏幕上重新生长。'
+]
+function profile(){
+ const s=shows[artist]
+ return `<div class="artist"><div><div class="row switch">${shows.map((a,i)=>`<button data-act="artist/${i}" aria-pressed="${artist===i}">${a.artist}</button>`).join('')}</div>
+ <div aria-live="polite"><span class="kicker lime">${s.type} / ${s.room}</span><h3>${s.name}</h3><p>${bios[artist]}</p>
+ <a href="#work/${artist}/1">体验《${s.works[1][0]}》 ${icon('out')}</a></div></div>
+ <a class="plate" href="#work/${artist}/1">${canvas(artist,1)}<span class="tag">${s.en}</span></a></div>`
+}
 function stage(){
  const s=shows[feature]
- return `<section class="stage"><a href="#work/${feature}/0" aria-label="体验作品 · ${s.works[0][0]}" class="work">${canvas(feature,0,true)}</a>
- <div><span class="kicker lime">ON VIEW　 /　${s.room}</span><h1>${s.name}</h1><em>${s.en}</em><p>${s.lead}</p>${action('show/'+feature,'展览详情与预约')}</div>
- <div class="tools row"><span class="kicker">${pad(feature+1)}　/　03</span>${pauseButton()}${arrows()}</div><div class="mobile">${arrows()}</div></section>`
+ return `<section class="stage">
+ <div class="visual"><a href="#work/${feature}/0" class="work" aria-label="体验作品 · ${s.works[0][0]}">${canvas(feature,0,true)}</a>${pauseButton()}</div>
+ <div class="story" aria-live="polite"><div class="tags"><span class="kicker lime">ON VIEW</span> /　${s.room}　·　${s.type}</div><h1>${s.name}</h1><em>${s.en}</em><p>${s.lead}</p>${action('show/'+feature,'展览详情与预约')}</div>
+ <div class="tools"><div class="counter" style="--index:${feature}"><b>${pad(feature+1)}</b><i></i>03</div>
+ <a class="kicker" href="#work/${feature}/0">${s.artist} 《${s.works[0][0]}》　体验作品 ${icon('out')}</a><div class="row">${arrows()}</div></div></section>`
 }
-const home=()=>`<div class="wrap">${stage()}<div class="sheet">${heading('正在展出','Exhibitions','art','探索作品')}<div class="gallery">${shows.map((s,i)=>tile(i)).join('')}</div></div></div>
-<div class="white"><div class="wrap sheet columns"><div>${heading('计划到访','Visit')}<p>周二至周日　10:00 – 18:00<br>周一闭馆，最后入场时间 16:30</p>${action('visit','参观指南')}</div><div class="list">${shows.map((s,i)=>`<a href="#book/${i}">${s.room}　 ${s.name}<span>预约 ${icon('out')}</span></a>`).join('')}</div></div></div>`
-function art(){return `<div class="wrap block space">${back('home','首页')}<div class="intro"><h1>线上馆藏</h1></div><div class="row switch">${['全部',...shows.map(s=>s.type)].map((n,i)=>`<button aria-pressed="${filter===i-1}" data-act="filter/${i-1}">${n}</button>`).join('')}</div><div class="gallery">${shows.map((s,i)=>i===filter||filter===-1?s.works.map((_,j)=>tile(i,j)).join(''):'').join('')}</div></div>`}
+const home=()=>`${stage()}<div class="wrap"><div class="sheet">${heading('正在展出','Exhibitions','art','探索作品')}<div class="gallery">${shows.map((s,i)=>tile(i)).join('')}</div></div>
+<div class="sheet">${heading('艺术家手记','In Focus','about','关于展馆')}${profile()}</div></div>
+<div class="white"><div class="wrap sheet columns"><div>${heading('计划到访','Visit')}
+<div class="ledger"><div><b>10:00</b><span>周二至周日开馆</span></div><div><b>18:00</b><span>16:30 最后入场</span></div></div>
+<p>白沙岛南岸 · 旧水厂东侧长廊<br>周一闭馆，三个展厅均免费预约。</p>${action('visit','参观指南')}</div>
+<div><h3>按展厅预约</h3><div class="list">${shows.map((s,i)=>`<a href="#book/${i}">${s.room}　 ${s.name}<span>预约 ${icon('out')}</span></a>`).join('')}</div><a href="#tickets">查看我的预约 ${icon('ticket')}</a></div></div></div>`
+function art(){return `<div class="wrap block space">${back('home','首页')}<div class="intro"><span class="lime kicker">Collection　/　09</span><h1>线上馆藏</h1><p>选一件作品，调节振幅与速度，观察光影变化。</p></div><div class="row switch">${['全部',...shows.map(s=>s.type)].map((n,i)=>`<button aria-pressed="${filter===i-1}" data-act="filter/${i-1}">${n}</button>`).join('')}</div><div class="gallery">${shows.map((s,i)=>i===filter||filter===-1?s.works.map((_,j)=>tile(i,j)).join(''):'').join('')}</div></div>`}
+const screen=(i,j)=>`<div class="screen">${canvas(i,j,true)}${round('expand','沉浸观看','enter')}${pauseButton()}</div>`
 function viewer(i,j){
  const s=shows[i],work=s.works[j]
- return `<div class="wrap space">${back('art','线上馆藏')}<div class="columns detail"><div><div class="screen">${canvas(i,j,true)}${pauseButton()}</div><label class="bar row">振幅 <input aria-label="振幅" type="range" min="0" max="100" value="${amp*100}"><output>${Math.round(amp*100)}%</output></label></div>
- <div><span class="kicker lime">ARTWORK　 ${pad(j+1)} / 03</span><div class="intro"><h1>${work[0]}</h1></div><p>${s.artist}　·　${s.type}</p><p>${work[1]}</p>${action('show/'+i,'查看展览')}<div class="list" style="margin-top:32px"><a href="#work/${i}/${(j+1)%3}">下一件　${s.works[(j+1)%3][0]} ${icon('out')}</a></div></div></div></div>`
+ return `<div class="wrap space">${back('art','线上馆藏')}<div class="columns detail">
+ <div>${screen(i,j)}
+ <div class="bar row"><label for="amp">振幅</label><input id="amp" type="range" min="0" max="100" value="${amp*100}"><output for="amp">${Math.round(amp*100)}%</output><button data-act="speed">速度 ${rate}×</button><button data-act="reset">重置</button></div></div>
+ <div><div class="activity kicker lime"><i></i>ARTWORK　 ${pad(j+1)} / 03</div><div class="intro compact"><h1>${work[0]}</h1></div><p>${s.artist}　·　${s.type}</p><p>${work[1]}</p>${action('show/'+i,'查看展览')}
+ <div class="list" style="margin-top:32px"><a href="#work/${i}/${(j+1)%3}">下一件　${s.works[(j+1)%3][0]} ${icon('next')}</a>
+ <a href="#work/${i}/${(j+2)%3}">上一件　${s.works[(j+2)%3][0]} ${icon('prev')}</a></div></div></div></div>`
 }
 function show(i){
  const s=shows[i]
- return `<div class="wrap">${back('home','正在展出')}<div class="intro pair"><div><h1>${s.name}</h1><em class="big">${s.en}</em></div>${action('book/'+i,'预约参观')}</div><div class="columns detail space"><div><div class="screen">${canvas(i,0,true)}${pauseButton()}</div><h3>关于展览</h3><p>${s.essay}</p></div>
- <div class="panel sticky"><h3>展览信息</h3>${[['展厅',s.room],['创作',s.artist],['媒介',s.type],['参观时长',s.time+' 分钟'],['票价','免费，需预约']].map(([k,v])=>`<div class="item"><span>${k}</span>${v}</div>`).join('')}<a class="outline full" href="#visit/${i}">楼层导览 ${icon('out')}</a></div></div><div class="sheet">${heading('展览作品','Works')}<div class="gallery">${s.works.map((_,j)=>tile(i,j)).join('')}</div></div></div>`
+ return `<div class="wrap">${back('home','正在展出')}<div class="intro pair"><div><div class="activity kicker lime"><i></i>ON VIEW / HALL ${"ABC"[i]}</div><h1>${s.name}</h1><em class="big">${s.en}</em></div>${action('book/'+i,'预约参观')}</div><div class="columns detail space"><div>${screen(i,0)}<h3>关于展览</h3><p>${s.essay}</p><a class="lime" href="#work/${i}/0">体验作品《${s.works[0][0]}》 ${icon('out')}</a></div>
+ <div class="panel sticky"><h3>展览信息</h3>${[['展厅',s.room],['创作',s.artist],['媒介',s.type],['参观时长',s.time+' 分钟'],['票价','免费，需预约']].map(([k,v])=>`<div class="item"><span>${k}</span>${v}</div>`).join('')}<a class="outline full" href="#visit/${i}">楼层导览 ${icon('out')}</a></div></div><div class="sheet">${heading('展览作品','Works')}<div class="gallery">${s.works.map((_,j)=>tile(i,j)).join('')}</div></div><div class="sheet">${heading('下一场展览','Up Next','show/'+(i+1)%3,shows[(i+1)%3].name)}</div></div>`
 }
 function visit(i){
  const s=shows[i]
- return `<div class="wrap space">${back('home','首页')}<div class="intro"><h1>参观指南</h1></div><div class="columns"><div><h2>楼层导览</h2><p>点选展厅，查看展览和入场信息。</p><div class="floor">${shows.map((r,k)=>`<a href="#visit/${k}" ${i===k?'aria-current="true"':''} style="top:${210-92*k}px">${r.room}　${r.name}</a>`).join('')}</div></div>
- <div class="panel"><span class="lime kicker">${s.room}</span><h2>${s.name}</h2><p>${s.lead}</p><p>预计参观 ${s.time} 分钟<br>周二至周日 10:00 – 18:00，周一闭馆</p>${action('show/'+i,'进入展览')}</div></div>
- <div class="sheet questions">${heading('到馆须知','Information')}${[['怎样找到展馆？','示例展馆位于白沙岛南岸的旧水厂，入口为东侧长廊。展馆与地址均为虚构。'],['是否提供无障碍设施？','三个展厅均设有无台阶入口。无障碍电梯和服务台在一层中庭右侧，二层设休息区。'],['可以改签或取消吗？','在“我的预约”中打开凭证，选择更改场次或取消预约。所有操作仅在当前浏览器内模拟。'],['展厅允许摄影吗？','可以手持设备拍照。请关闭闪光灯，保持走道畅通。']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div>`
+ return `<div class="wrap space">${back('home','首页')}<div class="intro"><span class="lime kicker">VISITOR GUIDE</span><h1>参观指南</h1><p>白沙岛南岸 · 旧水厂东侧长廊　/　周二至周日 10:00 – 18:00</p></div><div class="columns"><div><h2>楼层导览</h2><p>点选展厅，查看展览和入场信息。</p><div class="floor">${shows.map((r,k)=>`<a href="#visit/${k}" ${i===k?'aria-current="true"':''} style="--level:${k}"><small>${k+1}F / ${'ABC'[k]}</small>${r.name} ${icon('out')}</a>`).join('')}</div></div>
+ <div class="panel"><span class="lime kicker">${s.room}　·　${s.artist}</span><div class="plate">${canvas(i)}</div><h2>${s.name}</h2><p>${s.lead}</p><p>预计参观 ${s.time} 分钟<br>${['从东门进入，穿过中庭左转。','从服务台右侧乘电梯到二楼，沿连廊直行。','乘电梯至三楼，出电梯后右转。'][i]}</p><div class="row">${action('show/'+i,'进入展览')}<a href="#book/${i}">预约参观 ${icon('out')}</a></div></div></div>
+ <div class="sheet questions">${heading('到馆须知','Information')}${[['什么时候停止入场？','周一闭馆。其余日期最晚 16:30 入场，17:45 开始清场。三个展厅全部参观约需两小时。'],['怎样找到展馆？','示例展馆位于白沙岛南岸的旧水厂，入口为东侧长廊。展馆与地址均为虚构。'],['是否提供无障碍设施？','三个展厅均设有无台阶入口。无障碍电梯和服务台在一层中庭右侧，二层设休息区。'],['可以改签或取消吗？','在“我的预约”中打开凭证，选择更改场次或取消预约。所有操作仅在当前浏览器内模拟。'],['展厅允许摄影吗？','可以手持设备拍照。请关闭闪光灯，保持走道畅通。']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div>`
 }
 const times=['10:00','11:30','13:00','16:30']
 const key='light-archive-v2'
 let tickets=[]
-try{tickets=JSON.parse(localStorage.getItem(key))||[]}catch{}
+try{
+ const saved=JSON.parse(localStorage.getItem(key))
+ if(Array.isArray(saved))tickets=saved.filter(a=>a&&Number.isSafeInteger(a.no)&&Number.isInteger(a.id)&&shows[a.id]&&Number.isInteger(a.time)&&times[a.time]&&Number.isInteger(a.count)&&a.count>0&&a.count<=4&&typeof a.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(a.date))
+}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(tickets))}catch{}}
 const dateList=[]
 const now=new Date()
@@ -148,32 +375,89 @@ function capacity(k){
 function book(){
  const s=shows[id],max=Math.min(4,capacity(time))
  return `<div class="wrap space">${back(editing?'ticket/'+editing.no:'show/'+id,editing?'返回凭证':'展览详情')}<div class="intro"><h1>${editing?'更改场次':'预约参观'}</h1></div><div class="columns detail">
- <div class="panel"><h3>参观日期</h3><div class="choices">${dateList.map(({date,day},i)=>`<button data-act="date/${i}" aria-pressed="${chosen===i}">${date.slice(5).replace('-','/')} ${day}</button>`).join('')}</div>
- <h3>入场时间</h3><div class="choices">${times.map((tm,i)=>`<button data-act="time/${i}" aria-pressed="${time===i}" ${capacity(i)?'':'disabled'}>${tm}　${capacity(i)?'余 '+capacity(i):'已满'}</button>`).join('')}</div>
+ <div class="panel"><h3>参观日期</h3><div class="choices">${dateList.map(({date,day},i)=>`<button data-act="date/${i}" aria-pressed="${chosen===i}">${date.slice(5).replace('-','/')}<small>${day}</small></button>`).join('')}</div>
+ <h3>入场时间</h3><div class="choices">${times.map((tm,i)=>`<button data-act="time/${i}" aria-pressed="${time===i}" ${capacity(i)?'':'disabled'}>${tm}<small>${capacity(i)?'余 '+capacity(i)+' 人':'已满'}</small></button>`).join('')}</div>
  <div class="pair" id="seats"><b>参观人数</b><div class="row"><button data-act="minus" aria-label="减少人数" ${count<=1?'disabled':''}>−</button>${count} 人<button data-act="plus" aria-label="增加人数" ${count>=max?'disabled':''}>＋</button></div></div></div>
- <div class="sticky"><h2>${s.name}</h2><p>${s.room}　·　${s.time} 分钟</p><div class="item">入场 <b>${dateList[chosen].date}　${times[time]}</b></div><div class="item">免费参观 <b>${count} 人</b></div><small>每次最多预约 4 人。模拟预约仅在本页生效，凭证不能用于实际入馆。</small><button class="btn full" data-act="submit" ${!max?'disabled':''}>${editing?'确认更改':'确认预约'} ${icon('next')}</button></div></div></div>`
+ <div class="sticky reserve" aria-live="polite"><div class="plate strip">${canvas(id)}<span class="tag">LIGHT ARCHIVE　/　HALL ${'ABC'[id]}</span></div><h2>${s.name}</h2><p>${s.room}　·　${s.time} 分钟</p><div class="item">入场 <b>${dateList[chosen].date}　${times[time]}</b></div><div class="item">免费参观 <b>${count} 人</b></div>${max?'':'<p role="alert">当日已约满，请选择其他日期。</p>'}<small>每次最多预约 4 人。模拟预约仅在本地保存，凭证不能用于实际入馆。</small><button class="btn full" data-act="submit" ${!max?'disabled':''}>${editing?'确认更改':'确认预约'} ${icon('next')}</button></div></div></div>`
 }
 function list(){
- return `<div class="wrap space">${back('home','首页')}<div class="intro"><h1>我的预约</h1></div>${!tickets.length?`<div class="panel"><h3>暂时没有预约</h3>${action('home','浏览展览')}</div>`:`<div class="list">${tickets.map(a=>`<a href="#ticket/${a.no}"><div><small class="lime">${a.canceled?'已取消':'已预约'}</small><h3>${shows[a.id].name}</h3><p>${a.date}　${times[a.time]}　·　${a.count} 人</p></div>${icon('out')}</a>`).join('')}</div>`}</div>`
+ return `<div class="wrap space">${back('home','首页')}<div class="intro"><h1>我的预约</h1></div>${!tickets.length?`<div class="panel"><div class="activity kicker lime"><i></i>NO PASSES</div><h3 style="margin-top:22px">暂时没有预约</h3><p>选择一场展览和入场时间，参观凭证将保存在这里。</p>${action('home','浏览展览')}</div>`:`<div class="list archive">${tickets.map(a=>`<a href="#ticket/${a.no}"><div class="plate ref ${a.canceled?'cancelled':''}">${canvas(a.id)}</div><div><small class="lime">${a.canceled?'已取消':'已预约'}</small><h3>${shows[a.id].name}</h3><p>${a.date}　${times[a.time]}　·　${a.count} 人</p></div>${icon('out')}</a>`).join('')}</div>`}</div>`
 }
 function ticket(){
  const a=tickets.find(t=>t.no===id)
  if(!a)return list()
  const s=shows[a.id]
- return `<div class="copy wrap space">${back('tickets','我的预约')}<div class="center"><div class="intro"><h2>${a.canceled?'已取消预约':'预约已生成'}</h2></div></div>
- <article class="ticket"><div class="plate">${canvas(a.id)}</div><section><span class="kicker">LIGHT ARCHIVE　 /　模拟凭证</span><h2>${s.name}</h2><div class="pair item"><b>${a.date}　${times[a.time]}</b>${a.count} 人</div><div class="item">${s.room}　·　${s.time} 分钟</div>
+ return `<div class="copy wrap space pass">${back('tickets','我的预约')}<div class="center"><div class="intro"><h2>${a.canceled?'已取消预约':'预约已生成'}</h2></div></div>
+ <article class="ticket ${a.canceled?'cancelled':''}"><div class="plate">${canvas(a.id)}</div><section><span class="kicker">LIGHT ARCHIVE　 /　模拟凭证</span><h2>${s.name}</h2><div class="pair item"><b>${a.date}　${times[a.time]}</b>${a.count} 人</div><div class="item">${s.room}　·　${s.time} 分钟</div>
  <div class="code">${a.canceled?'已失效':'LA–'+a.no} ${a.canceled?'':'<b></b>'}</div><small>虚构展览体验，不可用于实际入场</small></section></article>
- <div class="row center" style="margin-top:24px">${a.canceled?action('book/'+a.id,'重新预约'):confirm?`<button class="btn" data-act="cancel">确认取消</button><button class="outline" data-act="undo">保留预约</button>`:`<a class="outline" href="#book/${a.id}/${a.no}">更改场次</a><button class="outline" data-act="ask">取消预约</button>`}</div></div>`
+ ${confirm?'<p role="alert" class="center">取消后凭证将失效，名额会重新开放。</p>':''}<div class="row center" style="margin-top:24px">${a.canceled?action('book/'+a.id,'重新预约'):confirm?`<button class="btn" data-act="cancel">确认取消</button><button class="outline" data-act="undo">保留预约</button>`:`<a class="outline" href="#book/${a.id}/${a.no}">更改场次</a><button class="outline" data-act="ask">取消预约</button>`}</div></div>`
 }
 const pages={home:'展览',art:'线上馆藏',visit:'参观指南',about:'关于'}
-function about(){return `<div class="wrap space">${back('home','首页')}<article class="copy"><div class="intro"><h1>关于拾光</h1></div><p>拾光是一座虚构的数字美术馆。我们用三间展厅来讨论一个问题，光可以留下怎样的记忆？</p><div class="plate">${canvas(2,1)}</div><h2>三种观看的速度</h2><p>一楼的装置从极短的回声出发，二楼记录一天中最后二十分钟的日照，三楼把植物数月的生长压缩进一朵花的展开过程。进入线上馆藏，拖动滑杆可以改变每件作品的振幅。</p>${action('art','浏览九件作品')}</article></div>`}
+function about(){return `<div class="wrap space">${back('home','首页')}
+<div class="columns space"><div><div class="intro"><span class="lime kicker">Inside LIGHT ARCHIVE</span><h1>关于拾光</h1><em class="big">An Archive of Light</em></div>
+<p>拾光是一座虚构的数字美术馆。我们用三间展厅来讨论一个问题，光可以留下怎样的记忆？</p>${action('art','浏览九件作品')}</div>
+${screen(2,1)}</div>
+<div class="sheet columns"><h2>三种观看的速度</h2><div>${['一楼的装置从极短的回声出发。站在入口，追踪每一束细线如何在墙上反弹。','二楼记录一天中最后二十分钟的日照。夕阳缓缓沉入交错的三色印刷网线。','三楼把植物数月的生长压缩进一朵花的展开过程。调节作品振幅，看看叶片如何变化。'].map((text,i)=>`<div class="list"><a href="#show/${i}">${shows[i].room}　/　${shows[i].name} ${icon('out')}</a><p>${text}</p></div>`).join('')}</div></div>
+<div class="sheet">${heading('艺术家手记','In Focus','visit','参观指南')}${profile()}</div></div>`}
+const reveal='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  if(!entry.isIntersecting)continue
+  reveal.unobserve(entry.target)
+  if(!mq.matches&&entry.target.animate)entry.target.animate([{transform:'translateY(22px)',opacity:.1},{transform:'translateY(0)',opacity:1}],{duration:480,easing:'cubic-bezier(.22,.7,.23,1)'})
+ }
+}):null
+function leaveImmersive(){
+ for(const node of document.querySelectorAll('[data-dimmed]')){node.inert=false;delete node.dataset.dimmed}
+}
+function expand(){
+ const pane=$('.screen'),b=$('[data-act=expand]')
+ const full=pane.classList.toggle('expanded')
+ b.innerHTML=icon(full?'leave':'enter');b.setAttribute('aria-label',full?'退出沉浸观看':'沉浸观看')
+ if(full){
+  for(let el=pane;el!==document.body;el=el.parentElement){
+   for(const child of el.parentElement.children)if(child!==el&&!child.inert){child.inert=true;child.dataset.dimmed=''}
+  }
+ }else leaveImmersive()
+ b.focus({preventScroll:true})
+ refresh()
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('.expanded'))expand()
+ if(page==='work'&&!e.target.closest('input')&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&['ArrowRight','ArrowLeft'].includes(e.key)){
+  forward=true;location.hash='work/'+id+'/'+((no+(e.key==='ArrowRight'?1:2))%3)
+ }
+})
 function render(top=false){
+ leaveImmersive()
+ reveal?.disconnect()
  $('header').innerHTML=logo+`<nav>${Object.entries(pages).map(([k,n])=>`<a href="#${k}" ${k===({show:'home',work:'art'}[page]||page)?'aria-current="page"':''}>${n}</a>`).join('')}</nav><a class="outline" href="#tickets">${icon('ticket')}我的预约</a>`
  root.innerHTML=({home,show:()=>show(id),work:()=>viewer(id,no),art,visit:()=>visit(id),book,about,tickets:list,ticket})[page]()
  if(top){window.scrollTo(0,0);root.focus({preventScroll:true})}
  refresh()
+ if(reveal&&!mq.matches)for(const el of root.querySelectorAll('.tile,.artist,.white .wrap,.questions')){
+  if(el.getBoundingClientRect().top>=innerHeight)reveal.observe(el)
+ }
 }
+const positions=new Map()
+if('scrollRestoration' in history)history.scrollRestoration='manual'
+let previous='',routing=0,transition,forward=false
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]')
+ if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented)return
+ if(a.hash===location.hash){
+  if(page==='visit'&&a.closest('.floor'))$('.panel').scrollIntoView({block:'nearest',behavior:mq.matches?'instant':'smooth'})
+  else scrollTo({top:0,behavior:mq.matches?'instant':'smooth'})
+  return
+ }
+ forward=!a.matches('.back')
+})
 function navigate(){
+ const oldPage=page,hash=location.hash,from=previous,epoch=++routing
+ const restore=!forward&&positions.has(hash),immersive=!!$('.expanded')
+ if(oldPage)positions.set(from,scrollY)
+ forward=false;previous=hash
+
+
  const [p,x,j]=location.hash.slice(1).split('/')
  page=[...Object.keys(pages),'show','work','ticket','tickets','book'].includes(p)?p:'home'
  id=page==='ticket'?Number(x):shows[Number(x)]?Number(x):0;no=Number(j)||0
@@ -181,17 +465,50 @@ function navigate(){
  if(page==='work'&&!shows[id].works[no])no=0
  chosen=Math.max(0,dateList.findIndex(d=>d.date===editing?.date));time=editing?.time||0;count=editing?.count||1
  if(!capacity(time))time=Math.max(0,times.findIndex((_,k)=>capacity(k)))
- t=0;render(true)
+ if(page==='book')count=Math.max(1,Math.min(count,4,capacity(time)))
+ t=0
+ document.title=([pages[page],page==='show'&&shows[id].name,page==='work'&&shows[id].works[no][0],page==='book'&&'预约参观'].find(Boolean)||'我的预约')+' · 拾光展馆'
+ const changeRoom=oldPage==='visit'&&page==='visit'
+ const update=()=>{
+  if(epoch!==routing)return
+  render(!changeRoom)
+  if(oldPage==='work'&&page==='work'&&immersive){expand();return}
+  if(restore){
+   scrollTo(0,positions.get(hash))
+   const source=[...root.querySelectorAll('a')].find(a=>a.hash===from&&a.getBoundingClientRect().bottom>0&&a.getBoundingClientRect().top<innerHeight)
+   source?.focus({preventScroll:true})
+   return
+  }
+  if(changeRoom){
+   $('.floor [aria-current]').focus({preventScroll:true})
+   if(innerWidth<851)$('.panel').scrollIntoView({block:'nearest',behavior:mq.matches?'instant':'smooth'})
+  }
+ }
+ transition?.skipTransition()
+ if(oldPage&&!mq.matches&&document.startViewTransition&&!document.hidden){
+  transition=document.startViewTransition(update)
+ }else update()
+
 }
-$('footer').innerHTML=`<div class="pair">${logo}<div class="row"><a href="#about">关于展馆</a><a href="#visit">参观指南</a><a href="#tickets">我的预约</a></div></div><p>数字艺术线上示例。展馆、作品及预约记录均为演示内容。</p>`
+$('footer').innerHTML=`<div class="pair">${logo}<div class="row"><a href="#about">关于展馆</a><a href="#visit">参观指南</a><a href="#tickets">我的预约</a></div></div><div class="mast"><p>© 拾光展馆　/　展馆、作品及预约均为演示内容。</p><button data-top>回到顶部 ${icon('top')}</button></div>`
+$('[data-top]').addEventListener('click',()=>{scrollTo({top:0,behavior:mq.matches?'instant':'smooth'});$('header a').focus({preventScroll:true})})
 root.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return
  const [act,n]=b.dataset.act.split('/'),i=Number(n)
+ if(act==='expand'){expand();return}
+ if(act==='speed'){rate=({1:1.5,1.5:2,2:.5,.5:1})[rate];b.textContent='速度 '+rate+'×';return}
+ if(act==='reset'){amp=.6;rate=1;t=0;$('#amp').value=60;$('output').textContent='60%';$('[data-act=speed]').textContent='速度 1×';refresh();return}
+ if(act==='artist'){
+  artist=i;$('.artist').outerHTML=profile();refresh()
+  $('[data-act="artist/'+i+'"]').focus({preventScroll:true})
+  if(!mq.matches&&root.animate)$('.artist .plate').animate([{opacity:.4,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:350})
+  return
+ }
  if(act==='pause'){paused=!paused;b.outerHTML=pauseButton();$('[data-act="pause"]').focus({preventScroll:true});refresh();return}
- if(act==='next'||act==='prev'){feature=(feature+(act==='next'?1:2))%3;$('.stage').outerHTML=stage();refresh();return}
+ if(act==='next'||act==='prev'){feature=(feature+(act==='next'?1:2))%3;t=0;$('.stage').outerHTML=stage();refresh();$('[data-act="'+act+'"]').focus({preventScroll:true});return}
  if(act==='filter')filter=i
  if(act==='time')time=i
- if(act==='date'){chosen=i;if(!capacity(time))time=Math.max(0,times.findIndex((_,k)=>capacity(k)));if(time<0)time=0}
+ if(act==='date'){chosen=i;if(!capacity(time))time=Math.max(0,times.findIndex((_,k)=>capacity(k)));}
  if(act==='plus')count++
  if(act==='minus')count--
  if(page==='book')count=Math.max(1,Math.min(count,4,capacity(time)))
@@ -200,17 +517,30 @@ root.addEventListener('click',e=>{
   const a=editing||{id,no:Date.now(),canceled:false}
   Object.assign(a,{count,time,date:dateList[chosen].date})
   if(!editing)tickets.unshift(a)
-  save();location.hash='ticket/'+a.no;return
+  save();forward=true;location.hash='ticket/'+a.no;return
  }
  if(act==='ask')confirm=true
  if(act==='undo')confirm=false
- if(act==='cancel'){tickets.find(a=>a.no===id).canceled=true;confirm=false;save()}
+ if(act==='cancel'){
+  const entry=tickets.find(a=>a.no===id)
+  if(!entry)return
+  entry.canceled=true;confirm=false;save()
+ }
  const y=scrollY;render();window.scrollTo(0,y)
  const newBtn=[...root.querySelectorAll('button')].find(x=>x.dataset.act===b.dataset.act&&!x.disabled)
- newBtn?.focus({preventScroll:true})
+ const fallback={ask:'undo',undo:'ask',plus:'minus',minus:'plus'}[act]
+ const target=newBtn||(fallback&&$('[data-act="'+fallback+'"]'))||root.querySelector('.row.center a')||root
+ target.focus({preventScroll:true})
+ if(act==='ask'||act==='undo'||act==='cancel')target.scrollIntoView({block:'nearest'})
+ if(act==='filter'&&!mq.matches&&root.animate)$('.gallery').animate([{opacity:.35,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:250})
 })
 root.addEventListener('input',e=>{if(e.target.type==='range'){amp=e.target.value/100;$('output').textContent=e.target.value+'%';draw($('#live'))}})
-mq.addEventListener('change',()=>{paused=mq.matches;render()})
+mq.addEventListener('change',()=>{
+ paused=mq.matches
+ const btn=$('[data-act="pause"]')
+ if(btn)btn.outerHTML=pauseButton()
+ refresh()
+})
 window.addEventListener('hashchange',navigate);navigate()
 </script></body></html>
 

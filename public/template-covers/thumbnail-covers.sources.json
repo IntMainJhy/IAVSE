@@ -30,44 +30,44 @@
     },
     {
       "path": "/template-covers/thumbs/project-trail-notes.webp",
-      "sha256": "346cfec41a8da49a4b18f0c855de5576bd644dce240a7eac53b2bd0a7ab0d870",
+      "sha256": "93a54c1a62f01bd942a2e2eb3edc057b972dc9999da55202af4332373de741e7",
       "source": "/template-covers/project-trail-notes.webp",
-      "sourceSha256": "2d7d3e37f4813a6ea37b2ccc6c2b2501ec182efa0eb8eff6a64a39ae27b9f6c0",
+      "sourceSha256": "6372b77c12c7364c7b125526c3e1d19c2c306dd8186b774075117d4639dbdd62",
       "method": "Resize original reviewed cover to at most 480px; WebP quality 74. Rights and attribution follow the original cover source manifest."
     },
     {
       "path": "/template-covers/thumbs/project-object-store.webp",
-      "sha256": "4613aec0f0a9a0d852083e30ef9de69d16ba1ba32753f4affd97429ec513ff01",
+      "sha256": "a54431d916ee9c0751df7faf42ef01d3abd67b3d5251b920d13fb1d77a863713",
       "source": "/template-covers/project-object-store.webp",
-      "sourceSha256": "e73d8f812a228caea639e8ed97a6398bb98e36070d6f3a348a6090792adbcc2c",
+      "sourceSha256": "55e4f64e2902d5024bde6c8510c61bd3d1087c87727e359389fca6649f9e6ee9",
       "method": "Resize original reviewed cover to at most 480px; WebP quality 74. Rights and attribution follow the original cover source manifest."
     },
     {
       "path": "/template-covers/thumbs/project-chapter-shelf.webp",
-      "sha256": "5e6b69ec31628c9543007505887856d99900ee533ef95dab174130b7c9a37671",
+      "sha256": "c0889a47330a95c08fada60537de178008829766e0f279354f2bfce1ae96028e",
       "source": "/template-covers/project-chapter-shelf.webp",
-      "sourceSha256": "f4a1af5e25aca2b90b018887a416d960d786e81adb7fcd7aae22e8f0587edd27",
+      "sourceSha256": "fde811bec31744697cacaffd7c53fe5f471735d0250162a05b62d03d80a5de74",
       "method": "Resize original reviewed cover to at most 480px; WebP quality 74. Rights and attribution follow the original cover source manifest."
     },
     {
       "path": "/template-covers/thumbs/project-tide-board.webp",
-      "sha256": "38f89d77ee9a957ab5d5123510da400d11ce9a1ac8e8109742f2edc7914317aa",
+      "sha256": "466a7dc5f18579415380227de26cf9b798344670c88874a215d84f439f065cc0",
       "source": "/template-covers/project-tide-board.webp",
-      "sourceSha256": "2aaaccaeb3a378d979ad812fcc098f37efab61e01a2b4a2ea2d8c317f9f589c4",
+      "sourceSha256": "76b62c8a98e6d660721522d6c1d1c705737564ad666d0ac84c74f8acf20b143e",
       "method": "Resize original reviewed cover to at most 480px; WebP quality 74. Rights and attribution follow the original cover source manifest."
     },
     {
       "path": "/template-covers/thumbs/project-guide-gallery.webp",
-      "sha256": "44d8524eddeb5420987533675924b3c11805bfac99e8bbd0e648b064540263f4",
+      "sha256": "eb3dc05045f4f89929b873476c67a3312f42f8ec96b4ba77c28a79b025a5a123",
       "source": "/template-covers/project-guide-gallery.webp",
-      "sourceSha256": "1008827e0551b3355c64e38db44592199e6b16d21c2553f6237d7b13e4555067",
+      "sourceSha256": "2829366417894ca43ecc20d09cd16e2968e2490d885b267ecb2c68449f52f705",
       "method": "Resize original reviewed cover to at most 480px; WebP quality 74. Rights and attribution follow the original cover source manifest."
     },
     {
       "path": "/template-covers/thumbs/project-kiln-school.webp",
-      "sha256": "d8a5d499281c31c8b632e77b8c0c14d1bdbfabc10e1076c22e76f9495fcf7ca0",
+      "sha256": "b62b51aa9c42e1ad458b7030c65292a994d443459946e80dc7ebd33a16e670e6",
       "source": "/template-covers/project-kiln-school.webp",
-      "sourceSha256": "e2db448d82010fa125418b321c80b06a31fb38fe3b5411efa20b449e2618396a",
+      "sourceSha256": "92b87e7f2d9cac2b91c2b2a8b0b9e73396c39fe1c9874a10d92190f9ab8f6325",
       "method": "Resize original reviewed cover to at most 480px; WebP quality 74. Rights and attribution follow the original cover source manifest."
     },
     {

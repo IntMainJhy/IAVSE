@@ -648,14 +648,14 @@
     },
     {
       "path": "/template-covers/project-trail-notes.webp",
-      "sha256": "2d7d3e37f4813a6ea37b2ccc6c2b2501ec182efa0eb8eff6a64a39ae27b9f6c0",
+      "sha256": "6372b77c12c7364c7b125526c3e1d19c2c306dd8186b774075117d4639dbdd62",
       "source": "/examples/trail-notes/index.html",
       "creator": "IAVSE",
       "repository": "https://github.com/IntMainJhy/IAVSE",
       "sourcePath": "public/examples/trail-notes/index.html",
       "license": "MIT",
       "licenseUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
-      "capturedAt": "2026-12-26T18:09:19.613Z",
+      "capturedAt": "2026-12-26T18:31:33.345Z",
       "viewport": {
         "width": 1200,
         "height": 800
@@ -664,14 +664,14 @@
     },
     {
       "path": "/template-covers/project-object-store.webp",
-      "sha256": "e73d8f812a228caea639e8ed97a6398bb98e36070d6f3a348a6090792adbcc2c",
+      "sha256": "55e4f64e2902d5024bde6c8510c61bd3d1087c87727e359389fca6649f9e6ee9",
       "source": "/examples/object-store/index.html",
       "creator": "IAVSE",
       "repository": "https://github.com/IntMainJhy/IAVSE",
       "sourcePath": "public/examples/object-store/index.html",
       "license": "MIT",
       "licenseUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
-      "capturedAt": "2026-12-26T18:09:20.271Z",
+      "capturedAt": "2026-12-26T18:31:36.042Z",
       "viewport": {
         "width": 1200,
         "height": 800
@@ -680,14 +680,14 @@
     },
     {
       "path": "/template-covers/project-chapter-shelf.webp",
-      "sha256": "f4a1af5e25aca2b90b018887a416d960d786e81adb7fcd7aae22e8f0587edd27",
+      "sha256": "fde811bec31744697cacaffd7c53fe5f471735d0250162a05b62d03d80a5de74",
       "source": "/examples/chapter-shelf/index.html",
       "creator": "IAVSE",
       "repository": "https://github.com/IntMainJhy/IAVSE",
       "sourcePath": "public/examples/chapter-shelf/index.html",
       "license": "MIT",
       "licenseUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
-      "capturedAt": "2026-12-26T18:09:20.701Z",
+      "capturedAt": "2026-12-26T18:31:38.199Z",
       "viewport": {
         "width": 1200,
         "height": 800
@@ -696,14 +696,14 @@
     },
     {
       "path": "/template-covers/project-tide-board.webp",
-      "sha256": "2aaaccaeb3a378d979ad812fcc098f37efab61e01a2b4a2ea2d8c317f9f589c4",
+      "sha256": "76b62c8a98e6d660721522d6c1d1c705737564ad666d0ac84c74f8acf20b143e",
       "source": "/examples/tide-board/index.html",
       "creator": "IAVSE",
       "repository": "https://github.com/IntMainJhy/IAVSE",
       "sourcePath": "public/examples/tide-board/index.html",
       "license": "MIT",
       "licenseUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
-      "capturedAt": "2026-12-26T18:09:20.874Z",
+      "capturedAt": "2026-12-26T18:29:38.174Z",
       "viewport": {
         "width": 1200,
         "height": 800
@@ -712,14 +712,14 @@
     },
     {
       "path": "/template-covers/project-guide-gallery.webp",
-      "sha256": "1008827e0551b3355c64e38db44592199e6b16d21c2553f6237d7b13e4555067",
+      "sha256": "2829366417894ca43ecc20d09cd16e2968e2490d885b267ecb2c68449f52f705",
       "source": "/examples/guide-gallery/index.html",
       "creator": "IAVSE",
       "repository": "https://github.com/IntMainJhy/IAVSE",
       "sourcePath": "public/examples/guide-gallery/index.html",
       "license": "MIT",
       "licenseUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
-      "capturedAt": "2026-12-26T18:09:21.393Z",
+      "capturedAt": "2026-12-26T18:31:40.343Z",
       "viewport": {
         "width": 1200,
         "height": 800
@@ -728,14 +728,14 @@
     },
     {
       "path": "/template-covers/project-kiln-school.webp",
-      "sha256": "e2db448d82010fa125418b321c80b06a31fb38fe3b5411efa20b449e2618396a",
+      "sha256": "92b87e7f2d9cac2b91c2b2a8b0b9e73396c39fe1c9874a10d92190f9ab8f6325",
       "source": "/examples/kiln-school/index.html",
       "creator": "IAVSE",
       "repository": "https://github.com/IntMainJhy/IAVSE",
       "sourcePath": "public/examples/kiln-school/index.html",
       "license": "MIT",
       "licenseUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
-      "capturedAt": "2026-12-26T18:09:21.918Z",
+      "capturedAt": "2026-12-26T18:28:57.336Z",
       "viewport": {
         "width": 1200,
         "height": 800

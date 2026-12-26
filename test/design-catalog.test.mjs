@@ -69,7 +69,7 @@ test('complete examples ship their own runnable source, cover, offline download 
  for(const entry of demos){
   const path='/examples/'+entry.slug.slice('template-'.length)+'/index.html';
   assert.equal(templatePreviewUrl(entry),path);
-  assert.equal(entry.websiteUrl,path);
+  assert.equal(entry.websiteUrl,path.slice(0,-'/index.html'.length));
   assert.equal(entry.template.downloadUrl,path);
   assert.equal(entry.template.sourcePath,'public'+path);
   const html=readFileSync(new URL('../public'+path,import.meta.url),'utf8');

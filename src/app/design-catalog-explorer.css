@@ -593,3 +593,38 @@ html:root[data-ui][data-color-mode] body #design-directory .design-card h2{
  html:root[data-ui][data-color-mode] body #design-directory .design-card h2{font-size:13px!important}
 }
 @media(prefers-reduced-motion:reduce){#design-directory *{transition:none!important}}
+
+/* A direct, keyboard-accessible way into a standalone site. Cover clicks
+   still open the quick preview, and the title still leads to the details. */
+#design-directory .design-card-credit[data-standalone]{
+ display:flex; align-items:center; gap:6px; padding:0; container-type:inline-size;
+}
+#design-directory .design-launch{
+ display:inline-flex; align-items:center; justify-content:center; gap:3px;
+ white-space:nowrap; min-height:40px; margin-right:auto; text-decoration:none;
+ font-size:13px; font-weight:600; color:var(--platform-accent);
+}
+#design-directory .design-launch svg{flex-shrink:0}
+#design-directory .design-launch:is(:hover,:focus-visible){text-decoration:underline; text-underline-offset:4px}
+#design-directory .design-card-source svg{display:none}
+@media (prefers-reduced-motion:no-preference) and (hover:hover){
+ #design-directory .design-launch svg{transition:transform var(--motion-fast) var(--motion-ease)}
+ #design-directory .design-launch:hover svg{transform:translate(2px,-2px)}
+}
+@media (any-pointer:coarse){
+ #design-directory .design-launch{min-height:44px}
+}
+@container (max-width:200px){
+ #design-directory .design-card-credit[data-standalone]>span,
+ #design-directory .design-card-credit[data-standalone] .design-card-source>span{display:none}
+ #design-directory .design-card-credit[data-standalone] .design-card-source{
+  display:flex; min-width:44px; min-height:44px; align-items:center; justify-content:center; padding:0;
+ }
+ #design-directory .design-card-source svg{display:block}
+ #design-directory .design-launch{font-size:12px;gap:1px}
+}
+/* Keep "Open website" and the favorite reachable even at 320px.
+   The full source link remains available on the details page. */
+@container (max-width:139px){
+ #design-directory .design-card-credit[data-standalone] .design-card-source{display:none}
+}

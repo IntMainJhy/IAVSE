@@ -12,15 +12,26 @@ const examples=entries.filter(entry=>entry.previewUrl?.startsWith('/examples/'))
 const results=await(await get('/resources?type=designs&q='+encodeURIComponent('完整示例'))).text();
 assert.deepEqual([...results.matchAll(/data-template-slug="([^"]+)"/g)].map(m=>m[1]),examples.map(e=>e.slug));
 assert.doesNotMatch(results,/<iframe\b/,'examples do not load until opened');
-for(const {slug,previewUrl} of examples){
+for(const {slug,previewUrl,websiteUrl} of examples){
  const response=await get(previewUrl);
  assert.match(response.headers.get('content-type'),/text\/html/);
  const policy=response.headers.get('content-security-policy');
  assert.match(policy,/sandbox allow-scripts\s*;/);
  assert.match(policy,/connect-src 'none'/);
+ const site=await get(websiteUrl);
+ assert.equal(site.redirected,false,slug+' keeps its standalone URL');
+ assert.equal(site.headers.get('content-security-policy'),policy);
+ assert.match(site.headers.get('content-type'),/text\/html/);
+ assert.doesNotMatch(site.headers.get('content-disposition')||'',/attachment/i);
+ const source=await response.text();
+ assert.ok(await site.text()===source,slug+' standalone site is the full downloadable document');
+ assert.ok(!/<iframe\b/i.test(source),slug+' does not depend on a preview frame');
+ const isLaunch=link=>link.includes('href="'+websiteUrl+'"')&&link.includes('target="_blank"')&&link.includes('rel="noopener noreferrer"')&&!link.includes('download=');
+ assert.ok((results.match(/<a\s[^>]*>/g)||[]).some(isLaunch),slug+' launches directly from its card');
  const preview=await(await get('/resources/designs/'+slug+'/preview')).text();
  assert.ok(preview.includes('src="'+previewUrl+'"'),slug);
  const detail=await(await get('/resources/designs/'+slug)).text();
+ assert.ok((detail.match(/<a\s[^>]*>/g)||[]).some(isLaunch),slug+' launches from details');
  assert.ok(detail.includes('download="'+slug+'.html"'),slug);
 }
 for(const [query,slugs]of [

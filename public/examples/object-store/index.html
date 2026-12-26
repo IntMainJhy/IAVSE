@@ -267,7 +267,6 @@ dialog .drawer-links a{display:flex;justify-content:space-between;padding:5px 0;
  .cta:hover svg,.under:hover svg{transform:translateX(3px)}
 }
 @media(prefers-reduced-motion:no-preference){
- .hero-picture img,.hero-text{animation:enter .46s ease-out both}
  .product img,.journal-card img,.preview img{transition:transform .55s cubic-bezier(.18,.7,.28,1)}
  a,button,.quick,.cta svg,.under svg{transition:color .2s,background-color .2s,transform .25s,opacity .2s}
  dialog[open]{animation:slide .24s cubic-bezier(.2,.73,.3,1)}
@@ -405,6 +404,162 @@ dialog .drawer-links a{display:flex;justify-content:space-between;padding:5px 0;
  .item .line a,.invoice .item b{font-size:14px}
  .product small{letter-spacing:-.03em}
 }
+
+/* The room folio */
+:root{--red:#ad341c;--paper:#fbfaf6;--ink:#25231d;--folio:#a5321b;--settle:cubic-bezier(.18,.8,.23,1)}
+.hd{position:sticky;top:0;z-index:4;view-transition-name:store-header}
+.hd .wrap{height:73px}
+.logo{font:700 21px/1 var(--sans);gap:12px;letter-spacing:.015em}
+.logo svg{height:39px;width:39px}
+.logo small{display:block;font:600 11px/1.1 var(--sans);letter-spacing:.085em;margin-top:5px}
+.links a[aria-current]:after{height:1px}
+:where(button,a,summary,input,select){scroll-margin-top:90px}
+.hero,.hero.studio{background:var(--folio);height:clamp(435px,41vw,770px)}
+.hero.studio{background:#43493c}
+.hero.earth{background:#1e3f72}
+.hero .hero-picture,.hero.studio .hero-picture,.hero .scene{inset:0 0 0 33.5%;width:auto;height:100%}
+.hero .hero-picture:after{background:none}
+.hero .hero-picture img{object-position:57% 57%}
+.hero.studio .hero-picture img{object-position:50% 56%}
+.hero .hero-text,.hero:not(.studio) .hero-text,.hero.studio .hero-text{margin:0;justify-content:center;padding:0 2vw 5.5vw var(--page);width:33.5%;align-items:flex-start}
+.hero .hero-tag{font-size:clamp(11px,1vw,16px);margin:0;letter-spacing:.115em}
+.hero-tag:before{display:none}
+.hero h1,.hero:not(.studio) h1,.hero.studio h1{font-size:clamp(48px,5.5vw,104px);letter-spacing:.035em;line-height:1.1;font-weight:550;margin:1.85vw 0 0 -.055em}
+.hero p{font-size:clamp(14px,1.22vw,21px);line-height:1.75;max-width:11em;letter-spacing:.04em;margin-top:1.6vw;text-wrap:pretty}
+.hero .cta{position:relative;justify-content:space-between;min-width:0;margin-top:1.7vw;gap:25px;color:inherit;padding:0;min-height:44px;background:none;border-bottom:1px solid #fff9}
+.hero .cta:hover,.hero .cta:focus-visible{background:none;color:white;border-color:white}
+.hero-controls{left:var(--page);right:69%;bottom:2vw;gap:5px}
+.hero-controls .slide-count{margin:0 auto 0 0;gap:8px}
+.slide-count i{width:clamp(32px,4.1vw,79px)}
+.hero-controls button{background:none;border-color:#ffffff66}
+.hero .pins [data-id="1"],.hero .pins [data-id="5"]{display:inline-flex}
+.scene button:before{inset:8px;box-shadow:0 0 0 5px #fff6,0 3px 8px #1f110138}
+.hero .pins b{background:#fffdf9;box-shadow:0 5px 30px #24170425}
+.hero .scene{transform-origin:center}
+@media(min-width:651px) and (max-width:990px){
+ .hero .pins [data-id="1"]{left:max(35.4%,calc(57% - 57cqw + 28px))!important}
+ .hero .pins [data-id="4"]{left:min(78.1%,calc(57% + 43cqw - 28px))!important}
+}
+.hero,.hero .scene,.spread figure,.materials .large{overflow:hidden;overflow:clip;min-width:0}
+.product{container-type:inline-size}
+.product .quick{inset:calc(100cqw - 51px) 7px auto auto}
+@media(max-width:650px){.product .quick{inset:calc(100cqw - 46px) 2px auto auto}}
+.hero-caption{position:absolute;bottom:18px;right:20px;color:white;font-size:13px;padding:6px 12px;background:#231e178c;pointer-events:none;backdrop-filter:blur(9px)}
+.section-title h2{font-size:clamp(26px,2.25vw,49px)}
+.section-title .sub{font-size:clamp(16px,1.35vw,24px)}
+.heading{margin-bottom:21px}
+.home-section{padding-top:clamp(32px,3.65vw,78px)}
+.materials{padding-block:clamp(45px,6vw,125px);display:grid;grid-template-columns:.94fr 1fr;align-items:center;gap:7vw;background:#efebe2}
+.materials .large{aspect-ratio:1.05;overflow:hidden}
+.materials .large img{height:100%}
+.materials h2{font-size:clamp(30px,3.1vw,61px);margin:12px 0 24px}
+.materials .chip{display:block;width:22px;height:22px;background:var(--sample);border-radius:50%;flex:none}
+.materials button{width:100%;justify-content:flex-start;gap:14px;min-height:58px;border-top:1px solid #c8c1b3;text-align:left}
+.materials button b{font-size:18px;font-weight:500}
+.materials .material-name{margin-left:auto}
+.materials [aria-pressed=true] b{color:var(--red)}
+.materials p{margin:15px 0 10px;line-height:1.9}
+.materials .overline,.read .overline{color:var(--red)}
+.materials .material-links{display:flex;flex-wrap:wrap;gap:10px 25px}
+.journal-card i{background:var(--red);color:white}
+.intro .overline,.product-view .overline,.read .overline{display:flex;align-items:center;gap:11px;color:var(--red)}
+.intro .overline:before,.product-view .overline:before,.read .overline:before{content:'';width:16px;height:1px;background:currentColor}
+.read .overline{justify-content:center}
+.intro h1{font-size:clamp(34px,3.7vw,65px)}
+.read header p{font:italic 19px var(--serif)}
+.read .prose{max-width:740px}
+.read .prose h2{color:var(--red);margin-top:2em}
+.read .prose p{font-size:18px}
+.heading .under,.material .under{font-weight:550}
+.detail{gap:clamp(32px,6vw,130px)}
+.product-view h1{margin-block:16px 10px}
+.opt [aria-pressed=true],.shipping:has(input:checked){border-color:var(--red);color:var(--red);box-shadow:none}
+.shipping input{accent-color:var(--red)}
+.item .line a,.product .price b,.order h3{font-weight:600}
+.buy .cta,.invoice .cta,.success .cta,.empty .cta{background:var(--red)}
+.buy .cta:hover,.invoice .cta:hover,.empty .cta:hover{background:var(--ink)}
+.invoice{background:#f2ede5;border-top:3px solid var(--red)}
+.success{background:#f0ede4}
+.success svg{color:var(--red)}
+.success,.empty{padding-block:clamp(34px,4vw,76px)}
+.foot{background:#28241e}
+.foot nav h3{font-family:var(--serif);font-size:18px;color:#fff}
+.product .love{background:#fff9;width:38px;min-height:38px;color:#312921}
+.product .love[aria-pressed=true]{color:var(--red)}
+@media(min-width:831px) and (min-height:740px){.layout .invoice,.detail>.preview{position:sticky;top:99px}.detail>.preview{max-height:calc(100svh - 115px)}.preview img{max-height:inherit}}
+@media(max-width:1040px){.logo small{font-size:11px}.hero .hero-text,.hero:not(.studio) .hero-text,.hero.studio .hero-text{padding-bottom:65px}.hero h1,.hero:not(.studio) h1,.hero.studio h1{font-size:5.8vw}.hero-controls{bottom:24px}.hero-controls .slide-count{font-size:12px}}
+@media(max-width:830px){.hero .hero-picture,.hero.studio .hero-picture,.hero .scene{left:37%}.hero .hero-text,.hero:not(.studio) .hero-text,.hero.studio .hero-text{width:37%}.hero-controls{right:65%}.hero h1,.hero:not(.studio) h1,.hero.studio h1{font-size:6.65vw}.hero p,.hero .cta{margin-top:17px}.hero .pins b{display:none}.material-name{font-size:13px}.materials button b{font-size:15px}.tools select{font-size:16px}}
+@media(max-width:650px){
+ .hd .wrap{height:64px}.hd .logo{font-size:17px;line-height:1;gap:7px}.hd .logo small{font-size:11px;margin-top:4px;letter-spacing:.015em}.hd .logo svg{width:33px;height:33px}
+ .hero,.hero.studio{--scene:clamp(240px,80vw,420px);height:auto;display:grid;grid-template-columns:1fr;grid-template-rows:var(--scene) auto}
+ .hero .hero-picture,.hero.studio .hero-picture,.hero .scene{grid-area:1/1;inset:0;height:var(--scene);width:100%}
+ .hero .hero-picture img{object-position:57% 57%}
+ .hero .pins{display:block;left:57%;top:57%;transform:translate(-57%,-57%)}
+ .hero .pins [data-id="1"]{display:inline-flex}
+ .hero .pins [data-id="4"]{left:74%!important;top:62%!important}
+ .hero .hero-caption{top:13px;right:12px;bottom:auto;font-size:12px}
+ .hero .hero-text,.hero.studio .hero-text,.hero:not(.studio) .hero-text{position:relative;grid-area:2/1;height:auto;width:auto;padding:24px var(--page) 22px}
+ .hero h1,.hero:not(.studio) h1,.hero.studio h1{font-size:clamp(28px,8.4vw,45px);line-height:1.24;margin-top:11px}
+ .hero h1 br{display:none}
+ .hero .hero-tag,.hero.studio .hero-tag{display:flex;font-size:11px}
+ .hero p,.hero.studio p{max-width:none;margin-top:7px;font-size:14px;letter-spacing:0}
+ .hero .cta,.hero.studio .cta{font-size:14px;padding:0;min-height:44px;min-width:0;margin-top:16px;gap:16px}
+ .hero .hero-controls,.hero.studio .hero-controls{left:auto;right:var(--page);bottom:22px;gap:7px}
+ .hero-controls .slide-count{display:none}
+ .product .love{width:44px;min-height:44px;background:none}
+ .product .love:before{content:'';position:absolute;inset:6px;border-radius:50%;background:#fffc}
+ .product .love svg{position:relative}
+ .materials{grid-template-columns:1fr;gap:28px}
+ .materials .large{aspect-ratio:1.25}
+ .materials h2{margin-bottom:14px}
+ .materials button{min-height:52px}
+ .material-name{font-size:14px}.materials button b{font-size:17px}
+ .read .prose p{font-size:16px}
+ .detail{gap:24px}
+ .heading .section-title{gap:10px}
+ .product-view h1{margin-top:11px}.product-view .amount{margin-top:10px}
+ .invoice .item small{line-height:1.7}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes print-open{from{clip-path:inset(0 95% 0 0)}to{clip-path:inset(0)}}
+ @keyframes rise{from{opacity:.68;transform:translateY(14px)}to{opacity:1;transform:none}}
+ @keyframes reveal{from{opacity:.42;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+ @keyframes push{from{transform:translateX(17px);opacity:.62}}
+ @keyframes turn{from{transform:translateY(3px) scale(.77)}50%{transform:translateY(-1px) scale(1.095)}}
+ .hero-picture,.hero .scene{animation:print-open .62s var(--settle)}
+ .hero-text>*{animation:rise .38s .08s var(--settle) backwards}
+ .hero-text p,.hero-text .cta{animation-delay:.16s}
+ .scene button:before{transition:background .2s,box-shadow .25s}
+ .scene button:hover:before,.scene button:focus-visible:before{box-shadow:0 0 0 8px #ffffff63}
+ .scene button svg,.logo circle{transition:transform .28s var(--settle);transform-origin:center}
+ .scene button:hover svg{transform:rotate(90deg)}
+ .arrive:is(.product,.journal-card,.item,.order,.material),.arrive.prose,.arrive.heading,.arrive .section-title{animation:rise .44s var(--settle) backwards}
+ .arrive:is(.product,.journal-card):nth-child(even){animation-delay:.06s}
+ .arrive:is(.materials) .material-options,.arrive:is(.spread) article,.arrive:is(.related)>.line,.arrive:is(.read) .prose{animation:rise .54s var(--settle)}
+ .arrive:is(.materials) .large,.arrive.spread figure{animation:print-open .7s var(--settle)}
+ .material-sample img,.invoice .item,.success svg{animation:reveal .38s var(--settle)}
+ .materials button:is(:hover,[aria-pressed=true]) .chip{transform:scale(1.18)}
+ .chip{transition:transform .28s var(--settle)}
+ .love[aria-pressed=true] svg,.save[aria-pressed=true] svg,.actions .num{animation:turn .35s var(--settle)}
+ details[open] p,dialog #panel:has(.totals){animation:rise .27s var(--settle)}
+ button:not(.scene button):active{transform:scale(.974)}
+ ::view-transition-group(*){animation-duration:.32s;animation-timing-function:var(--settle)}
+ ::view-transition-new(root){animation:push .32s var(--settle)}
+ ::view-transition-old(root){animation-duration:.17s}
+ ::view-transition-group(selected-print){animation-duration:.42s;z-index:2}
+ ::view-transition-group(store-header){z-index:4}
+ ::view-transition-old(selected-print){animation:none;opacity:0}
+ ::view-transition-new(selected-print){animation:none;object-fit:cover;height:100%;width:100%}
+ @supports(animation-timeline:view()){
+  @keyframes approach{from{transform:scale(1)}to{transform:scale(1.16)}}
+  @keyframes touch{from{transform:scale(1.28)}to{transform:scale(1)}}
+  .hero{view-timeline:--room block}
+  .hero-picture,.hero .scene{animation:print-open .65s var(--settle) both,approach linear both;animation-timeline:auto,--room;animation-range:normal,exit 0% exit 100%}
+  .materials .large img,.spread img{animation:touch linear both;animation-timeline:view();animation-range:entry 0% cover 62%}
+ }
+}
+
+
 </style>
 </head>
 <body>
@@ -432,7 +587,7 @@ const catalog=[
  ['弧线边几','家具',870,'不锈钢 · 银色','金属表面的反光映出地毯和沙发的颜色。看似轻巧，摆在扶手旁却很稳当。','直径 39 cm','高度','45 cm','52 cm',90,'沿拉丝方向擦净指印，切勿使用钢丝球。']
 ].map(([name,cat,price,material,desc,dimensions,label,first,second,extra,care],i)=>({id:i+1,name,cat,price,material,desc,dimensions,label,options:[first,second],extra,care}));
 const stories=[
- ['光停留的客厅','Living room','一把木椅，一张圆几，坐进午后的光里。',0,[2,5,4],
+ ['光停留的客厅','Living room','一盏红灯，一张圆几，坐进午后的光里。',0,[2,5,4],
   '先为窗前留一把椅子','客厅不一定要从沙发开始布置。回想一天里最愿意待着的位置，搬一把椅子到那儿。旁边放一张小桌，够收下一杯咖啡和一本摊开的书就好。',
   '留出走向窗边的路','让扶手椅稍稍朝向屋里，圆几放在椅子与沙发之间。约四十厘米的间距，起身时膝盖不会碰到桌沿。沿窗留一条小路，傍晚可以走过去拉上帘子。'],
  ['一盏灯的夜晚','After hours','让光落在书页上，也落在一旁的空椅上。',1,[1,8,9],
@@ -456,7 +611,7 @@ const paths={
 const $=s=>document.querySelector(s);
 const main=$('main'),dialog=$('dialog'),panel=$('#panel');
 const icon=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="${paths[id]}"/></svg>`;
-const logo=`<a href="#home" class="logo" aria-label="格物商店首页"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M1 1h17v17H1zM22 1h17v17H22zM1 22h17v17H1z"/><circle cx="30.5" cy="30.5" r="9"/></svg>格物商店<small>OBJECT<br>STORE</small></a>`;
+const logo=`<a href="#home" class="logo" aria-label="格物商店首页"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M1 18a18 18 0 0 1 18-17v17Zm0 3h18v18A18 18 0 0 1 1 21M22 1h17v17H22z"/><circle cx="30.5" cy="30" r="9"/></svg><span>格物商店<small>OBJECT STORE</small></span></a>`;
 const photo=(id,alt='',lazy=false)=>`<img data-photo="${id}" alt="${alt}" ${lazy?'loading="lazy"':''}>`;
 function loadPhotos(root){
  for(const img of root.querySelectorAll('img[data-photo]'))img.src=photos[+img.dataset.photo];
@@ -529,19 +684,34 @@ function hero(){
  return `<section class="hero ${slide?'studio':''} ${slide===2?'earth':''}" aria-label="本期搭配">
  <div class="hero-picture">${photo(img,img?idOf(img).name:'阳光照进摆放木质家具的客厅')}</div>
  <div class="hero-text wrap" aria-live="polite"><span class="hero-tag overline">Vol. 0${slide+1}　 /　 ${en}</span>
- <h1>${title}</h1><p>${text}</p>${link('story/'+(slide+1),['探索客厅搭配','探索照明搭配','探索器物搭配'][slide],'cta')}</div>
- ${slide===0?`<div class="scene"><div class="pins">${roomButtons(true)}</div></div>`:''}
+ <h1>${['光停留<br>的客厅','一盏灯<br>的夜晚','桌上的<br>一抹蓝'][slide]}</h1><p>${text}</p>${link('story/'+(slide+1),['探索客厅搭配','探索照明搭配','探索器物搭配'][slide],'cta')}</div>
+ ${slide===0?`<div class="scene"><div class="pins">${roomButtons(true)}</div><span class="hero-caption">点按 ＋ 选购图中单品</span></div>`:''}
  <div class="hero-controls"><div class="slide-count">0${slide+1}<i style="--progress:${(slide+1)/3*100}%"></i>03</div>
  <button class="icon" data-do="prev" aria-label="上一组搭配">${icon('prev')}</button><button class="icon" data-do="next" aria-label="下一组搭配">${icon('next')}</button></div></section>`;
 }
 function articles(){
  return `<div class="pairings">${stories.map(([title,en,text,img],i)=>`<a href="#story/${i+1}" class="journal-card"><figure>${photo(img,title,true)}<i>Vol. 0${i+1}</i></figure><h3>${title}</h3><p>${text}</p></a>`).join('')}</div>`;
 }
+const samples=[
+ [2,'白橡木','#bf8f5c','扶手沿木纹缓缓弯起，手臂落下的位置，磨成了圆角。'],
+ [7,'羊毛','#968d85','让蓬松的羊毛垂在沙发边，细密的纱线间留着一层空气。'],
+ [3,'釉陶','#194799','瓶肩深蓝，边缘微微透白。把花器放在窗边，能看见釉层的深浅。'],
+ [9,'不锈钢','#aba8a0','拉丝过的钢板留下平行的细纹，桌面会映出地毯的颜色。']
+];
+function sampled(id){
+ const [pic,name,color,text]=samples[id],product=idOf(pic);
+ return `<div class="large">${photo(pic,product.name)}</div><article class="material-options">
+ <span class="overline">Material library　/　04</span><h2>摸得到的材料</h2>
+ ${samples.map(([i,title,tone],index)=>`<button data-do="sample" data-index="${index}" aria-pressed="${id===index}"><span class="chip" style="--sample:${tone}"></span><b>${title}</b><span class="material-name">${idOf(i).name}</span>${icon(index===id?'minus':'plus')}</button>`).join('')}
+ <p aria-live="polite">${text}</p><div class="material-links">${link('product/'+pic,'查看'+product.name)}${link('care','养护指南')}</div></article>`;
+}
 function home(){
  return hero()+`<section class="wrap home-section">${block('本期精选','The Edit','shop','全部商品')}${grid([1,2,3,4])}</section>
- <section class="spread"><figure>${photo(0,'格物客厅',true)}</figure><article><span class="overline">Our philosophy</span><h2>从一把椅子开始</h2>
- <p>一把椅子放进家里，要陪人吃饭、读书、谈天。我们从手掌贴住扶手的那一刻，开始琢磨一件日用品。</p>${link('about','读格物的故事')}</article></section>
- <section class="wrap home-section">${block('灵感手记','Journal','journal','全部手记')}${articles()}</section>`;
+ <section class="materials wrap" aria-label="材质图册">${sampled(0)}</section>
+
+ <section class="wrap home-section">${block('灵感手记','Journal','journal','全部手记')}${articles()}</section>
+ <section class="spread"><figure>${photo(2,'岸边扶手椅',true)}</figure><article><span class="overline">Our philosophy</span><h2>从一把椅子开始</h2>
+ <p>一把椅子放进家里，要陪人吃饭、读书、谈天。我们从手掌贴住扶手的那一刻，开始琢磨一件日用品。</p>${link('about','读格物的故事')}</article></section>`;
 }
 function searchBox(term=''){
  return `<div role="search" class="search">${icon('search')}<input type="search" aria-label="搜索名称、材质或分类" placeholder="搜索名称、材质或分类" maxlength="36" value="${esc(term)}"><button class="icon" data-do="find" aria-label="搜索">${icon('next')}</button></div>`;
@@ -574,6 +744,7 @@ function choose(p){
 }
 const faq=(name,text)=>`<details><summary>${name}</summary><p>${text}</p></details>`;
 function product(p){
+ const story=stories.findIndex(s=>s[4].includes(p.id));
  const picks=stories.find(s=>s[4].includes(p.id))[4].filter(i=>i!==p.id);
  const similar=[...new Set([...picks,...catalog.filter(x=>x.id!==p.id).map(x=>x.id)])].slice(0,4);
  return wrap(crumb(p.cat,shopPath(p.cat),p.name)+`<div class="detail">
@@ -581,7 +752,7 @@ function product(p){
  <div class="product-view"><span class="overline">Object No. 0${p.id}　 /　${p.material}</span><h1>${p.name}</h1><div class="amount">${money(p.price)}</div>
  <p>${p.desc}</p>${choose(p)}
  ${faq('材质与尺寸',p.material+'，'+p.dimensions+'。'+p.label+'可选 '+p.options.join(' 或 ')+'。')}
- ${faq('日常养护',p.care)}${faq('配送与退货','标准配送免运费，可选加急配送。模拟交易不会实际发货或扣款，订单详情内可以申请模拟退货。')}</div></div>
+ ${faq('日常养护',p.care)}${faq('配送与退货','标准配送免运费，可选加急配送。模拟交易不会实际发货或扣款，订单详情内可以申请模拟退货。')}<div class="material-links" style="margin-top:15px">${link('story/'+(story+1),'搭配手记 · '+stories[story][0])}</div></div></div>
  <section class="related">${block('搭配推荐','Pair with','shop','全部商品')}${grid(similar)}</section>`);
 }
 function roomButtons(labels=false){
@@ -744,7 +915,7 @@ function render(){
   case 'care':html=care();break;
  }
  main.innerHTML=html||wrap(empty('没有找到这个页面','试着从商店首页重新开始。','home','返回首页'));
- loadPhotos(main);
+ loadPhotos(main);stageSections();
  document.title=page==='home'?'格物商店 · 家具与生活器物':(main.querySelector('h1')?.textContent||'格物商店')+' · 格物商店';
 }
 function updateBag(focusKey,action){
@@ -753,11 +924,75 @@ function updateBag(focusKey,action){
  target.focus({preventScroll:true});
 }
 function navigate(hash){
+ viaLink=true;
  dialog.close();if(location.hash==='#'+hash){render();scrollTo(0,0)}else location.hash=hash;
 }
-window.addEventListener('hashchange',()=>{
- render();main.focus({preventScroll:true});scrollTo(0,0);
+
+// Keep the selected print in view when crossing between an index and a detail.
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const positions=new Map();
+try{history.scrollRestoration='manual'}catch{}
+let selectedPhoto,viaLink=false,moving;
+document.addEventListener('click',event=>{
+ const a=event.target.closest('a[href^="#"]');
+ if(!a||a.hash===location.hash||event.metaKey||event.ctrlKey||event.defaultPrevented)return;
+ viaLink=true;selectedPhoto=a.querySelector('img[data-photo]');
 });
+const visiblePhoto=el=>el?.isConnected&&el.clientWidth&&el.getBoundingClientRect().top<innerHeight&&el.getBoundingClientRect().bottom>0;
+function crossPage(event){
+ const from=new URL(event.oldURL).hash,to=location.hash;
+ if(from===to)return;
+ moving?.skipTransition();
+ positions.set(from,scrollY);
+ if(positions.size>70)positions.delete(positions.keys().next().value);
+ const previous=!viaLink&&positions.has(to);
+ const offset=previous?positions.get(to):0;
+ const print=selectedPhoto||main.querySelector('.detail .preview img,.read>img,.scene figure img');
+ selectedPhoto=null;viaLink=false;
+ function replacePage(){
+  render();
+  window.scrollTo(0,offset);main.focus({preventScroll:true});
+ }
+ if(!document.startViewTransition||calm.matches||document.hidden){
+  replacePage();
+  if(!calm.matches)main.animate([{opacity:.7,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:200});
+  return;
+ }
+ const match=visiblePhoto(print)&&!print.closest('dialog')?print.dataset.photo:null;
+ if(match)print.style.viewTransitionName='selected-print';
+ const transition=document.startViewTransition(()=>{
+  replacePage();
+  if(!match)return;
+  const next=Array.from(main.querySelectorAll('img[data-photo]')).find(img=>img.dataset.photo===match&&visiblePhoto(img));
+  if(next){
+   next.style.viewTransitionName='selected-print';next.loading='eager';
+   return Promise.race([next.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,85))]);
+  }
+ });
+ moving=transition;
+ transition.finished.finally(()=>{
+  if(moving!==transition)return;
+  moving=null;main.querySelectorAll('img[style]').forEach(el=>el.style.removeProperty('view-transition-name'));
+ });
+}
+window.addEventListener('hashchange',crossPage);
+const enter=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+ for(const item of entries){
+  if(!item.isIntersecting)continue;
+  enter.unobserve(item.target);
+  if(!calm.matches)item.target.classList.add('arrive');
+ }
+},{threshold:0,rootMargin:'0px 0px -4% 0px'}):null;
+function stageSections(){
+ if(!enter)return;
+ enter.disconnect();
+ if(calm.matches)return;
+ for(const el of main.querySelectorAll('.product,.journal-card,.material,.order,.item,.materials,.spread,.related,.heading,.prose')){
+  if(el.getBoundingClientRect().top>innerHeight-35)enter.observe(el);
+ }
+}
+
+
 document.addEventListener('click',event=>{
  const a=event.target.closest('a');
  if(a&&a.hash===location.hash&&!event.ctrlKey&&!event.metaKey){
@@ -765,6 +1000,14 @@ document.addEventListener('click',event=>{
  }
  const b=event.target.closest('button[data-do]');if(!b||b.disabled)return;
  const action=b.dataset.do,key=b.dataset.key,id=+b.dataset.id;
+ if(action==='sample'){
+  const shelf=b.closest('.materials');
+  if(b.getAttribute('aria-pressed')==='true')return;
+  shelf.innerHTML=sampled(+b.dataset.index);loadPhotos(shelf);
+  shelf.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  if(!calm.matches)shelf.querySelector('img').animate([{opacity:.15,clipPath:'inset(0 0 0 40%)'},{opacity:1,clipPath:'inset(0)'}],{duration:420,easing:'cubic-bezier(.18,.8,.23,1)'});
+  return;
+ }
  const product=idOf(id);
  const box=b.closest('.choose');
  if(action==='close'){dialog.close();return}

@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>潮汐 · 设计团队工作台</title>
 <style>
-:root{color-scheme:dark;--base:#121418;--side:#191b20;--card:#20232a;--edge:#31343d;--mute:#a2a8b5;--text:#eff2f8;--purple:#a7aaff;--cta:#5452d1;--green:#6ad7b6;--err:#ff968b;--yellow:#ffc881;--r:10px;--pad:clamp(20px,3vw,52px);--rail:224px}
+:root{color-scheme:dark;--base:#101117;--side:#171922;--card:#222530;--edge:#313541;--mute:#adb4c5;--text:#f2f4ff;--purple:#b4baff;--cta:#5452cd;--green:#6ad7b6;--err:#ff968b;--yellow:#ffc881;--r:12px;--pad:clamp(20px,2.3vw,42px);--rail:222px}
 *{box-sizing:border-box}
 body,h1,h2,h3,h4,p{margin:0}body{font:14px/1.6 system-ui,-apple-system,sans-serif;background:var(--base);color:var(--text)}
 a,button,input,select,textarea{font:inherit;color:inherit;text-decoration:none}button{background:none;border:0;padding:0}button,select,a{cursor:pointer;touch-action:manipulation}
@@ -29,31 +29,59 @@ aside{position:fixed;z-index:5;inset:0 auto 0 0;width:var(--rail);background:var
 .person{padding:16px 23px;margin-top:auto;border-top:1px solid var(--edge);font-size:13px}.person small{display:block}
 .avatar{display:inline-block;vertical-align:middle;flex-shrink:0;width:26px;height:26px;overflow:hidden;border-radius:50%;border:1.5px solid var(--base)}
 .people{display:flex;align-items:center;margin:0 3px 0 6px}.people .avatar{margin-left:-6px;width:31px;height:31px}
-main{margin-left:var(--rail)}header{min-height:60px;border-bottom:1px solid var(--edge);padding:0 var(--pad)}
+main{margin-left:var(--rail)}header{min-height:60px;border-bottom:1px solid var(--edge);padding:0 var(--pad);position:sticky;top:0;z-index:3;background:var(--base)}
 .crumb{font-size:13px;min-width:0}.crumb span{color:var(--mute)}.cut{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
-.head{padding:25px var(--pad) 0}.title-row{gap:12px}.title-row p{font-size:13px;margin-top:5px;color:var(--mute)}
+html{scroll-padding-top:72px}main:focus{outline:none}
+.scrolled header{background:#101117f5;box-shadow:0 8px 24px #04050b45}
+.drawer a.brand{gap:8px}.drawer .brand small{font:650 12px system-ui;color:#b6bcff;letter-spacing:.2em}
+.drawer a.brand:hover{background:none}.person .avatar{width:36px;height:36px}.person:hover{background:#ffffff08}
+.square{background:color-mix(in srgb,var(--tint) 13%,transparent);color:var(--tint);width:24px;height:24px}
+.square svg{width:15px}.drawer a[aria-current]{box-shadow:inset 2px 0 #939bff}.drawer a svg+small{padding:2px 5px}
+.head{padding:18px var(--pad) 0}
+.title-row{gap:12px;position:relative;isolation:isolate;overflow:hidden;border-radius:14px;
+ background:linear-gradient(118deg,#242747 0%,#252855 36%,#353b84 69%,#292c5d);
+ padding:21px clamp(20px,2vw,36px);}
+.sea{position:absolute;pointer-events:none;right:0;top:0;width:88%;height:100%;z-index:-1}
+.project-name{min-width:0;text-shadow:0 1px 7px #1a1c42}
+.crumb .mobile{gap:5px;align-items:center}.crumb .mobile>svg{width:24px;height:24px}.crumb .mobile>svg path{stroke:var(--base)}
+.title-row .flex{gap:18px}.title-row .people .avatar{border-color:#353974;width:34px;height:34px}
+.title-row .people:hover .avatar{border-color:#b9bbff}.completion{background:#17193ecc;padding:6px 14px 10px;border-radius:11px;}
+.completion b{font-size:22px;letter-spacing:-.035em}.completion small{color:#e0e4ff;font-size:14px;margin-left:2px}
+.completion .meter{min-width:76px;height:4px;background:#b6c3ff42}
+.completion .meter b{background:#bec8ff}.title-row .project-name p{color:#d5d8f3}.title-row p{font-size:13px;margin-top:5px;color:var(--mute)}
 .meter{height:5px;background:var(--edge);border-radius:4px;overflow:hidden;min-width:80px}.meter b{height:100%;display:block;background:var(--tone,var(--green));border-radius:inherit}
-.tabs{margin-top:19px;border-bottom:1px solid var(--edge);gap:22px;overflow-x:auto;scrollbar-width:none}
+.tabs{margin-top:6px;border-bottom:1px solid var(--edge);gap:22px;overflow-x:auto;scrollbar-width:none}
 .tabs a{display:flex;align-items:center;gap:7px;position:relative;min-height:43px;color:var(--mute);white-space:nowrap;font-size:13px;padding:0 3px}
-.tabs a[aria-current]{color:white}.tabs a[aria-current]:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--purple)}
-.tools{padding:17px var(--pad)}.tools label{display:flex;align-items:center;gap:7px;color:var(--mute);border:1px solid var(--edge);padding:0 10px;border-radius:7px;min-height:36px}
+.tabs a[aria-current]{color:#c6ccff;font-weight:620}.tabs a[aria-current]:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--purple)}
+.tools{padding:15px var(--pad) 10px}.tools label{display:flex;align-items:center;gap:7px;color:var(--mute);border:1px solid var(--edge);padding:0 10px;border-radius:7px;min-height:36px}
 .tools label:focus-within{border-color:var(--purple)}.tools input{padding:0;background:none;width:155px;min-height:32px;border:0;outline:none;font-size:13px;color:white}
 .tools select{min-height:36px;padding:6px 10px;font-size:13px;color:#d4d7de;max-width:153px}
 .tools .light{padding:7px 9px;border-radius:6px;font-size:13px}
 .state-tabs{display:none}
+.order{position:relative}.order svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mute)}
+.order select{padding-left:33px}.order.selected svg{color:var(--purple)}.order.selected select{border-color:#797bc0}
+.tools label,.tools select{background-color:var(--side)}.tools select:hover{border-color:#767bbb}
+input::placeholder,textarea::placeholder{color:#a7aebd;opacity:1}
 #body{padding:0 var(--pad) 32px}.pad{padding:22px 0}
-.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,22px)}
-.lane{min-width:0;border-radius:var(--r)}.lane.over{outline:2px dashed var(--purple);outline-offset:4px}
-.lane>div:first-child{height:44px;padding:0 2px 0 4px}.lane h2{font-size:14px;display:flex;align-items:center;gap:8px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.1vw,22px)}
+.lane{min-width:0;border-radius:var(--r);background:var(--side);padding:3px 10px 10px;}
+.lane.over{background:#232743}.lane h2 .count{font-variant-numeric:tabular-nums;color:var(--lane);background:color-mix(in srgb,var(--lane) 11%,transparent)}
+.lane h2 .dot{width:13px;height:13px}.lane>.empty{border:1px dashed #3b3e4f;border-radius:9px;margin:5px 0 12px}
+.lane .icon:hover,.controls button:hover{color:#c0c7ff;background:#a3b5ff17}.lane.over{outline:2px dashed var(--purple);outline-offset:4px}
+.lane>div:first-child{height:46px;padding:0 0 0 5px}.lane h2{font-size:14px;display:flex;align-items:center;gap:8px}
 .dot{display:inline-flex;width:15px;height:15px;border-radius:50%;flex-shrink:0;justify-content:center;color:var(--tone);border:2px solid var(--tone);background:var(--fill)}
 .dot svg{width:11px;color:#14232a}.count{border-radius:6px;background:var(--card);display:inline-grid;place-items:center;height:21px;min-width:22px;font-size:12px;color:var(--mute);font-weight:600}
-.ticket{position:relative;background:var(--card);margin-bottom:12px;border-radius:var(--r);padding:15px 16px 9px;overflow-wrap:anywhere}
-.ticket:hover{outline:1px solid #535863}.ticket .badge{background:none;padding:0;color:#c1c8da}.tools input::placeholder{color:#a2a7b3}.ticket .media{width:100%;border-radius:6px;overflow:hidden;aspect-ratio:2.42;margin-bottom:13px}
-.media svg{width:100%;height:100%;display:block}.ticket h3{margin:7px 0 10px;font-size:15px;line-height:1.52}
+.ticket{position:relative;background:var(--card);margin-bottom:10px;border-radius:9px;padding:13px 14px 7px;overflow-wrap:anywhere;}
+.ticket:focus-within{outline:2px solid #aab4ff}.ticket h3 a:focus{outline:0}
+.ticket .badge,.row .badge{font-size:12px;font-weight:530;letter-spacing:.02em;color:#bbc1d0;background:none;padding:0}.tools input::placeholder{color:#a2a7b3}.ticket .media{width:100%;border-radius:6px;overflow:hidden;aspect-ratio:2.72;margin-bottom:12px}
+.media svg{width:100%;height:100%;display:block}.ticket h3{margin:6px 0 10px;font-size:16px;font-weight:620;line-height:1.52}
 .ticket h3 a:after{position:absolute;inset:0}.ticket .between,.meta{gap:8px;font-size:12px}
-.ticket .controls{margin-top:8px;border-top:1px solid var(--edge);padding-top:6px}.controls button{position:relative;z-index:1}
+.ticket .controls{margin-top:10px;border-top:1px solid var(--edge);padding-top:6px}.controls button{position:relative;z-index:1}
 .controls .light{display:flex;align-items:center;gap:4px;min-height:34px;border-radius:6px;padding:0 5px;font-size:12px;margin-right:-4px}
-.controls .light svg{width:14px}.code{font:12px ui-monospace,SFMono-Regular,monospace;letter-spacing:.02em;color:var(--mute)}
+.controls .light svg{width:14px}.ticket .muted .svg{width:14px;height:15px}.ticket .muted .flex{gap:5px}
+.ticket .muted time[datetime]{font-variant-numeric:tabular-nums}
+.ticket .controls button{color:#c0c7ff}.ticket .controls small{color:#d0d4e1}
+.ticket .controls .meta{gap:6px}.code{opacity:.94}.code{font:12px ui-monospace,SFMono-Regular,monospace;letter-spacing:.02em;color:var(--mute)}
 .badge{color:var(--tone);background:color-mix(in srgb,var(--tone) 12%,transparent);padding:2px 8px;border-radius:5px;display:inline-flex;font-size:12px;white-space:nowrap}
 .add{border-radius:8px;justify-content:center;min-height:39px;color:var(--mute);font-size:13px;width:100%;border:1px dashed var(--edge)}
 .panel,.rows{border:1px solid var(--edge);border-radius:var(--r);background:var(--side);overflow:hidden}
@@ -72,6 +100,23 @@ main{margin-left:var(--rail)}header{min-height:60px;border-bottom:1px solid var(
 .day.today button,.day button:hover{background:var(--cta);color:white}
 .day a{display:block;color:var(--tone);font-size:12px;padding:3px 6px;border-radius:5px;background:color-mix(in srgb,var(--tone) 13%,transparent);margin:3px 0}
 .day a:hover{background:var(--card)}.weekday{border-right:1px solid var(--edge);border-bottom:1px solid var(--edge);font-size:12px;text-align:center;padding:9px 0;color:var(--mute)}
+.deadlines{margin:0 0 20px}.deadlines h2{margin:0}
+.distribution{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-top:15px}
+.distribution a{display:grid;gap:8px;justify-items:center;line-height:1.25;border-radius:6px;padding-bottom:6px}
+.distribution a:hover,.members a:hover,.members .division a:hover{background:#adb8ff0f;color:white}
+.distribution a:first-child>small{color:var(--purple);font-weight:600}
+.bars{height:96px;display:flex;width:100%;align-items:center;flex-direction:column;justify-content:end;gap:4px;
+ background:repeating-linear-gradient(0deg,var(--edge) 0,var(--edge) 1px,transparent 1px,transparent 32px)}
+.bars small{color:#f0f1ff}.bars .stack{width:min(55%,68px);display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden}
+.day.today{background:#6e70cb17;box-shadow:inset 0 0 0 1px #777ac5}.calendar{border-radius:10px;overflow:hidden}
+.details .division .meter,.details .division>p{margin-bottom:12px}
+.details .division .between:has(.check):hover{background:#ffffff08}
+.details .comment p{padding:10px 13px;margin:6px 0 0 34px;background:var(--card);border-radius:0 9px 9px 9px}
+.details>div>.panel{position:sticky;top:76px}.dialog-title{padding-bottom:9px;border-bottom:1px solid var(--edge)}
+.dialog-title h2{font-size:19px}.dialog-title h2:before{content:"";display:inline-block;width:4px;height:.9em;background:var(--purple);border-radius:5px;margin-right:9px;vertical-align:-1px}
+.members .panel .user{padding-bottom:15px}.members .user .avatar{width:41px;height:41px}
+.members .division a{border-radius:6px}.members .division a:hover .small{color:white}
+@media(min-width:781px){.rows .row:has(.code){display:grid;grid-template-columns:54px 17px minmax(0,1fr) 76px 82px 70px 30px}.row .badge{justify-self:start}.row strong{font-size:14px}}
 .week{display:none}.detail-title{overflow-wrap:anywhere;margin:16px 0 12px}.details p{white-space:pre-wrap;overflow-wrap:anywhere}
 .details .media{aspect-ratio:2.42;margin:22px 0;overflow:hidden;border-radius:8px}
 textarea{resize:vertical;width:100%;font:inherit;font-size:14px;display:block}
@@ -86,9 +131,18 @@ dialog .split{gap:12px;margin-bottom:12px}dialog .split label{margin:0;min-width
 #notice:not(:empty){position:fixed;left:50%;bottom:25px;transform:translateX(-50%);border:1px solid #494d5c;box-shadow:0 5px 28px #0007;background:var(--card);color:white;z-index:8;padding:10px 20px;border-radius:9px;max-width:94%;white-space:nowrap}
 #shade,.mobile,[hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){
-a,button,.ticket{transition:color .16s,background-color .16s,border-color .16s,transform .16s}.btn:active,.new:active{transform:scale(.97)}.ticket.changed,dialog[open],.details,.overview{animation:open .18s ease-out}
+@keyframes slideDrawer{from{transform:translateX(-90%)}}
+@keyframes swell{from{transform:translateX(6%) scaleY(.65);opacity:.4}to{transform:none;opacity:1}}
+@keyframes glint{from{box-shadow:inset 0 0 0 1px var(--purple),0 0 25px #969fff22}}
+.open aside{animation:slideDrawer .22s ease-out}
+#notice:not(:empty){animation:open .18s ease-out}
+.ticket.changed{animation:glint .7s ease-out}
+.ticket .media svg{transition:transform .3s cubic-bezier(.15,.6,.25,1)}
+@media(hover:hover){.ticket:hover{transform:translateY(-2px);background:#292d3a;outline:1px solid #474d65}.ticket:hover .media svg{transform:scale(1.035)}}
+@media(pointer:coarse){.ticket:active,.state-tabs button:active,.row:active{transform:scale(.987)}}
+a,button,.ticket{transition:color .16s,background-color .16s,border-color .16s,transform .16s}.btn:active,.new:active{transform:scale(.97)}dialog[open]{animation:open .18s ease-out}
 @keyframes open{from{opacity:.45;transform:translateY(5px)}}}
-@media(max-width:1160px){:root{--rail:196px;--pad:21px}.drawer{padding:10px 9px}.ticket{padding:12px 11px 6px}.ticket .controls{gap:4px}.ticket .meta{gap:5px}.ticket .controls .meta small{display:none}}
+@media(max-width:1160px){:root{--rail:196px;--pad:21px}.drawer{padding:10px 9px}.ticket{padding:12px 11px 6px}.ticket .controls{gap:4px}.ticket .meta{gap:5px}.person{padding:14px}.ticket .controls .meta small{display:none}.lane{padding:2px 7px 8px}}
 @media(max-width:1000px){:root{--rail:0px}aside{display:none}body.open aside{display:flex;width:min(290px,85vw)}.mobile{display:inline-flex!important}body.open #shade{position:fixed;display:block!important;inset:0;z-index:4;background:#0008}body.open{overflow:hidden}.drawer a{min-height:44px}}
 @media(max-width:780px){
  :root{--pad:16px}.overview,.details{grid-template-columns:minmax(0,1fr)}.head{padding-top:15px}.crumb span,.crumb>a,.desk,.title-row .people{display:none}
@@ -99,7 +153,23 @@ a,button,.ticket{transition:color .16s,background-color .16s,border-color .16s,t
  .state-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:7px;color:#d4d7de;background:var(--side);border:1px solid var(--edge);font-size:13px}
  .state-tabs button[aria-pressed=true]{border-color:var(--tone);color:var(--tone);background:color-mix(in srgb,var(--tone) 12%,transparent)}
  .state-tabs .count{color:inherit;background:#ffffff0e}
- .icon{min-width:40px}.tabs{gap:18px;margin-top:10px}.tabs a{min-height:44px}.title-row h1{font-size:23px}.title-row p{font-size:12px}
+ .icon{min-width:40px}.tabs a{min-height:44px}.title-row{padding:15px 16px;gap:8px;border-radius:12px}.title-row .sea{width:68%;opacity:.65}
+ .completion{padding:5px 10px 9px}.completion b{font-size:19px}
+ .tabs{margin-top:4px;justify-content:space-between;gap:5px}
+ .tools{padding-top:10px;padding-bottom:5px}.order select{width:44px;text-indent:100vw;appearance:none;padding:0}.order select option{color:white;text-indent:0}.order svg{left:12px}
+ .tools .order{margin-left:auto}.board-tools{position:sticky;top:55px;z-index:2;background:var(--base)}
+ .scrolled .board-tools{box-shadow:0 10px 12px -10px #000}
+ .board-tools label{flex:1 1 68px}.board-tools input{min-width:0}
+ .state-tabs .dot{width:13px;height:13px}.tabs .svg{width:15px}
+ .lane{background:none;padding:0;box-shadow:none}
+ .distribution a>small{font-size:11px}
+ .details input,.details textarea{font-size:16px}.details>div>.panel{position:static}
+ .panel.deadlines{padding:15px 9px}
+ .details .check{min-height:44px}
+ .details .panel{padding:16px}
+ html:has(.board-tools){scroll-padding-top:175px}
+ .drawer .brand{margin-bottom:9px}
+ .title-row h1{font-size:22px}.title-row p{font-size:12px}
  .board{grid-template-columns:1fr;gap:14px}.ticket{padding:14px 15px 6px}.ticket h3{font-size:16px}.ticket .controls .meta small{display:block}
  .ticket .media{aspect-ratio:2.8}.lane>div:first-child{height:48px}.panel{padding:16px}.stat{gap:24px}.ring{width:120px}
  .row .code,.row .state span:not(.dot),.row .badge{display:none}.row .state{min-width:15px}.rows .row{gap:8px;padding:13px 12px}
@@ -108,12 +178,32 @@ a,button,.ticket{transition:color .16s,background-color .16s,border-color .16s,t
  .day button{display:block;width:100%;height:32px;border-radius:6px}.week{display:block;margin-top:16px}.cal-title{font-size:16px}
  dialog{padding:16px}dialog textarea,dialog label>*{font-size:16px}
 }
-@media(max-width:420px){.ticket .meta{gap:5px}.tools .light{padding:6px 2px}.title-row .meter{min-width:56px}.tabs{gap:11px}.tabs a{gap:4px}.ring{width:104px}.stat{gap:15px}.days{gap:3px}.days .btn{padding:0 8px}.controls .light{font-size:13px}}
-@media(max-width:352px){.state-tabs button{gap:4px;font-size:12px}.state-tabs .count{min-width:16px}}
+@media(max-width:420px){.ticket .meta{gap:5px}.tools .light{padding:6px 2px}.title-row .meter{min-width:56px}.tabs{gap:3px}.tabs a{gap:4px}.ring{width:104px}.stat{gap:15px}.days{gap:3px}.days .btn{padding:0 8px}.controls .light{font-size:13px}}
+@media(max-width:352px){.tabs .svg{display:none}.title-row{padding:13px}.completion .meter{min-width:43px}.state-tabs button{gap:4px;font-size:12px}.state-tabs .count{min-width:16px}}
+@media(max-width:780px) and (max-height:590px){.board-tools{position:static}}
+@media(max-width:780px){
+ .board-tools #reset{width:40px;border:1px solid var(--edge);background:var(--side);color:var(--purple);display:grid;place-items:center;padding:0}
+ .board-tools #reset span{display:none}.board-tools #reset .svg{display:block}
+ .board-tools select{padding-left:7px;padding-right:4px}
+ .lane>div:first-child{padding:0 2px}
+}
+@media(min-width:781px){.board-tools #reset svg{display:none}}
+@media(min-width:600px) and (max-width:780px){
+ .lane{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+ .lane>div:first-child,.lane>.add,.lane>.empty{grid-column:1/-1}
+ .ticket:has(.media){grid-row:span 2}
+ .lane .ticket{display:flex;flex-direction:column;justify-content:space-between}
+}
+@media(max-width:352px){
+ .board-tools #reset{width:32px}
+ .board-tools label{flex-basis:48px;padding:0 6px}
+ .board-tools label .svg{display:none}
+}
+@media(max-width:390px){.tools:not(.board-tools) select:not(#order){max-width:calc(50% - 31px)}.tools:not(.board-tools) #reset:not([hidden]){order:4;flex:1 0 100%}}
 </style>
 <body>
 <aside></aside><button id="shade" aria-label="关闭导航" data-nav></button>
-<main></main>
+<main tabindex="-1"></main>
 <dialog aria-labelledby="heading"></dialog>
 <div role="status" id="notice"></div>
 <script>
@@ -156,10 +246,10 @@ const seeded=[
  [1,0,'校对印前样张','确认内页出血和装订顺序。',3,0,6,0,2],
  [1,1,'整理本期组稿','核对作者简介和摄影署名。',2,2,2,1],
  [1,2,'制作征稿专题','已完成移动端和桌面端适配。',1,3,-2,0],
- [0,0,'测试入场二维码','弱网条件下验证重复扫码和离线验票提示。',1,3,7,1],
- [0,0,'编排周末演出表','确认每一支乐队的上下台时间，为换场留足 15 分钟。',2,2,8,0],
+ [0,0,'测试入场二维码','弱网条件下验证重复扫码和离线验票提示。',1,3,2,1],
+ [0,0,'编排周末演出表','确认每一支乐队的上下台时间，为换场留足 15 分钟。',2,2,5,0],
  [0,1,'供应商进场确认','现场桌椅、物料、水电安排请逐个打勾。',0,1,3,1],
- [0,1,'修复报名页小屏排版','处理小屏手机上昵称过长造成的布局错位。',1,3,4,0],
+ [0,1,'修复报名页小屏排版','处理小屏手机上昵称过长造成的布局错位。',1,3,2,0],
  [0,2,'印刷首批邀请函','100 份再生纸测试版已签收。',3,0,-7,0],
  [0,2,'发布首轮嘉宾名单','嘉宾、乐队与演出时间已同步。',2,2,-5,1],
  [1,0,'封面插画套色测试','对比纸张吸墨率，确认色彩层次。',3,0,7,1],
@@ -207,9 +297,14 @@ function graphic(i){
  if(i==null)return '';
  const many=(n,fn)=>Array.from({length:n},(_,k)=>fn(k)).join('');
  const artwork=[
- `<rect width="600" height="260" fill="#ace2cd"/>${many(40,k=>`<ellipse cx="128" cy="219" rx="${188+k*9}" ry="${125+k*7}" transform="rotate(${k*.9-43} 128 219)" stroke="#247467" stroke-width="1.7" fill="none"/>`)}<path d="M-15 227Q94 198 69 127T185 54Q270 77 203 155T340 169Q490 64 602 89" stroke="#fff8da" stroke-width="13" fill="none"/><path d="M-15 227Q94 198 69 127T185 54Q270 77 203 155T340 169Q490 64 602 89" stroke="#f16a2f" stroke-width="5" stroke-dasharray="12 7" fill="none"/>${[[69,127],[211,81],[255,200],[498,88]].map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="${k===3?22:12}" fill="${k===3?'#f3682f':'#122920'}" stroke="#fff8da" stroke-width="5"/>`).join('')}`,
- `<rect width="600" height="260" fill="#f19168"/>${many(20,k=>`<path d="M0 ${k*9}H600" stroke="#e15450" stroke-width="${8-k*.39}"/>`)}<circle cx="400" cy="148" r="117" fill="#fff2ac"/><path d="M0 210Q115 150 195 178T341 209L600 149V270H0" fill="#654676"/>${many(14,k=>`<path d="M-10 ${198+k*5}Q169 ${124+k*7} 276 ${210+k*4}T608 ${180+k*5}" stroke="${k%2?'#132442':'#ef8360'}" stroke-width="5" fill="none"/>`)}<path d="M336 104q24-12 42 2 11-18 42-15-26 3-41 26-14-17-43-13M420 65q19-7 29 3 10-14 30-12-19 6-29 19-11-10-30-10" fill="#492b45"/>`,
- `<rect width="600" height="260" fill="#444de2"/>${many(12,k=>`<rect x="${(k%4)*136+30}" y="${Math.floor(k/4)*78+17}" width="126" height="64" rx="3" fill="${['#b4c3ff','#6976ed','#a1e0f3'][k%3]}"/>`)}<path d="M200 196V59h207v137Z" stroke="#112355" stroke-width="12" fill="#dddfff"/><path d="M234 93h137v70H234Z" fill="#333dd1"/>`
+ `<rect width="600" height="260" fill="#aee5ce"/><path d="M0 200L95 260M8 78L285 260M89 0L488 260M306 0L600 210M504 0L608 65M16 260L125 0M174 260L286 0M350 260L461 0M472 260L584 0" stroke="#d7f9e8" stroke-width="5"/>${many(40,k=>`<ellipse cx="128" cy="219" rx="${188+k*9}" ry="${125+k*7}" transform="rotate(${k*.9-43} 128 219)" stroke="#297b68" stroke-width="1.5" fill="none"/>`)}<path d="M-15 227Q94 198 69 127T185 54Q270 77 203 155T340 169Q490 64 602 89" stroke="#fff8da" stroke-width="13" fill="none"/><path d="M-15 227Q94 198 69 127T185 54Q270 77 203 155T340 169Q490 64 602 89" stroke="#f16a2f" stroke-width="5" stroke-dasharray="12 7" fill="none"/>${[[69,127],[211,81],[255,200],[498,88]].map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="${k===3?22:12}" fill="${k===3?'#f3682f':'#122920'}" stroke="#fff8da" stroke-width="5"/>`).join('')}`,
+ `<rect width="600" height="260" fill="#f19168"/>${many(20,k=>`<path d="M0 ${k*9}H600" stroke="#e15450" stroke-width="${8-k*.39}"/>`)}<circle cx="400" cy="148" r="117" fill="#fff2ac"/><path d="M0 210Q115 150 195 178T341 209L600 149V270H0" fill="#654676"/>${many(14,k=>`<path d="M-10 ${198+k*5}Q169 ${124+k*7} 276 ${210+k*4}T608 ${180+k*5}" stroke="${k%2?'#132442':'#ef8360'}" stroke-width="5" fill="none"/>`)}<path d="M336 104q24-12 42 2 11-18 42-15-26 3-41 26-14-17-43-13M420 65q19-7 29 3 10-14 30-12-19 6-29 19-11-10-30-10" fill="#492b45"/><circle cx="95" cy="77" r="18" stroke="#ffbc76" stroke-width="5" fill="none"/>
+ <path d="M101 154Q145 77 198 172M111 157Q151 99 183 170M127 162Q151 120 169 171" stroke="#704263" stroke-width="5" fill="none"/>
+ <path d="M0 180l32-17 17 4 20-11 42 4 15 13 26-5 32 11H0" fill="#59345a"/>`,
+ `<rect width="600" height="260" fill="#444de2"/>${many(12,k=>`<rect x="${(k%4)*136+30}" y="${Math.floor(k/4)*78+17}" width="126" height="64" rx="3" fill="${['#b4c3ff','#6976ed','#a1e0f3'][k%3]}"/>`)}<path d="M200 196V59h207v137Z" stroke="#112355" stroke-width="12" fill="#dddfff"/><path d="M234 93h137v70H234Z" fill="#333dd1"/>
+ <g fill="#edf0ff">${many(15,i=>`<circle cx="${i*32+70}" cy="40" r="6"/><circle cx="${i*32+70}" cy="219" r="6"/>`)}</g>
+ <path d="M243 147h118M301 96v49" stroke="#98a3ff" stroke-width="4"/>
+ <circle cx="301" cy="119" r="11" fill="#bcebf7"/><g stroke="#283293" stroke-width="7" fill="none" stroke-linejoin="round"><path d="M25 131h98m-16-16 16 16-16 16M575 131h-86l17-16m-17 16 17 16"/></g>`
  ];
  return `<div class="media"><svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${artwork[i]}</svg></div>`;
 }
@@ -220,30 +315,40 @@ const priority=t=>`<svg width="16" height="15" viewBox="0 0 16 15" role="img" ar
 const link=(key,p=project)=>'#'+key+'/'+p;
 const details=t=>link('task')+'/'+t.id;
 const active=yes=>yes?'aria-current="page"':'';
+const mark=`<svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#acb7ff"/><path d="M0 16Q5 23 14 13T36 12M0 23Q9 30 19 19T36 19M0 30Q13 37 24 26T36 26" stroke="#171922" stroke-width="3.4" fill="none"/></svg>`;
+const swells=Array.from({length:28},(_,i)=>{
+ const d=i*2.8;
+ return `<path d="M0 ${144-d} C160 ${130-d*2.2} 219 ${38+d} 349 ${87+d*.35} S551 ${80-d*1.5} 677 ${46+d} S824 ${40+d} 946 ${101-d*1.5}"/>`
+}).join('');
+const sea=`<svg class="sea" viewBox="0 0 940 140" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="seaGradient"><stop stop-color="#7d79ff" stop-opacity="0"/><stop offset=".39" stop-color="#8b8eff"/><stop offset=".6" stop-color="#acb9ff"/><stop offset="1" stop-color="#7879ff" stop-opacity=".35"/></linearGradient></defs>
+<g stroke="url(#seaGradient)" stroke-opacity=".68" stroke-width="1.1" fill="none">${swells}</g></svg>`;
 function sidebar(){
  const p=data.projects;
- $('aside').innerHTML=`<div class="drawer"><div class="between"><a class="brand" href="${link('board')}"><svg viewBox="0 0 32 32" width="30"><rect width="32" height="32" rx="8" fill="#797bff"/><path d="${paths.tide}" transform="translate(4,4)" stroke="white" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>潮汐 <small>TIDE</small></a><span class="mobile">${button('close','关闭','data-nav')}</span></div>
+ $('aside').innerHTML=`<div class="drawer"><div class="between"><a class="brand" href="${link('board')}">${mark}潮汐<small>TIDE</small></a><span class="mobile">${button('close','关闭','data-nav')}</span></div>
  ${['mine','activity','members'].map(k=>`<a href="${link(k)}" ${active(current===k)}>${icon(k==='activity'?'bell':k)}${sections[k]}${k==='mine'?'<span class="spacer"></span><small>'+tasks().filter(t=>!t.owner&&t.status!==2).length+'</small>':''}</a>`).join('')}
  <div class="kicker between">项目 ${button('add','新建项目','data-project')}</div>
- ${p.map((name,i)=>`<a href="${link('board',i)}" ${active(project===i)}><span class="square" style="--tint:${colors[i%4]}">${esc(name.slice(0,1))}</span><span class="cut">${esc(name)}</span></a>`).join('')}
+ ${p.map((name,i)=>`<a href="${link('board',i)}" ${active(project===i)}><span class="square" style="--tint:${colors[i%4]}">${icon(i%2?'list':'calendar')}</span><span class="cut">${esc(name)}</span></a>`).join('')}
  <div class="kicker">快捷筛选</div>
  ${states.map((s,i)=>`<a href="${link('list')}/all/${i}" ${active(current==='list'&&status===''+i)}>${dot(i)}${s}<span class="spacer"></span><small>${count(tasks(),i)}</small></a>`).join('')}</div>
- <div class="person">${avatar(0)}<div>许沐<small>设计组 · 负责人</small></div></div>`;
+ <a class="person" href="${link('mine')}">${avatar(0)}<div>许沐<small>设计组 · 负责人</small></div><span class="spacer"></span>${icon('right')}</a>`;
 }
 const option=(list,sel)=>list.map((name,i)=>`<option value="${i}" ${String(i)===String(sel)?'selected':''}>${name}</option>`).join('');
-const nav=()=>`<header class="between"><div class="crumb"><div class="mobile">${button('menu','打开导航','data-nav')}</div><span>设计工作室</span><span>${icon('right')}</span><a class="cut" href="${link('board')}">${esc(data.projects[project])}</a><span>${icon('right')}</span><strong>${sections[current]||'任务详情'}</strong></div>
+const nav=()=>`<header class="between"><div class="crumb"><div class="mobile">${button('menu','打开导航','data-nav')}${mark}</div><span>设计工作室</span><span>${icon('right')}</span><a class="cut" href="${link('board')}">${esc(data.projects[project])}</a><span>${icon('right')}</span><strong>${sections[current]||'任务详情'}</strong></div>
  <button class="new" data-new="0">${icon('add')} 新建任务</button></header>`;
 function title(){
  const list=tasks(),pct=percent(list);
- return `<div class="head"><div class="between title-row"><div style="min-width:0"><h1 class="cut">${esc(data.projects[project])}</h1><p>${list.length} 项任务　·　已完成 ${count(list,2)} 项</p></div>
- <div class="flex"><a class="people" href="${link('members')}" aria-label="查看成员">${people.map((_,i)=>avatar(i)).join('')}</a>${meter(pct)}<small>${pct}%</small></div></div>
+ return `<div class="head"><div class="between title-row">${sea}<div class="project-name"><h1 class="cut">${esc(data.projects[project])}</h1><p>${list.length} 项任务　·　已完成 ${count(list,2)} 项</p></div>
+ <div class="flex"><a class="people" href="${link('members')}" aria-label="查看成员">${people.map((_,i)=>avatar(i)).join('')}</a><a class="completion" href="${link('overview')}" aria-label="项目进度 ${pct}%"><b>${pct}<small>%</small></b>${meter(pct)}</a></div></div>
  <div class="tabs">${['overview','board','list','calendar','members'].map(k=>`<a href="${link(k)}" ${active(k===current)}>${icon(k)}${sections[k]}</a>`).join('')}</div></div>`;
 }
+let sort='';
 function tools(){
  return `<div class="tools ${current==='board'?'board-tools':''}"><label>${icon('search')}<input type="search" value="${esc(query)}" placeholder="搜索任务" aria-label="搜索任务"></label>
  ${current==='mine'?'':`<select id="owner-filter" aria-label="筛选负责人"><option value="">全部成员</option>${option(people,owner)}</select>`}
  <select id="status-filter" aria-label="筛选进度"><option value="">全部进度</option>${option(states,status)}</select>
- <button class="light" id="reset" data-reset hidden>清除筛选</button><div class="spacer"></div><small id="quantity" class="desk"></small>
+ <button class="light" id="reset" data-reset aria-label="清除筛选" hidden>${current==='board'?icon('reset'):''}<span>清除筛选</span></button><div class="spacer"></div><small id="quantity" class="desk" role="status"></small>
+ ${current==='calendar'?'':`<div class="order ${sort?'selected':''}"><svg viewBox="0 0 24 24" width="18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M3 6h12M3 11h8M3 16h4M18 8v12l-4-4m4 4 4-4"/></svg><select id="order" aria-label="任务排序"><option value="">默认排序</option><option value="date" ${sort==='date'?'selected':''}>截止日期</option><option value="rank" ${sort==='rank'?'selected':''}>优先级</option></select></div>`}
  ${current==='board'?`<div class="state-tabs" role="group" aria-label="筛选进度">${states.map((name,i)=>`<button data-state="${i}" style="--tone:${tones[i]}">${dot(i)}${name}<span class="count"></span></button>`).join('')}</div>`:''}</div>`;
 }
 function ticket(t){
@@ -251,20 +356,20 @@ function ticket(t){
  ${graphic(t.art)}
  <div class="between"><div class="flex"><span class="code">${code(t.id)}</span>${priority(t)}</div>${badge(t)}</div>
  <h3><a href="${details(t)}" draggable="false">${esc(t.title)}</a></h3>
- <div class="between muted"><span class="flex">${icon('calendar')}${due(t)}</span><div class="flex">${t.checks.length?'✓ '+t.checks.filter(x=>x.done).length+'/'+t.checks.length:''}${t.comments.length?icon('comment')+t.comments.length:''}</div></div>
+ <div class="between muted"><span class="flex">${icon('calendar')}${due(t)}</span><div class="flex">${t.checks.length?icon('check')+t.checks.filter(x=>x.done).length+'/'+t.checks.length:''}${t.comments.length?icon('comment')+t.comments.length:''}</div></div>
  <div class="between controls"><span class="meta">${avatar(t.owner)}<small>${people[t.owner]}</small></span><button class="light" data-move="${t.id}">${['开始任务','标记完成','重新打开'][t.status]} ${icon(['next','check','reset'][t.status])}</button></div>
  </article>`;
 }
 function board(list){
  return `<div class="board">${states.map((s,i)=>{
  const shown=list.filter(t=>t.status===i);
- return `<div class="lane${status&&+status!==i?' excluded':''}" data-status="${i}"><div class="between"><h2>${dot(i)}${s}<span class="count">${shown.length}</span></h2>${button('add','添加到'+s,'data-new="'+i+'"')}</div>
+ return `<div class="lane${status&&+status!==i?' excluded':''}" data-status="${i}" style="--lane:${tones[i]}"><div class="between"><h2>${dot(i)}${s}<span class="count">${shown.length}</span></h2>${button('add','添加到'+s,'data-new="'+i+'"')}</div>
  ${shown.map(ticket).join('')||'<div class="empty">'+(query||owner||status?'没有匹配的任务':'暂时没有任务')+'</div>'}
  <button class="add" data-new="${i}">${icon('add')} 添加任务</button></div>`;
  }).join('')}</div>`;
 }
 function rows(list){
- return list.length?`<div class="rows">${list.map(t=>`<a class="row" href="${details(t)}"><span class="code">${code(t.id)}</span>${priority(t)}<strong>${esc(t.title)}</strong>${badge(t)}<small class="state flex" aria-label="${states[t.status]}">${dot(t.status)}<span>${states[t.status]}</span></small>${due(t)}<span title="${people[t.owner]}">${avatar(t.owner)}</span></a>`).join('')}</div>`:
+ return list.length?`<div class="rows">${list.map(t=>`<a class="row" data-id="${t.id}" href="${details(t)}"><span class="code">${code(t.id)}</span>${priority(t)}<strong>${esc(t.title)}</strong>${badge(t)}<small class="state flex" aria-label="${states[t.status]}">${dot(t.status)}<span>${states[t.status]}</span></small>${due(t)}<span title="${people[t.owner]}">${avatar(t.owner)}</span></a>`).join('')}</div>`:
  `<div class="empty"><p>这里还没有任务。</p>${query||owner||status?'<button class="btn" data-reset>查看全部</button>':'<button class="btn" data-new="0">新建任务</button>'}</div>`;
 }
 
@@ -275,6 +380,17 @@ function members(list,all=false){
   const user=`<a href="${link('list')}/${i}" class="user">${avatar(i)}<div style="flex:1">${name}<small>　${roles[i]}</small>${meter(percent(work))}</div><small>${count(work,2)} / ${work.length}</small>${icon('right')}</a>`;
   return all?`<section class="panel">${user}<div class="division">${states.map((s,j)=>`<a class="between" style="padding:8px" href="${link('list')}/${i}/${j}"><span class="flex small">${dot(j)}${s}</span>${count(work,j)}</a>`).join('')}</div></section>`:user;
  }).join('');
+}
+function deadlineChart(list){
+ const days=Array.from({length:7},(_,i)=>{
+  const date=datePlus(i),tasks=list.filter(t=>t.date===date);
+  return {date,tasks,n:tasks.length}
+ });
+ const max=Math.max(1,...days.map(d=>d.n));
+ return `<section class="panel deadlines">
+ <div class="between"><h2>七日截止分布</h2><a class="small flex" href="${link('calendar')}">查看日历 ${icon('right')}</a></div>
+ <div class="distribution">${days.map(({date,tasks,n})=>`<a href="${link('calendar')}/${date}" aria-label="${date} 到期 ${n} 项">
+ <div class="bars"><small>${n}</small><div class="stack" style="height:${80*n/max}%">${tones.map((tone,i)=>`<i style="flex:${count(tasks,i)};background:${tone}"></i>`).join('')}</div></div><small>${date===datePlus(0)||date===datePlus(1)?shortDate(date):date.slice(5).replace('-','/')}</small></a>`).join('')}</div></section>`
 }
 function overview(){
  const list=tasks(),pct=percent(list);
@@ -290,7 +406,7 @@ function overview(){
  <div class="ring"><svg viewBox="0 0 140 140" stroke-width="13" fill="none" style="transform:rotate(-90deg)"><circle cx="70" cy="70" r="56" stroke="var(--edge)"/>${lines.join('')}</svg><div><strong>${pct}%</strong><small>完成率</small></div></div>
  <div>${states.map((s,i)=>`<a href="${link('list')}/all/${i}">${dot(i)}${s}<b>${count(list,i)} 项</b></a>`).join('')}</div></div></section>
  <section class="panel"><h2>成员进度</h2>${members(list)}</section></div>
- <div class="between" style="margin-bottom:14px"><h2>近期截止</h2><a class="small flex" href="${link('calendar')}">查看日历 ${icon('right')}</a></div>
+ ${deadlineChart(list)}<div class="between" style="margin-bottom:14px"><h2>近期截止</h2><a class="small flex" href="${link('list')}">全部任务 ${icon('right')}</a></div>
  ${upcoming.length?rows(upcoming):'<div class="panel muted">暂时没有待处理的任务。</div>'}`;
 }
 function calendar(list){
@@ -317,14 +433,16 @@ function activity(){
 function detail(t){
  const trail=sections[returnView]?returnView:'board';
  if(!t||t.project!==project)return `<div id="body" class="empty"><p>任务不存在或已删除</p><a class="active" href="${link('board')}">回到看板</a></div>`;
- return `<div id="body"><div class="between pad"><a class="flex light" href="${link(trail)}">${icon('left')}返回${sections[trail]}</a><button class="btn" data-edit="${t.id}">${icon('edit')}编辑任务</button></div>
+ return `<div id="body"><div class="between pad"><a class="flex light" href="${esc(lastView?.href||link(trail))}">${icon('left')}返回${sections[trail]}</a><button class="btn" data-edit="${t.id}">${icon('edit')}编辑任务</button></div>
  <div class="details" style="margin-top:0"><article class="panel">
  <div class="flex">${badge(t)}<span class="code">${code(t.id)}</span></div>
  <h1 class="detail-title">${esc(t.title)}</h1><p class="muted">${esc(t.details)||'尚无说明，点击编辑任务可添加。'}</p>${graphic(t.art)}
  <section class="division"><h2>子任务　<small>${t.checks.filter(c=>c.done).length} / ${t.checks.length}</small></h2>
+ ${t.checks.length?meter(100*t.checks.filter(c=>c.done).length/t.checks.length):'<p class="small">把工作拆成步骤，逐项跟进。</p>'}
  ${t.checks.map((c,i)=>`<div class="between"><label class="check"><input type="checkbox" data-step="${i}" ${c.done?'checked':''}>${esc(c.text)}</label>${button('close','移除子任务','data-delete-step="'+i+'"')}</div>`).join('')}
- <div class="flex" style="margin-top:10px"><input style="flex:1" id="step" placeholder="添加子任务" maxlength="90" aria-label="子任务内容"><button class="btn" data-sub>添加</button></div></section>
+ <div class="flex" style="margin-top:10px"><input style="flex:1" id="step" value="${esc(stepDraft)}" placeholder="添加子任务" maxlength="90" aria-label="子任务内容"><button class="btn" data-sub>添加</button></div></section>
  <section class="division"><h2>讨论　<small>${t.comments.length}</small></h2>
+ ${t.comments.length?'':'<p class="small">还没有讨论，记录第一条进展吧。</p>'}
  ${t.comments.map(([who,text])=>`<div class="comment"><div class="flex">${avatar(who)} ${people[who]}</div><p>${esc(text)}</p></div>`).join('')}
  <textarea id="comment" rows="3" aria-label="评论" placeholder="补充进展或提出问题" maxlength="600">${esc(draft)}</textarea>
  <div class="between" style="margin-top:10px"><small>以许沐的身份发言</small><button class="new" data-send>发表评论</button></div></section></article>
@@ -338,6 +456,9 @@ function detail(t){
 }
 function drawBody(){
  const el=$('#body'),list=visible();
+ if(current!=='calendar'&&sort){
+  list.sort(sort==='rank'?(a,b)=>b.priority-a.priority:(a,b)=>a.date.localeCompare(b.date));
+ }
  if($('#reset')){$('#reset').hidden=!owner&&!query&&!status;$('#quantity').textContent='显示 '+list.length+' 项'}
  if(current==='board'){
   const matches=visible('');
@@ -355,29 +476,81 @@ function drawBody(){
  if(current==='members')el.innerHTML='<div class="pad"><h2>项目成员 · '+people.length+'</h2></div><div class="split members">'+members(tasks(),true)+'</div>';
  flash=undefined;
 }
-let task;
+let task,stepDraft='';
 function render(){
  sidebar();
  main.innerHTML=nav()+(current==='task'?detail(task):title()+(['board','list','mine','calendar'].includes(current)?tools():'')+'<div id="body"></div>');
  if(current!=='task')drawBody();
 }
-function closeNav(){document.body.classList.remove('open');main.inert=false}
+function closeNav(){
+ if(!document.body.classList.contains('open'))return;
+ document.body.classList.remove('open');main.inert=false;
+ $('header [data-nav]')?.focus({preventScroll:true})
+}
+let currentHash;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function motion(el,frames,duration=230){
+ if(!reduced.matches&&el?.animate)el.animate(frames,{duration,easing:'cubic-bezier(.18,.72,.25,1)'})
+}
+function switchView(delta){
+ motion($('#body'),[{transform:`translate(${delta*15}px,${delta?0:7}px)`,opacity:.45},{transform:'none',opacity:1}]);
+ motion($('.distribution'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],380);
+}
+let lastView;
+if('scrollRestoration'in history)history.scrollRestoration='manual';
 function route(){
  const [key,p,a,b]=location.hash.slice(1).split('/');
- if(current!=='task')returnView=current;
+ const prev=current,oldTask=task,oldProject=project;
+ if(current!=='task'){
+  returnView=current;
+  lastView={project,current,owner,status,query,top:scrollY,href:currentHash||link(current)}
+ }
  closeNav();dialog.close();
  current=Object.hasOwn(sections,key)||key==='task'?key:'board';
  project=Number.isInteger(+p)&&data.projects[+p]?+p:0;
- task=current==='task'?find(a):null;draft='';
- if(current!=='task'){
+ task=current==='task'?find(a):null;draft=stepDraft='';
+ const back=prev==='task'&&lastView?.project===project&&lastView?.current===current&&lastView.href===(location.hash||link('board'));
+ currentHash=location.hash||link('board');
+ if(!back&&current==='calendar'&&/^\d{4}-\d\d-\d\d$/.test(a)&&Number.isFinite(Date.parse(a))){
+  day=a;month=new Date(a+'T12:00:00')
+ }
+ if(back){({owner,status,query}=lastView)}
+ else if(current!=='task'){
   query='';owner=current==='list'&&people[+a]?String(+a):'';status=current==='list'&&states[+b]?String(+b):'';
  }
  document.title=data.projects[project]+' · '+(sections[current]||task?.title||'任务详情')+' · 潮汐';
- render();scrollTo(0,0);
+ const first=!$('header');
+ const from=$('.tabs a[aria-current]')?.getBoundingClientRect().left;
+ const tabs=['overview','board','list','calendar','members'];
+ render();
+ if((first||oldProject!==project)&&!reduced.matches&&$('.sea'))$('.sea').style.animation='swell .7s cubic-bezier(.19,.74,.2,1)';
+ const tab=$('.tabs a[aria-current]');
+ if(tab&&tab.offsetLeft+tab.offsetWidth>tab.parentElement.clientWidth)tab.parentElement.scrollLeft=tab.offsetLeft;
+ scrollTo(0,back?lastView.top:0);
+ const target=back&&oldTask?$(`[data-id="${oldTask.id}"] h3 a,a[data-id="${oldTask.id}"]`):null;
+ (target||main).focus({preventScroll:true});
+ if(from&&tab&&oldProject===project){
+  const dx=from-tab.getBoundingClientRect().left;
+  motion(tab,[{transform:`translateX(${dx*.18}px)`,opacity:.65},{transform:'none',opacity:1}])
+ }
+ switchView(current==='task'?1:back?-1:tabs.includes(prev)&&tabs.includes(current)?Math.sign(tabs.indexOf(current)-tabs.indexOf(prev)):0);
+ sticky();
 }
 function move(t,next){
  if(next===t.status)return;
+ const bounds=el=>el.getBoundingClientRect();
+ const before=new Map(Array.from(document.querySelectorAll('.ticket'),el=>[el.dataset.id,bounds(el)]));
+ const buttonFocused=document.activeElement.matches('[data-move]');
  t.status=next;flash=t.id;record(t,'移至'+states[next]);render();
+ for(const el of document.querySelectorAll('.ticket')){
+  const first=before.get(el.dataset.id),last=bounds(el);
+  if(!first)continue;
+  const dx=first.left-last.left,dy=first.top-last.top;
+  if(!dx&&!dy)continue;
+  if(dx&&Math.abs(dy)<innerHeight&&!reduced.matches){el.style.zIndex='1';setTimeout(()=>el.style.zIndex='',310)}
+  if(Math.abs(dy)<innerHeight)motion(el,[{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],290)
+ }
+ if(buttonFocused)($(`[data-move="${t.id}"]`)||$('[aria-pressed=true]')||main).focus({preventScroll:true});
  say('已移至「'+states[next]+'」');
 }
 const dialogTitle=t=>`<div class="dialog-title"><h2 id="heading">${t}</h2>${button('close','关闭','data-close')}</div>`;
@@ -416,7 +589,20 @@ function addProject(){
  if(data.projects.includes(name)){$('#project').setCustomValidity('已存在同名项目');$('#project').reportValidity();return}
  data.projects.push(name);persist();dialog.close();location.hash=link('board',data.projects.length-1);say('已创建项目');
 }
-function clearFilter(){query=owner=status='';render()}
+function filterResults(){
+ const y=$('.head').offsetTop+$('.head').offsetHeight-$('header').offsetHeight;
+ const clipped=scrollY>y;
+ drawBody();
+ if(clipped)scrollTo(0,y)
+}
+function clearFilter(){
+ query=owner=status='';
+ $('input[type=search]').value='';
+ if($('#owner-filter'))$('#owner-filter').value='';
+ $('#status-filter').value='';
+ filterResults();
+ $('input[type=search]').focus({preventScroll:true})
+}
 document.addEventListener('click',e=>{
  const a=e.target.closest('a');
  if(a){if(a.hash&&a.hash===location.hash){route()}else closeNav();return}
@@ -437,42 +623,44 @@ document.addEventListener('click',e=>{
  if('state'in d){
   status=status===d.state?'':d.state;
   $('#status-filter').value=status;
-  drawBody();
+  filterResults();switchView(0);
  }
  if('remove'in d){
   if(!b.hasAttribute('data-confirm')){b.setAttribute('data-confirm','');b.textContent='再次点击确认删除';return}
   data.tasks=data.tasks.filter(t=>t.id!==editing.id);record(editing,'删除了任务');dialog.close();
-  location.hash=link(returnView);say('已删除任务');
+  location.hash=lastView?.href||link(returnView);say('已删除任务');
  }
  if(d.move){const t=find(d.move);move(t,t.status===2?1:t.status+1)}
  if('month'in d){
   month=+d.month?new Date(month.getFullYear(),month.getMonth()+(+d.month),1):new Date();
-  day=dateKey(month);drawBody();
+  day=dateKey(month);drawBody();switchView(Math.sign(+d.month));$(`[data-month="${d.month}"]`).focus({preventScroll:true});
  }
- if(d.day){day=d.day;drawBody()}
+ if(d.day){day=d.day;drawBody();$(`[data-day="${day}"]`).focus({preventScroll:true})}
  if('send'in d){
   const message=value('#comment');if(!message)return;
   task.comments.push([0,message]);record(task,'评论了任务');draft='';render();$('#comment').scrollIntoView({block:'nearest'});say('评论已发布');
  }
  if('sub'in d){
   const item=value('#step');if(!item)return;
-  task.checks.push({text:item,done:false});record(task,'添加了子任务');render();$('#step').focus();
+  task.checks.push({text:item,done:false});stepDraft='';record(task,'添加了子任务');render();$('#step').focus();
  }
  if('deleteStep'in d){
-  task.checks.splice(+d.deleteStep,1);record(task,'移除了子任务');render();say('子任务已移除');
+  task.checks.splice(+d.deleteStep,1);record(task,'移除了子任务');render();$('#step').focus({preventScroll:true});say('子任务已移除');
  }
 });
 document.addEventListener('input',e=>{
  const el=e.target;
  if(el.setCustomValidity)el.setCustomValidity('');
- if(el.type==='search'){query=el.value;drawBody()}
+ if(el.type==='search'){query=el.value;filterResults()}
  if(el.id==='comment')draft=el.value;
+ if(el.id==='step')stepDraft=el.value;
 });
 document.addEventListener('change',e=>{
  const el=e.target;
- if(el.id==='owner-filter'){owner=el.value;drawBody()}
- if(el.id==='status-filter'){status=el.value;drawBody()}
- if(el.hasAttribute('data-step')){task.checks[+el.dataset.step].done=el.checked;record(task,el.checked?'完成了子任务':'重新打开子任务');render()}
+ if(el.id==='order'){sort=el.value;el.parentElement.classList.toggle('selected',Boolean(sort));filterResults();say('排序已切换为'+el.selectedOptions[0].textContent)}
+ if(el.id==='owner-filter'){owner=el.value;filterResults()}
+ if(el.id==='status-filter'){status=el.value;filterResults()}
+ if(el.hasAttribute('data-step')){task.checks[+el.dataset.step].done=el.checked;record(task,el.checked?'完成了子任务':'重新打开子任务');render();$(`[data-step="${el.dataset.step}"]`).focus({preventScroll:true})}
 });
 document.addEventListener('keydown',e=>{
  if(e.isComposing)return;
@@ -499,6 +687,8 @@ document.addEventListener('drop',e=>{
 });
 document.addEventListener('dragend',endDrag);
 matchMedia('(max-width:1000px)').addEventListener('change',closeNav);
+function sticky(){document.body.classList.toggle('scrolled',scrollY>6)}
+addEventListener('scroll',sticky,{passive:true});
 addEventListener('hashchange',route);route();
 </script>
 </body>

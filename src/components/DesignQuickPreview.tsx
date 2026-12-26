@@ -58,7 +58,7 @@ export function DesignPreviewDialog({entry,onClose,returnFocus,directoryQuery}:{
   }}>
   <header>
    <div><h2 id={id}>{entry.title}</h2><p><a href={origin.url} target="_blank" rel="noopener noreferrer">{t('原作者')} · {origin.name} ↗</a></p></div>
-   {!imagePreview&&<a href={experience} target="_blank" rel="noopener noreferrer">{t('独立打开演示')}<Icon name="arrow"/></a>}
+   {!imagePreview&&<a href={experience} target="_blank" rel="noopener noreferrer">{t(entry.previewUrl?.startsWith('/examples/')?'打开网站':'独立打开演示')}<Icon name="arrow"/></a>}
    <button type="button" onClick={dismiss} aria-label={t('关闭预览')}><Icon name="close"/></button>
   </header>
   {!!entry.previewVariants&&entry.previewVariants.length>1&&<div className="design-preview-variants" aria-label={t('预览版本')}>{entry.previewVariants.map(item=><button type="button" key={item.url} onClick={()=>setVariant(item.url)} aria-pressed={variant===item.url}>{t(item.label)}</button>)}</div>}

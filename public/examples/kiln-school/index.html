@@ -192,12 +192,10 @@ summary{line-height:1.6;padding:10px 0;cursor:pointer;font-size:17px}
  .course a:hover .bar svg,.link:hover svg{transform:translate(3px,-2px)}
 }
 @media (prefers-reduced-motion:no-preference){
- main>*{animation:arrive .35s ease-out}
  a,button,.icon{transition:color .2s,background-color .2s,transform .2s}
  .photo img{transition:transform .65s cubic-bezier(.2,.6,.2,1)}
  .track i{transition:width .38s}
  :active:is(.btn,.round,.mark){transform:scale(.965)}
- @keyframes arrive{from{transform:translateY(6px);opacity:.8}}
 }
 @media(max-width:980px){
  .wrap{width:91%}.nav{gap:20px}
@@ -294,6 +292,195 @@ summary{line-height:1.6;padding:10px 0;cursor:pointer;font-size:17px}
  .filters button{padding-inline:10px}
  .stats{gap:8px}
 }
+/* The kiln opening and the studio stamp */
+:root{--paper:#f8f4e9;--ink:#30261e;--clay:#a4391f;--bisque:#efe6d3}
+header{view-transition-name:school-header}
+header>.bar{min-height:76px}
+.brand small{font-weight:600;font-size:11px}
+.brand b{font-size:25px}
+.brand>svg{width:40px}
+.nav [aria-current]:after{height:2px;width:1em;left:calc(50% - .5em);border-radius:1px;background:var(--clay)}
+.wrap{max-width:1360px}
+.prelude{grid-template-columns:51% 1fr;gap:9%;padding-top:clamp(34px,3.7vw,64px)}
+.window{grid-area:1/1}
+.arch{position:relative;border-radius:50% 50% 0 0 / 51% 51% 0 0;isolation:isolate}
+.arch:before{content:"";position:absolute;inset:-9px -9px -1px;border:1px solid #b9a086;border-radius:inherit;z-index:-1}
+.arch .photo{aspect-ratio:1.1;border-radius:inherit}
+.arch .photo img{object-position:55% 50%}
+.arch .seal{top:11%;left:auto;right:-5.5%;width:22%}
+.window figcaption{margin-inline:-8px;padding-top:10px}
+.window button{border:1px solid #c8bca9;border-radius:50%}
+.window .row:after,.coverCopy .en:before{display:none}
+.window .row{gap:9px}
+.coverCopy{padding:0 0 5%}
+.coverCopy .en{font-size:clamp(18px,1.8vw,28px)}
+.coverCopy h1{margin:19px 0 25px;line-height:1.21;font-size:clamp(47px,5.85vw,90px);letter-spacing:.02em}
+.coverCopy h1 svg{transform:rotate(-1deg)}
+.coverCopy .lead{max-width:22em}
+.coverCopy .row{margin:28px 0;gap:clamp(20px,3vw,48px)}
+.coverCopy .btn{margin:0;min-height:52px;padding:10px 25px;gap:30px}
+.coverCopy .link{color:var(--ink);border-bottom:1px solid var(--ink)}
+.course-count{display:flex;align-items:center;gap:14px;color:var(--quiet);font-size:13px;letter-spacing:.07em}
+.course-count i{width:4px;height:4px;border-radius:50%;background:var(--clay)}
+.first,.title+.split,.instructors,.journal .showcase{border-top:1px solid var(--rule);padding-top:clamp(25px,3vw,55px)}
+.first{margin-top:clamp(25px,3vw,56px)}
+.course .photo,.class-intro>.photo,.record .photo,.instructors .photo{border-radius:20% 20% 0 0 / 27% 27% 0 0}
+.course .mark{border:1px solid var(--rule);right:4%;top:4%}
+.course h3{font-size:clamp(21px,1.95vw,30px)}
+.course .num{padding:10px 15px 2px 2px}
+.course .meta span:first-child,.class-intro .meta span:first-child{color:var(--rust)}
+.course p{font-size:13px;line-height:1.9;word-break:keep-all}
+.course .bar svg{color:var(--rust)}
+.paths{margin-bottom:22px;align-items:end}
+.paths .headline{margin:0}
+.paths .row{gap:22px}
+.paths button{display:flex;align-items:center;gap:9px;border-bottom:2px solid transparent}
+.paths [aria-pressed=true]{color:var(--clay);border-color:currentColor}
+.craft-card{padding:clamp(21px,3.5vw,57px);background:var(--bisque);gap:6%}
+.craft-card .photo{aspect-ratio:1.47}
+.craft-card h3{font-size:clamp(25px,2.7vw,46px);margin:10px 0 16px}
+.craft-card .link{margin-top:18px}
+.ink{background:#3e3a2c}
+.work-title{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:10px;color:var(--quiet)}
+.ink .work-title{color:#ede1cc}
+.journal .num{color:var(--clay)}
+/* Section headers and the student's workbook */
+.title{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:0 35px}
+.title .en{grid-column:1/-1}
+.title p{margin:0;max-width:26em;justify-self:end}
+.filters{border-top:1px solid var(--rule);padding-top:20px}
+.filters [aria-pressed=true]{background:var(--clay);color:var(--paper)}
+.empty{background:var(--bisque);outline:1px solid var(--rule);outline-offset:-10px}
+.empty>svg{color:var(--clay);width:55px;margin:0 auto 12px}
+.syllabus aside,.note{border-top:3px solid var(--clay);border-radius:0 0 18px 18px}
+.syllabus aside .en{margin-bottom:14px}
+.class-intro .mark{border:1px solid #ad9987}
+.chapter .num{min-width:1.5em}
+.chapter h3{font-size:clamp(19px,1.7vw,25px)}
+.track{height:6px}
+.note label{display:flex;gap:10px;align-items:center}
+.note textarea{background:repeating-linear-gradient(transparent 0 29px,var(--rule) 29px 30px) 0 8px/100% 30px var(--chalk);line-height:30px;padding-block:8px}
+.workbench .photo{margin-bottom:12px;border-radius:0 28px 0 0}
+#quiz{border:1px solid var(--rule);box-shadow:4px 5px 0 var(--bisque)}
+.choice{background:var(--paper)}
+.steps li{padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.steps li:before{padding-top:3px}
+.badge{padding:36px 24px 45px;border:1px solid #cbbb9e;outline:1px solid #cbbb9e;outline-offset:-10px}
+.badge .seal{position:static;width:96px;color:var(--chalk)}
+.stats{border-block:1px solid var(--rule);margin-block:0 20px;gap:6%;padding:20px 0}
+.stats span{display:flex;align-items:center;gap:3px}
+.desk .nav{margin-bottom:28px}
+.portrait>.photo{border-radius:50% 50% 0 0 / 55% 55% 0 0;aspect-ratio:1.12}
+.reading{padding-top:30px;border-top:1px solid var(--rule)}
+.reading h2{font-size:clamp(25px,2.8vw,37px)}
+.reading h2:first-child{margin:0}
+.comparison{margin:38px 0}
+.comparison .photo{aspect-ratio:1.96}
+.comparison figcaption{font-size:13px;color:var(--quiet);margin-top:10px}
+.instructors{gap:4%}
+.instructors .photo{aspect-ratio:1.26}
+.instructors .link{margin-top:16px}
+.instructors h3{margin:10px 0}
+@media (hover:hover){
+ .paths button:hover,.chapter:hover .muted,.lessonLinks a:hover,.nav a:hover,.showcase a:hover .work-title{color:var(--clay)}
+ .ink a:hover .work-title{color:inherit}
+ .window button:hover{border-color:var(--clay)}
+ .filters [aria-pressed=true]:hover{color:var(--chalk)}
+ .chapter:hover .icon,.coverCopy .btn:hover svg,.work-title:hover svg{transform:translateX(4px)}
+}
+@media(max-width:980px){
+ .prelude{grid-template-columns:48% 1fr;gap:7%}
+ .coverCopy{padding:0}
+ .coverCopy .row{margin:18px 0}
+ .coverCopy h1{margin:11px 0 18px;font-size:6.1vw}
+ .arch .photo{aspect-ratio:.95}
+ .arch .seal{width:24%}
+ .course-count{gap:10px;font-size:12px}
+ .craft-card{gap:4%}
+ .craft-card .photo{aspect-ratio:1.18}
+}
+@media(max-width:760px){
+ .prelude{grid-template-columns:1fr;gap:16px;padding-top:30px}
+ .window{width:min(95%,480px);margin:auto}
+ .arch:before{inset:-6px -6px 0}
+ .arch .photo{aspect-ratio:1.24}
+ .arch .seal{top:9%;right:-3.8%}
+ .window figcaption{padding-top:8px;margin-inline:-4px}
+ .window .row{gap:5px}
+ .coverCopy{text-align:center}
+ .coverCopy .en{display:none}
+ .coverCopy h1{font-size:clamp(26px,8.35vw,46px);margin:0 0 14px}
+ .coverCopy .lead{max-width:24em;margin:auto;text-wrap:pretty}
+ .coverCopy .row{margin:17px 0 0;justify-content:center;gap:28px}
+ .coverCopy .btn{min-height:47px;gap:20px;padding:8px 21px}
+ .coverCopy .link{font-size:14px;gap:7px}
+ .course-count{display:none}
+ .first{margin-top:37px}
+ .course h3{font-size:clamp(17px,4.55vw,23px)}
+ .course .meta{font-size:12px;gap:6px}
+ .course .meta span+span{gap:6px}
+ .course .photo{aspect-ratio:1.04}
+ .course .num{padding:6px 11px 3px 0}
+ .course .mark{top:3%;right:3%;background:var(--paper)}
+ .course .bar svg{width:17px}
+ .course p{font-size:13px;word-break:normal}
+ .paths,.title{display:block}
+ .paths .row{gap:8px;justify-content:space-between;margin-top:15px}
+ .paths button{font-size:14px;gap:5px}
+ .paths .num{font-size:16px}
+ .craft-card{padding:20px;gap:20px}
+ .craft-card .photo{aspect-ratio:1.45}
+ .craft-card .lead{line-height:1.75}
+ .craft-card h3{margin:7px 0}
+ .craft-card .link{margin-top:9px}
+ .title p{margin:10px 0 0;justify-self:start;line-height:1.7}
+ .showcase .bar{gap:4px}
+ .instructors{gap:40px}
+ .work-title{gap:4px;font-size:13px}
+ .portrait>.photo{aspect-ratio:1.3}
+ .stats{gap:0;justify-content:space-between}
+ .stats span{gap:0}
+ .stats b{margin-right:5px}
+ .steps li{padding-bottom:12px;gap:12px}
+ .chapter{gap:8px}
+ .chapter .num{min-width:1em;font-size:22px}
+ .chapter small{white-space:nowrap;font-size:12px}
+ .syllabus .headline{gap:5px}
+ .record .btn{min-height:44px}
+ .workbench .lessonLinks a[aria-current=step]{background:var(--bisque)}
+}
+@media(max-width:390px){
+ .course .bar svg,.work-title svg{display:none}
+ .meta span+span:before{height:2px;width:2px}
+ .course .meta,.course .meta span+span{gap:4px}
+ .stats span{font-size:12px}
+ .stats b{font-size:26px}
+ .badge .btn{margin-top:19px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .arrive{animation:from-clay .5s cubic-bezier(.22,.63,.21,1) both}
+ @keyframes from-clay{from{opacity:.2;transform:translateY(17px)}}
+ .badge .seal{animation:stamp .44s ease-out}
+ @keyframes stamp{from{transform:scale(1.18) rotate(2deg);opacity:.4}}
+ .choice,.paths button,.window button{transition:border-color .22s,color .22s,background-color .22s}
+ :is(.window button,.choice,.paths button,.course a):active{transform:scale(.975)}
+ ::view-transition-group(root),::view-transition-group(school-header){animation-duration:270ms}
+ ::view-transition-group(selected-print){animation-duration:390ms;animation-timing-function:cubic-bezier(.22,.67,.26,1)}
+ ::view-transition-old(root){animation:paper-out .19s ease-out both}
+ ::view-transition-new(root){animation:paper-in .32s cubic-bezier(.22,.64,.3,1) both}
+ @keyframes paper-out{to{opacity:0;transform:translateY(-10px)}}
+ @keyframes paper-in{from{opacity:0;transform:translateY(13px)}}
+ @supports (animation-timeline:view()){
+  .prelude{view-timeline:--studio-window block}
+  .arch .seal{animation:turn linear both;animation-timeline:--studio-window;animation-range:exit 0% exit 88%}
+  .arch .photo img{animation:potter linear both;animation-timeline:--studio-window;animation-range:exit 0% exit 90%}
+  .studio>.photo img,.comparison img,.portrait>.photo img,.instructors img{animation:zoom linear both;animation-timeline:view();animation-range:entry 0% cover 90%}
+  @keyframes turn{from{transform:rotate(-13deg)}to{transform:rotate(50deg)}}
+  @keyframes potter{from{scale:1}to{scale:1.12}}
+  @keyframes zoom{from{scale:1.1}to{scale:1}}
+ }
+}
+
 </style>
 </head>
 <body>
@@ -370,7 +557,8 @@ const paths={
 };
 const icon=id=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" fill="none"><path d="'+paths[id]+'"/></svg>';
 const vessel=`<svg viewBox="0 0 52 52" fill="currentColor" aria-hidden="true">
- <path d="M2 24q6 0 9-11h6q-1 6-3 11h6q2-8 2-18h7q0 11 1 18h6q-3-9-2-14h6q1 11 10 14ZM2 27h48q-2 11-15 15H17Q5 39 2 27Zm15 18h18v4H17Z"/>
+ <path d="M3 30q0-15 14-23c5-3 13-3 18 0q14 8 14 23v15q-14 4-46 0Z"/>
+ <path fill="var(--paper)" d="M25 9c7 4 6 11 4 14 3-1 5-4 5-7q7 8 1 13H17q-5-4 2-14 0 4 3 6 5-6 3-12ZM10 31q15-2 32 0-4 9-16 9-13 0-16-9ZM18 41h16v2H18Z"/>
  </svg>`;
 const seal=`<svg class="seal" viewBox="0 0 120 120" aria-hidden="true">
  <defs><path id="ring" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0"/></defs>
@@ -414,27 +602,48 @@ function tiles(ids){
  }).join('')+'</div>';
 }
 function showcase(){
- return '<div class="showcase">'+works.map((w,i)=>`<a href="#work/${i}">${photo(w.pic)}<div class="bar"><span>${w.name}</span><i class="num">Nº 0${i+1}</i></div></a>`).join('')+'</div>';
+ return '<div class="showcase">'+works.map((w,i)=>`<a href="#work/${i}">${photo(w.pic)}<div class="bar"><span>${w.name}</span><i class="num">Nº 0${i+1}</i></div><p class="work-title">${w.title}${icon('up')}</p></a>`).join('')+'</div>';
 }
 const slides=[[0,'拉坯台上的双手'],[2,'软泥长成花器'],[6,'出窑的清晨']];
 let slide=0;
+const craft=[
+ ['成型',2,'掌心定出弧度','一只花器最宽的地方叫肩。手指慢慢往上收，器肩就从泥里鼓了出来。把肩线放低一点，花器便显得更安稳。',1,'跟着做花器'],
+ ['绘纹',3,'一笔浓，一笔淡','先在纸上画好叶脉，再转到盘沿。每画两三片叶子，就把盘子转过一个小角度，给下一枝留一点空白。',3,'跟着画花叶'],
+ ['施釉',5,'试片记下颜色','同一层釉，在白瓷上清亮，在粗陶上却可能透出细碎的褐点。给每一片样本编号，在自然光下并排看。',5,'整理试片簿'],
+ ['出窑',6,'等一窑慢慢凉透','烧制和开窑都交给工坊老师。等器物冷却，重新把它捧回手里，迎着窗光转一圈，看看釉色沿着口沿有了哪些变化。','works','看出窑作品']
+];
+function craftCard(index){
+ const [,pic,title,description,target,cta]=craft[index];
+ return `${photo(pic)}<div><div class="en">Step ${number(index+1)} / 04</div><h3>${title}</h3><p class="lead">${description}</p>${link(typeof target==='number'?'course/'+target:target,cta)}</div>`
+}
+function craftBook(mode=''){
+ return `<section class="${mode?'':'wrap'} craft-book spaced">
+ <div class="bar paths">${heading('泥土的一生','Clay to ceramic')}
+ <div class="row">${craft.map(([name],n)=>`<button data-craft="${n}" aria-pressed="${n===0}"><i class="num">${number(n+1)}</i>${name}</button>`).join('')}</div></div>
+ <div class="craft-card split" aria-live="polite">${craftCard(0)}</div></section>`;
+}
+function unfold(el){
+ if(!calm.matches)el.animate([{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:285,easing:'ease-out'});
+}
+
 function home(){
  const [pic,text]=slides[slide];
  return `<section class="wrap prelude">
   <div class="coverCopy">
-   <div class="en">The pottery school</div>
+   <div class="en">The Pottery School</div>
    <h1>把泥土，<br>揉进<span>日常<svg aria-hidden="true" viewBox="0 0 150 9"><path fill="currentColor" d="M1 7Q44 -3 149 3Q148 5 135 5Q32 5 1 9Z"/></svg></span>。</h1>
    <p class="lead">从手捏一只小碗，到为白瓷添上花叶。跟着工坊的图文课，学做自己喜欢的器物。</p>
-   ${link('catalog','浏览课程','btn')}
+   <div class="row">${link('catalog','浏览课程','btn')}${link('studio','走进工坊')}</div>
+   <div class="course-count">${courses.length} 门图文课 <i></i> 18 节练习 <i></i> 2 位老师</div>
   </div>
-  <figure class="window">${photo(pic,true)}${seal}
+  <figure class="window"><div class="arch">${photo(pic,true)}${seal}</div>
    <figcaption class="bar"><span aria-live="polite" class="caption"><i>0${slide+1} / 03</i>${text}</span>
     <div class="row"><button aria-label="上一张工坊照片" data-slide="-1">${icon('back')}</button><button aria-label="下一张工坊照片" data-slide="1">${icon('arrow')}</button></div>
    </figcaption>
   </figure>
  </section>
  <section class="wrap first">${heading('工坊选课','Selected classes',link('catalog','全部课程'))}${tiles(order.slice(0,3))}</section>
- <section class="ink spaced"><div class="wrap">${heading('器物志','Objects & stories',link('works','阅读故事'))}${showcase()}</div></section>
+ ${craftBook()}<section class="ink spaced"><div class="wrap">${heading('器物志','Objects & stories',link('works','阅读故事'))}${showcase()}</div></section>
  <section class="wrap split studio spaced">${photo(9)}<div><div class="en">Inside the studio</div><h2>来工坊坐一会儿</h2>
  <p class="lead">靠窗的位置摆着一张长桌。桌子的一头是练习用的泥，另一头是刚刚冷却的陶器。林芷教成型，沈青教装饰，两个人把桌边的示范整理成了这里的六门课。</p>
  <div class="actions">${link('studio','认识两位老师')}</div></div></section>`
@@ -459,7 +668,7 @@ function filterCatalog(){
 function course(i){
  const c=courses[i];
  return `<div class="wrap">${back('catalog','全部课程')}
- <section class="split">${photo(c.pic,true)}<div>
+ <section class="split class-intro">${photo(c.pic,true)}<div>
   <div class="en">Class Nº ${number(order.indexOf(i)+1)}</div>
   <h1>${c.title}</h1>${meta(c)}
   <p class="lead" style="margin-top:20px">${c.work}</p>
@@ -470,7 +679,7 @@ function course(i){
  ${c.lessons.map((l,j)=>`<a class="chapter" href="#lesson/${i}/${j}"><i class="num">0${j+1}</i><div><h3>${l[0]}</h3><p class="muted">${l[1]}</p></div>
   <small>${c.mins[j]} 分钟</small>${icon(db.done.includes(i*3+j)?'done':'arrow')}</a>`).join('')}
  </div>
- <aside><h3>课前准备</h3><p>${c.tools}。</p><p>授课老师　${c.tutor}</p>${link('studio','认识老师')}<p class="muted">时间为建议练习时长。需要烧制的作品请交由专业工坊完成。</p></aside>
+ <aside><div class="en">Materials</div><h3>课前准备</h3><p>${c.tools}。</p><p>授课老师　${c.tutor}</p>${link('studio','认识老师')}<p class="muted">时间为建议练习时长。需要烧制的作品请交由专业工坊完成。</p></aside>
  </section></div>`;
 }
 const sideInfo=i=>`<h3>${courses[i].title}</h3>${progress(i)}`;
@@ -483,7 +692,7 @@ function lesson(i,j){
  db.opened=[i,...db.opened.filter(n=>n!==i)];save();
  return `<div class="wrap">${back('course/'+i,c.title+' · 课程安排')}<div class="workbench">
  <aside>${lessonList(i,j)}
- <div class="note"><label for="note">随堂笔记</label><textarea id="note" maxlength="1200" placeholder="记下手感、厚薄或下次想试的变化…">${esc(db.notes[id]||'')}</textarea>
+ <div class="note"><label for="note">${icon('book')} 随堂笔记</label><textarea id="note" maxlength="1200" placeholder="记下手感、厚薄或下次想试的变化…">${esc(db.notes[id]||'')}</textarea>
  <div id="noteStatus" role="status">${persistent?'自动存到本机，清空即可删除。':'仅保留到本次预览结束。'}</div>
  ${link('study/notes','查看全部笔记')}</div></aside>
  <article><div class="en">Lesson 0${j+1} / 03</div><h1>${l[0]}</h1>
@@ -516,7 +725,7 @@ function quiz(i,j,answer){
 function result(i){
  const c=courses[i];
  if(count(i)<3)return course(i);
- return `<div class="wrap story"><section class="badge">${vessel}<p class="hot">课程结业记录　·　${c.type}</p>
+ return `<div class="wrap story"><section class="badge">${seal}<p class="hot">课程结业记录　·　${c.type}</p>
  <h1>${c.title}</h1><p>三节课的随堂练习已全部答对。</p>${link('study','我的学习','btn')}</section>
  <h2>三步回顾</h2>${c.lessons.map((l,j)=>`<a class="chapter" href="#lesson/${i}/${j}"><i class="num">0${j+1}</i><div><h3>${l[0]}</h3>
  <p class="muted">${l[6]}</p>${db.notes[i*3+j]?'<p>笔记　'+esc(db.notes[i*3+j])+'</p>':''}</div>${icon('arrow')}</a>`).join('')}
@@ -527,7 +736,7 @@ function study(){
  const notes=Object.keys(db.notes).map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<18&&db.notes[i]);
  const saved=order.filter(i=>db.saved.includes(i));
  const studyTabs=[['study','课程进度'],['study/saved','收藏课程'],['study/notes','随堂笔记']];
- const empty=(label,url='catalog',action='浏览课程')=>`<section class="empty"><h3>${label}</h3><p>从一只小碗开始，跟着图文一步步练习。</p>${link(url,action,'btn')}</section>`;
+ const empty=(label,url='catalog',action='浏览课程')=>`<section class="empty">${vessel}<h3>${label}</h3><p>从一只小碗开始，跟着图文一步步练习。</p>${link(url,action,'btn')}</section>`;
  let content='';
  if(studyTab==='saved'){
   content=saved.length?tiles(saved):empty('还没有收藏课程')
@@ -542,17 +751,17 @@ function study(){
    return `<section class="record"><a href="#course/${i}">${photo(c.pic)}</a><div><small>${c.type} · ${c.tutor}</small><h3><a href="#course/${i}">${c.title}</a></h3>${progress(i)}</div>${count(i)===3?link('result/'+i,'查看学习成果','btn out'):start(i)}</section>`
   }).join('')||empty('还没有开始学习')
  }
- return `<div class="wrap">${title('我的学习','My studio',persistent?'进度、收藏和笔记保存在当前浏览器。':'当前预览仅保留本次学习记录，刷新后会重置。')}
+ return `<div class="wrap desk">${title('我的学习','My studio',persistent?'进度、收藏和笔记保存在当前浏览器。':'当前预览仅保留本次学习记录，刷新后会重置。')}
  <div class="stats"><span><b>${db.done.length}</b>完成课时</span><span><b>${saved.length}</b>已收藏</span><span><b>${notes.length}</b>条笔记</span></div>
- <nav class="nav" style="margin-bottom:32px">${studyTabs.map(([url,label])=>`<a href="#${url}" ${(url.split('/')[1]||'progress')===studyTab?'aria-current="page"':''}>${label}</a>`).join('')}</nav>${content}</div>`;
+ <nav class="nav" aria-label="学习记录">${studyTabs.map(([url,label])=>`<a href="#${url}" ${(url.split('/')[1]||'progress')===studyTab?'aria-current="page"':''}>${label}</a>`).join('')}</nav>${content}</div>`;
 }
 function studio(){
  return `<div class="wrap">${title('关于工坊','About Kiln Studio')}
  <section class="split">${photo(9,true)}<div><h2>两个人的陶艺教室</h2><p class="lead">最早的教室只有一张桌子，摆得下一架陶轮、几块木板，还有一排新做的茶杯。每次上完课，林芷都要留下三件东西，给下周来的人看。</p><p class="lead">一件刚做，一件半干，还有一件刚从窑里取出来。把它们放在一起，手指会比眼睛更早认出泥土的变化。</p></div></section>
  <section class="spaced">${heading('授课老师','Your teachers')}
- <div class="split"><div>${photo(2)}<div class="sign">Lin Zhi</div><h3>林芷 · 器形成型</h3><p class="lead">喜欢大口的碗、矮胖的壶。她习惯用手掌和指节作尺子，把练习里最容易忽略的厚薄、弧度和重心讲清楚。</p>${link('course/0','跟林芷学手捏')}</div>
+ <div class="split instructors"><div>${photo(2)}<div class="sign">Lin Zhi</div><h3>林芷 · 器形成型</h3><p class="lead">喜欢大口的碗、矮胖的壶。她习惯用手掌和指节作尺子，把练习里最容易忽略的厚薄、弧度和重心讲清楚。</p>${link('course/0','跟林芷学手捏')}</div>
  <div>${photo(5)}<div class="sign">Shen Qing</div><h3>沈青 · 纹样与釉色</h3><p class="lead">用窗边的光给每一块试片拍照，也收集街角的落叶。她的装饰课先在纸上画，再把有趣的纹样搬到器物上。</p>${link('course/3','跟沈青学彩绘')}</div></div></section>
- <section class="spaced story">${heading('课前小问','Before you begin')}
+ ${craftBook("inside")}<section class="spaced story">${heading('课前小问','Before you begin')}
  <details open><summary>家里没有陶轮，能学哪一门课？</summary><p>推荐从手捏碗和泥板压印开始。一张平整的桌面、一团湿泥和一块布即可练习基本手法。泥板课可以用两根同厚的木条辅助。</p></details>
  <details><summary>如何记录自己的学习进度？</summary><p>每节课末尾有一道问答，答对就记作完成。笔记输入后自动保存。在线预览里的记录只在本次浏览中有效，离线版会尝试保存在当前浏览器中。</p></details>
  <details><summary>做完的练习坯可以当餐具吗？</summary><p>本课制作的是练习坯，完成后用来观察造型。需要烧制或制作食用器皿时，请在专业陶艺工坊老师的指导下选材并完成后续工序。</p></details>
@@ -560,9 +769,9 @@ function studio(){
 }
 function work(i){
  const w=works[i];
- return `<div class="wrap">${back('works','器物志')}<section class="split">${photo(w.pic,true)}<div><div class="en">Object Nº 0${i+1}</div><h1>${w.title}</h1>
+ return `<div class="wrap">${back('works','器物志')}<section class="split portrait">${photo(w.pic,true)}<div><div class="en">Object Nº 0${i+1}</div><h1>${w.title}</h1>
  <p class="lead">${w.intro}</p><div class="sign">Kiln Studio</div></div></section>
- <article class="story spaced"><h2>${w.name}</h2><p>${w.copy}</p><h2>换个角度看</h2><p>${w.detail}</p>
+ <article class="story spaced reading"><h2>${w.name}</h2><p>${w.copy}</p><figure class="comparison">${photo([1,5,9][i])}<figcaption>${alts[[1,5,9][i]]} · 窑火工坊</figcaption></figure><h2>换个角度看</h2><p>${w.detail}</p>
  <div class="bar row actions">${link('course/'+w.course,'相关课程 · '+courses[w.course].type,'btn')}${link('work/'+((i+1)%works.length),'下一件器物')}</div></article></div>`
 }
 let page,i,j;
@@ -585,12 +794,12 @@ function render(){
    break;
   case 'result':main.innerHTML=result(i);break;
   case 'studio':main.innerHTML=studio();break;
-  case 'works':main.innerHTML='<div class="wrap">'+title('器物志','Objects & stories','三件工坊作品，三则关于触感、颜色与留白的手记。')+showcase()+'</div>';break;
+  case 'works':main.innerHTML='<div class="wrap journal">'+title('器物志','Objects & stories','三件工坊作品，三则关于触感、颜色与留白的手记。')+showcase()+'</div>';break;
   case 'work':main.innerHTML=work(i);break;
   case 'study':main.innerHTML=study();break;
   default:main.innerHTML=home();
  }
- images();
+ images();stageSections();
  document.title=$('h1').textContent+' · 窑火陶艺教室';
  window.scrollTo(0,0);
 }
@@ -604,16 +813,20 @@ main.addEventListener('click',event=>{
   db.saved=was?db.saved.filter(x=>x!==id):[...db.saved,id];save();
   button.setAttribute('aria-pressed',String(!was));
   if(page==='study'){render();main.focus({preventScroll:true})}
+ }else if('craft' in d){
+  const idx=Number(d.craft);
+  document.querySelectorAll('[data-craft]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+  const card=$('.craft-card');card.innerHTML=craftCard(idx);images(card);unfold(card);
  }else if('slide' in d){
   slide=(slide+Number(d.slide)+slides.length)%slides.length;
   const [id,text]=slides[slide],img=$('.window img');
-  img.dataset.photo=id;img.src=photos[id];img.alt=alts[id];
+  img.dataset.photo=id;img.src=photos[id];img.alt=alts[id];unfold(img);
   $('.caption').innerHTML='<i>0'+(slide+1)+' / 03</i>'+text;
  }else if('filter' in d||'clear' in d){
   group=d.filter||'全部';
   if('clear'in d){query='';$('.search input').value='';$('.search input').focus()}
   document.querySelectorAll('[data-filter]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.filter===group)));
-  filterCatalog();
+  filterCatalog();unfold($('#matches'));
  }else if(page==='lesson'&&'answer' in d){
   quiz(i,j,Number(d.answer));
   $('#quiz').scrollIntoView({block:'nearest'})
@@ -633,7 +846,72 @@ document.addEventListener('click',event=>{
  const anchor=event.target.closest('a[href]');
  if(anchor&&anchor.hash===location.hash)window.scrollTo(0,0)
 });
-window.addEventListener('hashchange',()=>{render();main.focus({preventScroll:true})});
+
+// Keep the selected photograph in view when crossing between an index and a detail.
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const positions=new Map();
+try{history.scrollRestoration='manual'}catch{}
+let selectedPhoto,viaLink=false,moving;
+document.addEventListener('click',event=>{
+ const a=event.target.closest('a[href^="#"]');
+ if(!a||a.hash===location.hash||event.metaKey||event.ctrlKey||event.defaultPrevented)return;
+ viaLink=true;selectedPhoto=a.querySelector('img[data-photo]');
+});
+const visiblePhoto=el=>el?.isConnected&&el.clientWidth&&el.getBoundingClientRect().top<innerHeight&&el.getBoundingClientRect().bottom>0;
+function crossPage(event){
+ const from=new URL(event.oldURL).hash,to=location.hash;
+ if(from===to)return;
+ moving?.skipTransition();
+ positions.set(from,scrollY);
+ if(positions.size>70)positions.delete(positions.keys().next().value);
+ const previous=!viaLink&&positions.has(to);
+ const offset=previous?positions.get(to):0;
+ const print=selectedPhoto||main.querySelector('.split>.photo img,.workbench figure img');
+ selectedPhoto=null;viaLink=false;
+ function replacePage(){
+  render();
+  window.scrollTo(0,offset);main.focus({preventScroll:true});
+ }
+ if(!document.startViewTransition||calm.matches||document.hidden){
+  replacePage();
+  if(!calm.matches)main.animate([{opacity:.7,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:200});
+  return;
+ }
+ const match=visiblePhoto(print)&&!print.closest('dialog')?print.dataset.photo:null;
+ if(match)print.style.viewTransitionName='selected-print';
+ const transition=document.startViewTransition(()=>{
+  replacePage();
+  if(!match)return;
+  const next=Array.from(main.querySelectorAll('img[data-photo]')).find(img=>img.dataset.photo===match&&visiblePhoto(img));
+  if(next){
+   next.style.viewTransitionName='selected-print';next.loading='eager';
+   return Promise.race([next.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,85))]);
+  }
+ });
+ moving=transition;
+ transition.finished.finally(()=>{
+  if(moving!==transition)return;
+  moving=null;main.querySelectorAll('img[style]').forEach(el=>el.style.removeProperty('view-transition-name'));
+ });
+}
+window.addEventListener('hashchange',crossPage);
+const enter=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+ for(const item of entries){
+  if(!item.isIntersecting)continue;
+  enter.unobserve(item.target);
+  if(!calm.matches)item.target.classList.add('arrive');
+ }
+},{threshold:0,rootMargin:'0px 0px -4% 0px'}):null;
+function stageSections(){
+ if(!enter)return;
+ enter.disconnect();
+ if(calm.matches)return;
+ for(const el of main.querySelectorAll('.course,.headline,.chapter,.showcase a,.steps li,.record,.craft-book,.studio,.instructors>div,.reading p,.comparison,.badge,details,#quiz,.syllabus aside')){
+  if(el.getBoundingClientRect().top>innerHeight-35)enter.observe(el);
+ }
+}
+
+
 render();
 </script>
 </body>
