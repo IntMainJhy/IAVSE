@@ -343,9 +343,9 @@ html:root[data-ui][data-color-mode][data-home-style][data-site-style] body .desi
 
   /* The preview button is platform chrome, not part of the source screenshot. */
   html[data-site-style] .rbp-application #design-directory .design-preview-trigger>span {
-    background: var(--iavse-background) !important;
-    color: var(--iavse-foreground) !important;
-    border: 1px solid var(--iavse-border) !important;
+    background: var(--platform-ink) !important;
+    color: var(--platform-paper) !important;
+    border: 1px solid var(--platform-paper) !important;
     box-shadow: none !important;
     text-shadow: none !important;
     backdrop-filter: none !important;

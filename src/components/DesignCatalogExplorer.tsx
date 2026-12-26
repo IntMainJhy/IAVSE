@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import {preload} from 'react-dom';
 import {templateCoverSrcSet} from '@/lib/template-cover.mjs';
-import {memo,useCallback,useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
+import {followChoices,reducedMotion,selectedIndex,showResults} from '@/lib/catalog-motion';
+import {memo,useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {useSearchParams} from 'next/navigation';
 import {ArrowDownUp,ChevronDown,PanelsTopLeft,SlidersHorizontal,SwatchBook} from 'lucide-react';
 import {Icon} from './Icons';
@@ -158,10 +159,47 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
  const favoriteCount = page.favoriteCount;
  const waitingForFavorites = filters.favorites === '1' && !favoritesReady;
  const loading = busy === 'first' || switching;
+ // Keep short responses from flashing a transient message in the live region.
+ // This delay applies to the label alone, never to the request or its results.
+ const [slow,setSlow]=useState(false);
+ useEffect(()=>{
+  if(!switching){setSlow(false);return;}
+  const timer=setTimeout(()=>setSlow(true),140);
+  return ()=>clearTimeout(timer);
+ },[switching]);
+ const collectionChange=(id:string)=>({collection:id,...(id==='project'?{industry:''}:{}),...(id==='design-system'?{scenario:''}:{})});
+ const warmCollection=(id:string)=>{
+  if(filters.collection===id||(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData)return;
+  // The same four local covers rendered eagerly by CatalogCards. This also
+  // covers the second visible row on phones without fetching an extra page.
+  const prefix=catalogPreviewItems(initial,page.revision,{...filters,...collectionChange(id)},favorites);
+  for(const {image} of prefix.slice(0,4)){
+   const imageSrcSet=templateCoverSrcSet(image);
+   if(image&&imageSrcSet)preload(image,{as:'image',imageSrcSet,fetchPriority:'high'});
+  }
+ };
  const visibleItems = useMemo(() => {
   if (current) return page.items;
   return switching ? catalogPreviewItems(initial, page.revision, filters, favorites) : [];
  }, [current, switching, page.items, page.revision, initial, filters, favorites]);
+ // Controls respond to local state. Only a committed, different page key
+ // animates results, so preview reuse and infinite scroll never replay a row.
+ const grid=useRef<HTMLDivElement>(null),lastPage=useRef(page.key),choices=useRef<number[]>([]);
+ useLayoutEffect(()=>{
+  const root=grid.current?.parentElement;
+  if(!root)return;
+  const selected=Array.from(root.querySelectorAll<HTMLElement>('.design-browse .directory-facet-options button[aria-pressed=true],.directory-quick-filters button[aria-pressed=true]'));
+  if(matchMedia(reducedMotion).matches||document.hidden){choices.current=selected.map(selectedIndex);return;}
+  const motion=followChoices(selected,choices.current);
+  choices.current=motion.next;
+  return motion.stop;
+ },[filters.collection,filters.visual,filtersOpen]);
+ useLayoutEffect(()=>{
+  if(lastPage.current===page.key)return;
+  lastPage.current=page.key;
+  if(document.hidden||matchMedia(reducedMotion).matches)return;
+  return showResults(grid.current);
+ },[page.key]);
  const availableScenarios=SCENARIOS.filter(({id}:{id:string})=>page.facets.scenarios[id]);
  const industryChoices=REFERENCE_INDUSTRIES.map(option=>({...option,count:page.facets.industries[option.id]||0})).filter(option=>option.count);
  const visualChoices=VISUAL_STYLES.map(option=>({...option,count:page.facets.visualStyles[option.id]||0})).filter(option=>option.count);
@@ -233,13 +271,15 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
    </div>
    <DirectoryFacet label={t('内容类型')}>
     {groups.map(([id,label,short])=><button key={id} type="button" aria-pressed={filters.collection===id}
-     onClick={()=>update({collection:id,...(id==='project'?{industry:''}:{}),...(id==='design-system'?{scenario:''}:{})})}>
+     onPointerDown={event=>{if(event.isPrimary&&event.button===0)warmCollection(id)}}
+     onKeyDown={event=>{if(!event.repeat&&['Enter',' '].includes(event.key))warmCollection(id)}}
+     onClick={()=>update(collectionChange(id))}>
      {locale==='zh'?<><span className="collection-full">{label}</span><span className="collection-short">{short}</span></>:t(label)}
      <span className="collection-count">{counts[id]}</span>
     </button>)}
    </DirectoryFacet>
    <div className="design-directory-meta">
-    <p className="design-result" role="status">{waitingForFavorites?t('正在读取收藏…'):loading&&!items.length?t('加载中…'):<>{page.total} {t('项资源')}{hasMore&&<span> · {t('已显示')} {items.length}</span>}</>}</p>
+    <p className="design-result" role="status" aria-busy={switching&&!slow}>{waitingForFavorites?t('正在读取收藏…'):loading&&!items.length&&slow?t('加载中…'):<>{page.total} {t('项资源')}{page.nextCursor&&<span> · {t('已显示')} {page.items.length}</span>}</>}</p>
     {active&&<button className="dir-reset" type="button" onClick={()=>update({...empty,collection:filters.collection})}><Icon name="close"/><span>{t('清除筛选')}</span></button>}
    </div>
    {!filtersOpen&&<div className="directory-quick-filters" role="group" aria-label={t('视觉风格')}>
@@ -263,7 +303,7 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
     </button>
    </div>
   {storageMessage&&<p className="explorer-storage" role="status">{storageMessage}</p>}
-  <div className="design-grid" aria-busy={busy!=='idle'||switching} inert={switching} data-filtered={switching || page.batchStart===0 || undefined}>
+  <div ref={grid} className="design-grid" aria-busy={busy!=='idle'||switching} inert={switching} data-filtered={switching || page.batchStart===0 || undefined}>
    <CatalogCards items={visibleItems} batchStart={switching ? 0 : page.batchStart} query={directoryQuery} favorites={favorites} favorite={favorite} onPreview={openPreview}/>
   </div>
   {!waitingForFavorites&&!loading&&!error&&!items.length&&<div className="design-empty"><Icon name="search"/><h2>{t(filters.favorites==='1'&&!favorites.length?'还没有收藏的模板':'没有匹配这些条件的模板')}</h2><p>{t('试试减少筛选条件，或从全部模板开始浏览。')}</p><button type="button" onClick={()=>update(empty)}>{t('浏览全部资源')}</button></div>}

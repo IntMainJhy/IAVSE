@@ -10,3 +10,9 @@ html:root[data-ui][data-color-mode] body .site-announcement .notice-star{border:
 .navigation-link-state[data-pending=true]{opacity:1;animation:navigation-link-work 650ms ease-in-out infinite alternate}
 @keyframes navigation-link-work{to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.navigation-link-state[data-pending=true]{animation:none;transform:none}}
+
+/* A pending destination gets a dot. Only the committed tab owns the underline. */
+.resource-tab-link .navigation-link-state[data-pending=true]{
+ left:50%;right:auto;bottom:3px;width:5px;height:5px;margin-left:-2px;
+ background:var(--platform-accent);animation:none;transform:none;
+}

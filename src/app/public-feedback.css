@@ -1,0 +1,60 @@
+/* Active backgrounds are solid when idle. Temporarily put just that ink
+   on a pseudo-element while moving it between two labels in the same row. */
+@media (prefers-reduced-motion:no-preference){
+ .resource-tab-link[aria-current]::after{transform-origin:left center}
+ /* Other labels sit above the moving ink. Disable the inherited background
+    crossfade here to avoid a second selection flashing at the old position. */
+ :is(.catalog-filters nav,.design-browse .directory-facet-options,.directory-quick-filters):has(>[data-choice-glide]) > :is(a,button):not([data-choice-glide]){
+  position:relative;z-index:1;
+ }
+ @layer rbp {
+  html[data-ui] .catalog-filters nav>a,
+  html[data-ui] #design-directory :is(.design-browse .directory-facet-options,.directory-quick-filters)>button{
+   transition:color 140ms ease,scale 140ms var(--motion-ease)!important;
+  }
+  html[data-ui] :is(.catalog-filters nav,.design-browse .directory-facet-options,.directory-quick-filters):has(>[data-choice-glide]) > :is(a,button):not([data-choice-glide]){
+   background-color:transparent!important;
+  }
+  html[data-ui] body :is(#design-directory,.catalog-library-page) [data-choice-glide]:is([aria-pressed=true],[aria-current]){
+   position:relative;isolation:isolate;background:transparent!important;
+  }
+ }
+ [data-choice-glide]:is([aria-pressed=true],[aria-current])::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:var(--platform-selected);border-radius:inherit;transform-origin:left center;
+ }
+ #design-directory .directory-quick-filters [data-choice-glide]::before{background:var(--platform-accent-soft)}
+ /* Motion follows the open state; the closed panel is never kept in the tab order. */
+ #design-directory .directory-more:not([hidden]),.collection-picks[open] .creator-picks,
+ .iavse-account-sheet[open] .iavse-account-sheet__body{
+  animation:iavse-unfold 215ms var(--motion-ease);
+ }
+ .catalog-filters .facet-expand svg,.collection-picks summary svg:last-child{
+  transition:transform 175ms var(--motion-ease);
+ }
+ #design-directory .directory-filter-toggle[aria-expanded=true] svg{rotate:-12deg}
+ #design-directory .directory-filter-toggle svg{transition:rotate 200ms var(--motion-ease)}
+ :is(.catalog-library-page,#design-directory) :is(.collection-share,.facet-expand,.dir-action,.directory-search-submit,.directory-toolkit-toggle),
+ .about-page .about-actions a,.public-content-site :is(.skill-card-bottom a,.blog-directory-create){
+  transition:scale 175ms var(--motion-ease),background-color var(--motion-fast) ease,color var(--motion-fast) ease;
+ }
+ :is(.public-content-site,.about-page) :is(.catalog-filters nav > a,.dir-action,.directory-facet-options button,.directory-quick-filters button,.directory-search-submit,.directory-toolkit-toggle,.skill-card-bottom a,.collection-share,.facet-expand,.about-actions a,.blog-directory-create):is(:active,[data-iavse-pressed]):not(:disabled,[aria-disabled=true]){
+  scale:.967;transition-duration:75ms;
+ }
+ .iavse-mobile-dock__tab[data-iavse-pressed] svg{transform:scale(.87)}
+ .iavse-mobile-dock__tab[aria-current] svg{animation:iavse-dock-arrival 230ms var(--motion-ease)}
+}
+@keyframes iavse-unfold{from{opacity:.7;translate:0 -6px}to{opacity:1;translate:0}}
+@keyframes iavse-dock-arrival{from{translate:0 2px}60%{translate:0 -2px}to{translate:0}}
+
+/* Colors are also feedback for people who turn off motion. */
+:where(.catalog-filters,.public-content-site,.iavse-platform-shell) :is(.resource-tab-link,.skill-card-bottom a,.directory-toolkit-toggle,.iavse-header__link)[data-iavse-pressed]{
+ color:var(--platform-accent);
+}
+.iavse-mobile-dock__tab[data-iavse-pressed]{color:var(--platform-accent);background-color:var(--platform-accent-soft)}
+@layer rbp{
+ html[data-ui] .catalog-filters nav>a[data-iavse-pressed]:not([aria-current]){background:var(--platform-accent-soft)!important}
+}
+#design-directory :is(.directory-facet-options,.directory-quick-filters) button[data-iavse-pressed]:not([aria-pressed=true]){
+ background-color:var(--platform-accent-soft);color:var(--platform-ink);
+}

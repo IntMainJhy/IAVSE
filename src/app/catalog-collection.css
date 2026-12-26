@@ -94,14 +94,18 @@ html[data-ui] .catalog-library-page .catalog-filters nav>a:focus-visible{outline
 }
 .collection-tab{
  position:relative;display:flex;align-items:center;align-self:flex-start;gap:7px;
- min-height:40px;max-width:calc(100% - 50px);background:var(--folder-paper);padding:3px 12px 3px 18px;
+ min-height:40px;max-width:calc(100% - 50px);background:var(--folder-surface,var(--folder-paper));padding:3px 12px 3px 18px;
  font:600 13px/1.4 var(--platform-font);font-variant-numeric:tabular-nums;
 }
 .collection-tab svg,.skill-card-bottom svg,.collection-arrow{flex:none}
 .collection-sheet{
  position:relative;display:flex;flex:1;flex-direction:column;margin:0 9px 9px;padding:18px 19px;gap:12px;
- background:var(--platform-paper);border-radius:11px;box-shadow:0 3px 12px rgb(36 39 84 / .06);
+ border-radius:11px;
 }
+a.collection-file .collection-sheet,.skill-tool-card .collection-sheet::before{
+ background:var(--platform-paper);box-shadow:0 3px 12px rgb(36 39 84 / .06);
+}
+.skill-tool-card .collection-sheet::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
 .library-card-heading,.skill-card-title a{display:flex;align-items:center;gap:12px}
 html[data-ui] .catalog-library-page .collection-sheet :is(h2,h3){
  color:var(--platform-ink);letter-spacing:-.018em;text-wrap:balance;
@@ -112,7 +116,7 @@ html[data-ui] .catalog-library-page .collection-sheet p{
 }
 .collection-arrow{
  margin-left:auto;width:28px;height:28px;padding:5px;border-radius:50%;
- background:var(--platform-soft);color:var(--platform-muted);stroke-width:1.8;
+ background:var(--folder-surface,var(--platform-soft));color:var(--platform-muted);stroke-width:1.8;
 }
 .library-card-identity,.skill-card-title a>span:not(.catalog-artwork){min-width:0}
 .library-card-source{display:flex;align-items:center;gap:5px;margin-top:4px;font:450 12px/1.45 var(--platform-font);color:var(--platform-muted)}
@@ -121,9 +125,9 @@ html[data-ui] .catalog-library-page .collection-sheet p{
 .library-sections::before{content:"";width:3px;height:3px;background:currentColor;border-radius:50%;margin-inline:2px}
 .catalog-shelf--docs .collection-tab{gap:9px}
 .catalog-resource-card .collection-sheet{gap:14px}
-.catalog-library-page .collection-file:is(:hover,:focus-within) .collection-arrow{color:var(--platform-ink);background:var(--folder-paper)}
+.catalog-resource-card .collection-file[target=_blank]{--folder-direction:translate(3px,-3px)}
 .skill-card-featured{position:absolute;right:12px;top:3px;display:inline-flex;align-items:center;gap:4px;font:550 12px/1.5 var(--platform-font);color:var(--platform-accent)}
-.skill-tool-card .collection-sheet{padding-bottom:0}
+.skill-tool-card .collection-sheet{isolation:isolate;padding-bottom:0}
 .skill-card-title a{color:inherit;text-decoration:none;min-height:44px}
 .skill-card-title a::after{content:"";position:absolute;inset:0;border-radius:11px}
 .skill-card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto;padding-top:1px}
@@ -144,13 +148,6 @@ html[data-ui] .catalog-library-page .collection-sheet p{
 .catalog-library-page .skill-pagination a{border-radius:24px;border-color:var(--platform-line);color:inherit;text-decoration:none}
 .catalog-library-page .skill-pagination a:hover{background:var(--platform-accent-soft)}
 .catalog-library-page .collection-file:focus-visible,.skill-card-title a:focus-visible::after{outline:2px solid var(--platform-accent);outline-offset:-3px}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
- .collection-sheet,.collection-arrow,.catalog-artwork>svg{transition:transform 240ms var(--motion-ease),background-color 240ms var(--motion-ease)}
- .collection-file:hover .catalog-artwork>svg{transform:rotate(-5deg) scale(1.04)}
- .collection-file:hover .collection-sheet{transform:translateY(-3px)}
- .collection-file:hover .collection-arrow{transform:translateX(3px)}
- .catalog-shelf--resources .collection-file:hover .collection-arrow{transform:translate(2px,-2px)}
-}
 @supports(content-visibility:auto){
  .skill-tool-card{content-visibility:auto;contain-intrinsic-block-size:auto 266px}
  .catalog-resource-card{content-visibility:auto;contain-intrinsic-block-size:auto 210px}

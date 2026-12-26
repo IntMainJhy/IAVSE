@@ -26,9 +26,53 @@ html:root[data-ui][data-color-mode] body .resource-legal-frame :is(a,button):foc
 
 /* The same curved paper tab frames previews and text entries. */
 #design-directory .design-card-folder::before,.collection-file::before{
- content:""; position:absolute; z-index:-1; inset:26px 0 0; background:var(--folder-paper); border-top-right-radius:16px;
+ content:""; position:absolute; z-index:-1; inset:26px 0 0; background:var(--folder-surface,var(--folder-paper)); border-top-right-radius:16px;
 }
 #design-directory .design-card-tab::after,.collection-tab::after{
  content:""; position:absolute; top:0; left:calc(100% - 1px); width:42px; height:27px; background:inherit;
  clip-path:path("M0 0H4C19 0 22 26 39 26H42V27H0Z");
+}
+
+/* Only the primary target lifts the paper. Sources, licenses and favorites act independently. */
+@media (hover:hover) and (pointer:fine) {
+ :where(.design-card-folder:hover,a.collection-file:hover,.skill-tool-card:has(.skill-card-title a:hover)){
+  --folder-surface:color-mix(in srgb,var(--folder-paper),var(--platform-accent) 7%);
+  --folder-lift:translateY(-4px);
+  --folder-mark:rotate(-7deg) scale(1.08);
+  --folder-arrow:var(--folder-direction,translateX(3px));
+  --folder-follow:36ms;
+ }
+}
+:where(.design-card-folder:has(:focus-visible),a.collection-file:focus-visible,.skill-tool-card:has(.skill-card-title a:focus-visible)){
+ --folder-surface:color-mix(in srgb,var(--folder-paper),var(--platform-accent) 10%);
+}
+:where(.design-gallery-card[data-iavse-pressed]>.design-card-folder,.design-card-folder:active,
+ .collection-file[data-iavse-pressed],a.collection-file:active,.skill-tool-card:has(.skill-card-title a:active)){
+ --folder-surface:color-mix(in srgb,var(--folder-paper),var(--platform-accent) 18%);
+ --folder-lift:translateY(1px) scale(.98);
+ --folder-mark:scale(.91);
+ --folder-arrow:scale(.9);
+ --folder-speed:80ms;
+ --folder-follow:0ms;
+}
+@media (prefers-reduced-motion:no-preference){
+ #design-directory .design-card-folder::before,#design-directory .design-card-tab,
+ .collection-file::before,.collection-file .collection-tab{
+  transition:background-color var(--folder-speed,var(--motion-short)) var(--motion-ease);
+ }
+ /* Keep the preview button, stretched link and secondary actions in their original hit boxes. */
+ #design-directory .design-card-folder .design-media,a.collection-file>.collection-sheet,
+ .skill-tool-card .collection-sheet::before,.about-channel>.about-sheet{
+  transform:var(--folder-lift,none);
+  transition:transform var(--folder-speed,var(--motion-short)) var(--motion-ease);
+ }
+ #design-directory .design-card-tab svg,.collection-file .catalog-artwork,.about-channel .collection-tab svg{
+  transform:var(--folder-mark,none);
+  transition:transform var(--folder-speed,var(--motion-short)) var(--motion-ease) var(--folder-follow,0ms);
+ }
+ .collection-file .collection-arrow,.about-channel>svg{
+  transform:var(--folder-arrow,none);
+  transition:transform var(--folder-speed,var(--motion-short)) var(--motion-ease) var(--folder-follow,0ms),
+   background-color var(--folder-speed,var(--motion-short)) var(--motion-ease);
+ }
 }

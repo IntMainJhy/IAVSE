@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import ts from 'typescript';
-import {RBP_MOTION,revealDelay} from '../src/lib/rbp-motion.mjs';
+import {RBP_MOTION,revealDelay,routeEntrances} from '../src/lib/rbp-motion.mjs';
 const source=fs.readFileSync(new URL('../src/components/rbp/ui/application-reveal.tsx',import.meta.url),'utf8');
 function setup({reduced=false,io=true,width=1200,height=800}={}){
  let effect,changes,cleanup,path='/community',query='';const events={},windowEvents={},mediaEvents={},animations=[],nodes=[],observers=[],frames=new Map();let frameId=0;
@@ -16,7 +16,7 @@ function setup({reduced=false,io=true,width=1200,height=800}={}){
  }
  const application=new Element(),body=new Element();body.children.push(application);application.parentElement=body;
  const document={body,activeElement:null,querySelectorAll:selector=>selector==='.rbp-application'?[application]:body.querySelectorAll(selector),addEventListener:(n,f)=>events[n]=f,removeEventListener:n=>delete events[n]};
- const exports={};const modules={react:{useEffect:f=>effect=f},'next/navigation':{usePathname:()=>path,useSearchParams:()=>new URLSearchParams(query)},'@/lib/rbp-motion.mjs':{RBP_MOTION,revealDelay}};
+ const exports={};const modules={react:{useEffect:f=>effect=f},'next/navigation':{usePathname:()=>path,useSearchParams:()=>new URLSearchParams(query)},'@/lib/rbp-motion.mjs':{RBP_MOTION,revealDelay,routeEntrances}};
  class IO{constructor(callback,options){Object.assign(this,{callback,options,observed:new Set});observers.push(this);}observe(n){this.observed.add(n)}unobserve(n){this.observed.delete(n)}disconnect(){this.observed.clear();this.disconnected=true;}}
  let mutationsDisconnected=false;
  const context={document,exports,require:k=>modules[k],matchMedia:()=>media,window:{...(io?{IntersectionObserver:IO}:{}),innerHeight:height,innerWidth:width,addEventListener:(n,f)=>windowEvents[n]=f,removeEventListener:n=>delete windowEvents[n]},IntersectionObserver:IO,getComputedStyle:node=>({transform:`matrix(1, 0, 0, 1, 0, ${animations.findLast(a=>a.node===node&&!a.cancelled)?.translationY||0})`}),DOMMatrixReadOnly:class{constructor(transform){const values=transform.match(/matrix\((.*)\)/)[1].split(',').map(Number);this.m41=values[4];this.m42=values[5];}},MutationObserver:class{constructor(cb){changes=cb}observe(){}disconnect(){mutationsDisconnected=true}},requestAnimationFrame:f=>{const id=++frameId;frames.set(id,f);return id},cancelAnimationFrame:id=>frames.delete(id)};
@@ -153,5 +153,15 @@ test('scroll enhancement does not add React hydration-sensitive attributes to st
 });
 
 test('functional resource and blog directories stay visible without automatic entrance effects',()=>{
- for(const match of ['.content-resource-hub','.blog-directory-page']){const s=setup(),directory=s.node({parent:s.application,match}),heading=s.node({parent:directory,automatic:true});s.mount();assert.equal(s.observer.observed.has(heading),false);assert.equal(heading.__iavseReveal,undefined);s.unmount();}
+ for(const match of ['.content-resource-hub','.catalog-library-page','.blog-directory-page']){const s=setup(),directory=s.node({parent:s.application,match}),heading=s.node({parent:directory,automatic:true});s.mount();assert.equal(s.observer.observed.has(heading),false);assert.equal(heading.__iavseReveal,undefined);s.unmount();}
+});
+
+test('an arriving route owns its title once and later viewport crossings keep normal motion',()=>{
+ const s=setup(),heading=s.node({parent:s.application}),title=s.node({parent:heading,automatic:true});
+ routeEntrances.add(heading);
+ s.mount();s.enter([title]);assert.equal(s.animations.length,0);
+ routeEntrances.delete(heading);
+ s.move([title],{top:900});s.viewportChange([title],false);
+ s.move([title],{top:60});s.enter([title]);assert.equal(s.animations.length,1);
+ s.unmount();
 });
