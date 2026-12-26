@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useId,useRef,useState} from 'react';
 import Link from 'next/link';
+import {ZoomIn,ZoomOut} from 'lucide-react';
 import {Icon} from './Icons';
 import {usePreviewMotion} from './usePreviewMotion';
 import {templateCoverSrcSet} from '@/lib/template-cover.mjs';
@@ -64,7 +65,12 @@ export function DesignPreviewDialog({entry,onClose,returnFocus,directoryQuery}:{
   {!imagePreview&&<div className="design-preview-tools"><div className="design-preview-viewports" role="group" aria-label={t('预览尺寸')}>{previewViewports.map(item=><button key={item.id} type="button" aria-pressed={viewport===item.id} onClick={()=>setViewport(item.id)}>{t(item.label)}{item.width&&<span>{item.width}</span>}</button>)}</div><output className="design-preview-dimensions">{stageSize.width>0?`${Math.round(frameWidth)} × ${frameHeight}`:'—'}</output></div>}
   {slow&&!loaded&&<p className="design-preview-slow" role="status">{t('演示加载较慢，也可以独立打开演示。')}</p>}
   <div ref={stage} className="design-zoom-content design-preview-stage">
-   {imagePreview?<DesignMedia entry={entry} large eager/>:<>
+   {imagePreview?<><DesignMedia entry={entry} large eager/>
+    <button type="button" className="preview-zoom-toggle">
+     <span><ZoomIn aria-hidden="true" size={19}/>{t('放大截图')}</span>
+     <span><ZoomOut aria-hidden="true" size={19}/>{t('还原大小')}</span>
+    </button>
+   </>:<>
     {!loaded&&<div className="design-preview-pending" role="status"><span aria-hidden="true"/>{t('加载中…')}</div>}
     <div className="design-preview-viewport" data-viewport={viewport} style={{width:frameWidth*scale,height:stageSize.height||'100%'}}>
      <div className="design-preview-scaled" style={{width:frameWidth,height:frameHeight,transform:`scale(${scale})`}}>
@@ -77,7 +83,7 @@ export function DesignPreviewDialog({entry,onClose,returnFocus,directoryQuery}:{
   <footer>
    <span>{t(entry.template?.kind==='design-system'?'配色、字体与组件规范预览，不等同于完整应用。':'保留原作者实现；功能、技术栈和许可见模板详情。')}{entry.license&&<> · <a href={entry.license.url} target="_blank" rel="noopener noreferrer">{entry.license.name}</a></>}</span>
    <nav>
-    {imagePreview?<a href={experience} target="_blank" rel="noopener noreferrer">{t(entry.template?.repository?'查看源码':'在原站查看')} ↗</a>:variant&&<a href={variant} target="_blank" rel="noopener noreferrer">{t('独立打开预览')} ↗</a>}
+    {imagePreview?<a href={experience} target="_blank" rel="noopener noreferrer">{t(entry.template?.repository?'查看源码':'在原站查看')} ↗</a>:variant?.startsWith('/examples/')?<a href={variant} download={entry.slug+'.html'}>{t('下载示例')} ↓</a>:variant&&<a href={variant} target="_blank" rel="noopener noreferrer">{t('独立打开预览')} ↗</a>}
     <Link prefetch={false} href={'/resources/designs/'+entry.slug+(directoryQuery?'?'+new URLSearchParams({directory:directoryQuery}):'')} onClick={onClose}>{t('模板详情与来源')} ↗</Link>
    </nav>
   </footer>

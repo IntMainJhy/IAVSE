@@ -11,7 +11,7 @@ import {templateCoverSrcSet} from '../src/lib/template-cover.mjs';
 test('a prebuilt index keeps every combined filter, order and count identical',()=>{
  const index=createCatalogIndex(entries);
  assert.equal(index.counts.all,entries.length);
- assert.equal(index.counts.project,18);assert.equal(index.counts['design-system'],54);
+ assert.equal(index.counts.project,24);assert.equal(index.counts['design-system'],54);
  for(const filters of [{},{q:'finance'},{q:'文档'},{collection:'project',scenario:'docs'},{visual:'minimal',industry:'finance'},{favorites:'1',sort:'name'},{collection:'design-system',industry:'ai',q:'Claude'}])assert.deepEqual(filterCatalog(entries,filters,['voltagent-stripe'],index),filterCatalog(entries,filters,['voltagent-stripe']));
  assert.equal(index.scenarios.get('docs'),4);
  const next=[...entries,{...entries[0],slug:'new-snapshot-entry'}];

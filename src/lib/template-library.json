@@ -321,6 +321,474 @@
     "image": "/template-covers/project-nextdevtpl.webp?v=29a4d1c2dbd3fb6d"
   },
   {
+    "id": "template-trail-notes",
+    "slug": "template-trail-notes",
+    "title": "山行手记 · 徒步行程规划",
+    "summary": "从六条虚构的山野线路里，按难度挑选路线，规划每日路段。把几段路加入行程，核对累计里程和爬升。",
+    "category": "旅行",
+    "tags": [
+      "完整示例",
+      "旅行",
+      "单文件"
+    ],
+    "source": {
+      "name": "IAVSE",
+      "url": "https://github.com/IntMainJhy/IAVSE/blob/main/public/examples/trail-notes/index.html"
+    },
+    "creator": {
+      "name": "IAVSE",
+      "url": "https://github.com/IntMainJhy/IAVSE"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
+      "status": "verified"
+    },
+    "provenance": {
+      "verifiedAt": "2026-12-26",
+      "evidenceUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/public/examples/trail-notes/index.html",
+      "note": "IAVSE 原创前端示例。插画、内容和交互随 HTML 一起提供。预览中的数据仅供体验，刷新后可能重置，操作不连接实际业务服务。"
+    },
+    "template": {
+      "kind": "project",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "features": [
+        "徒步路线图册与难度筛选",
+        "按天查看分段计划",
+        "行程增删与距离、爬升汇总"
+      ],
+      "repository": "https://github.com/IntMainJhy/IAVSE",
+      "licenseUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
+      "sourcePath": "public/examples/trail-notes/index.html",
+      "scenarios": [
+        "editorial",
+        "creative"
+      ],
+      "author": "IAVSE",
+      "industries": [],
+      "visualStyles": [
+        "editorial",
+        "playful"
+      ],
+      "downloadUrl": "/examples/trail-notes/index.html",
+      "previewNote": "打开雾岭观日线，选择两天，加入行程后核对每日分段。再选一条路线，试试移除后汇总数字的变化。"
+    },
+    "palette": [
+      "#85c4c6",
+      "#183a37",
+      "#f9f8ef",
+      "#eff58c"
+    ],
+    "typography": "中文系统字体与层次清晰的标题，数字按相同单位对齐。",
+    "layout": "以层叠山峦、日出与路径线绘制每条路线。主视觉左侧留出路线名称和查看入口，窄屏让图册有足够空间按行浏览。",
+    "motion": "操作后即时更新内容和选中状态，保留当前上下文。",
+    "prompt": "制作一套可以从头到尾操作的山行手记 · 徒步行程规划网站。以层叠山峦、日出与路径线绘制每条路线。主视觉左侧留出路线名称和查看入口，窄屏让图册有足够空间按行浏览。从六条虚构的山野线路里，按难度挑选路线，规划每日路段。把几段路加入行程，核对累计里程和爬升。关键流程如下。打开雾岭观日线，选择两天，加入行程后核对每日分段。再选一条路线，试试移除后汇总数字的变化。让每个入口都有可见结果，保留清楚的返回路径，在手机与桌面分别安排阅读顺序和操作区域。",
+    "specification": "## 运行示例\n\n下载页面中的 HTML 文件，用浏览器直接打开。样式、插图、数据和交互都包含在文件里，无需安装依赖。\n\n## 体验路径\n\n打开雾岭观日线，选择两天，加入行程后核对每日分段。再选一条路线，试试移除后汇总数字的变化。\n\n## 布局与配色\n\n以层叠山峦、日出与路径线绘制每条路线。主视觉左侧留出路线名称和查看入口，窄屏让图册有足够空间按行浏览。\n\n## 组件提示词\n\n- 徒步路线图册与难度筛选\n\n- 按天查看分段计划\n\n- 行程增删与距离、爬升汇总\n\n## 二次开发\n\n先修改 HTML 内的数据和插图，再调整样式与交互。若需多人使用或跨设备同步，需另接业务服务。分发时请保留文件内的 MIT 许可。",
+    "preview": {
+      "theme": "light",
+      "layout": "product",
+      "accent": "#85c4c6"
+    },
+    "image": "/template-covers/project-trail-notes.webp?v=8c1d252f6c93e122",
+    "previewPolicy": "embed",
+    "previewUrl": "/examples/trail-notes/index.html",
+    "websiteUrl": "/examples/trail-notes/index.html"
+  },
+  {
+    "id": "template-object-store",
+    "slug": "template-object-store",
+    "title": "格物商店 · 家居购物",
+    "summary": "家具、灯具和器皿组成的小型商店。挑选颜色，加入购物袋，调整件数并核对明细，完成一笔本地模拟订单。",
+    "category": "电商",
+    "tags": [
+      "完整示例",
+      "电商",
+      "单文件"
+    ],
+    "source": {
+      "name": "IAVSE",
+      "url": "https://github.com/IntMainJhy/IAVSE/blob/main/public/examples/object-store/index.html"
+    },
+    "creator": {
+      "name": "IAVSE",
+      "url": "https://github.com/IntMainJhy/IAVSE"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
+      "status": "verified"
+    },
+    "provenance": {
+      "verifiedAt": "2026-12-26",
+      "evidenceUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/public/examples/object-store/index.html",
+      "note": "IAVSE 原创前端示例。插画、内容和交互随 HTML 一起提供。预览中的数据仅供体验，刷新后可能重置，操作不连接实际业务服务。"
+    },
+    "template": {
+      "kind": "project",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "features": [
+        "商品分类与独立详情",
+        "规格选择与购物袋数量调整",
+        "订单核对与本地回执"
+      ],
+      "repository": "https://github.com/IntMainJhy/IAVSE",
+      "licenseUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
+      "sourcePath": "public/examples/object-store/index.html",
+      "scenarios": [
+        "ecommerce"
+      ],
+      "author": "IAVSE",
+      "industries": [],
+      "visualStyles": [
+        "minimal",
+        "bold"
+      ],
+      "downloadUrl": "/examples/object-store/index.html",
+      "previewNote": "在灯具中选择浮岛台灯，更改规格，加入购物袋并调整数量。进入结算核对金额，确认模拟下单后打开订单记录。"
+    },
+    "palette": [
+      "#bb351c",
+      "#211e1a",
+      "#ffe2be",
+      "#1a49b0"
+    ],
+    "typography": "中文系统字体与层次清晰的标题，数字按相同单位对齐。",
+    "layout": "以暖色纸张衬托原创器物图。给主推商品更大的展示空间，价格、材质、颜色选择和购物袋层次清楚。",
+    "motion": "操作后即时更新内容和选中状态，保留当前上下文。",
+    "prompt": "制作一套可以从头到尾操作的格物商店 · 家居购物网站。以暖色纸张衬托原创器物图。给主推商品更大的展示空间，价格、材质、颜色选择和购物袋层次清楚。家具、灯具和器皿组成的小型商店。挑选颜色，加入购物袋，调整件数并核对明细，完成一笔本地模拟订单。关键流程如下。在灯具中选择浮岛台灯，更改规格，加入购物袋并调整数量。进入结算核对金额，确认模拟下单后打开订单记录。让每个入口都有可见结果，保留清楚的返回路径，在手机与桌面分别安排阅读顺序和操作区域。",
+    "specification": "## 运行示例\n\n下载页面中的 HTML 文件，用浏览器直接打开。样式、插图、数据和交互都包含在文件里，无需安装依赖。\n\n## 体验路径\n\n在灯具中选择浮岛台灯，更改规格，加入购物袋并调整数量。进入结算核对金额，确认模拟下单后打开订单记录。\n\n## 布局与配色\n\n以暖色纸张衬托原创器物图。给主推商品更大的展示空间，价格、材质、颜色选择和购物袋层次清楚。\n\n## 组件提示词\n\n- 商品分类与独立详情\n\n- 规格选择与购物袋数量调整\n\n- 订单核对与本地回执\n\n## 二次开发\n\n先修改 HTML 内的数据和插图，再调整样式与交互。若需多人使用或跨设备同步，需另接业务服务。分发时请保留文件内的 MIT 许可。",
+    "preview": {
+      "theme": "light",
+      "layout": "product",
+      "accent": "#bb351c"
+    },
+    "image": "/template-covers/project-object-store.webp?v=99eb1c9aec7b6e2b",
+    "previewPolicy": "embed",
+    "previewUrl": "/examples/object-store/index.html",
+    "websiteUrl": "/examples/object-store/index.html"
+  },
+  {
+    "id": "template-chapter-shelf",
+    "slug": "template-chapter-shelf",
+    "title": "序章 · 短篇阅读室",
+    "summary": "带六篇原创短文的阅读书架。按体裁查找文章，自定正文字号，收藏篇目，把想法留在段落旁。",
+    "category": "阅读",
+    "tags": [
+      "完整示例",
+      "阅读",
+      "单文件"
+    ],
+    "source": {
+      "name": "IAVSE",
+      "url": "https://github.com/IntMainJhy/IAVSE/blob/main/public/examples/chapter-shelf/index.html"
+    },
+    "creator": {
+      "name": "IAVSE",
+      "url": "https://github.com/IntMainJhy/IAVSE"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
+      "status": "verified"
+    },
+    "provenance": {
+      "verifiedAt": "2026-12-26",
+      "evidenceUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/public/examples/chapter-shelf/index.html",
+      "note": "IAVSE 原创前端示例。插画、内容和交互随 HTML 一起提供。预览中的数据仅供体验，刷新后可能重置，操作不连接实际业务服务。"
+    },
+    "template": {
+      "kind": "project",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "features": [
+        "按分类浏览短文和收藏",
+        "字号调整与段落批注",
+        "集中浏览、修改和删除笔记"
+      ],
+      "repository": "https://github.com/IntMainJhy/IAVSE",
+      "licenseUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
+      "sourcePath": "public/examples/chapter-shelf/index.html",
+      "scenarios": [
+        "blog",
+        "editorial"
+      ],
+      "author": "IAVSE",
+      "industries": [],
+      "visualStyles": [
+        "editorial",
+        "minimal"
+      ],
+      "downloadUrl": "/examples/chapter-shelf/index.html",
+      "previewNote": "打开《潮来之前》，调大正文字号并收藏。在任意段落保存批注，切换到笔记查看，随后回到收藏继续阅读。"
+    },
+    "palette": [
+      "#ae391d",
+      "#f8f6ef",
+      "#222324",
+      "#d6d2c8"
+    ],
+    "typography": "中文系统字体与层次清晰的标题，数字按相同单位对齐。",
+    "layout": "使用海岸版画、宋体标题和细分隔线营造纸刊的阅读感。把读者的视线留给文章，在需要时再展开批注编辑。",
+    "motion": "操作后即时更新内容和选中状态，保留当前上下文。",
+    "prompt": "制作一套可以从头到尾操作的序章 · 短篇阅读室网站。使用海岸版画、宋体标题和细分隔线营造纸刊的阅读感。把读者的视线留给文章，在需要时再展开批注编辑。带六篇原创短文的阅读书架。按体裁查找文章，自定正文字号，收藏篇目，把想法留在段落旁。关键流程如下。打开《潮来之前》，调大正文字号并收藏。在任意段落保存批注，切换到笔记查看，随后回到收藏继续阅读。让每个入口都有可见结果，保留清楚的返回路径，在手机与桌面分别安排阅读顺序和操作区域。",
+    "specification": "## 运行示例\n\n下载页面中的 HTML 文件，用浏览器直接打开。样式、插图、数据和交互都包含在文件里，无需安装依赖。\n\n## 体验路径\n\n打开《潮来之前》，调大正文字号并收藏。在任意段落保存批注，切换到笔记查看，随后回到收藏继续阅读。\n\n## 布局与配色\n\n使用海岸版画、宋体标题和细分隔线营造纸刊的阅读感。把读者的视线留给文章，在需要时再展开批注编辑。\n\n## 组件提示词\n\n- 按分类浏览短文和收藏\n\n- 字号调整与段落批注\n\n- 集中浏览、修改和删除笔记\n\n## 二次开发\n\n先修改 HTML 内的数据和插图，再调整样式与交互。若需多人使用或跨设备同步，需另接业务服务。分发时请保留文件内的 MIT 许可。",
+    "preview": {
+      "theme": "light",
+      "layout": "product",
+      "accent": "#ae391d"
+    },
+    "image": "/template-covers/project-chapter-shelf.webp?v=b9ffd1cd647298dc",
+    "previewPolicy": "embed",
+    "previewUrl": "/examples/chapter-shelf/index.html",
+    "websiteUrl": "/examples/chapter-shelf/index.html"
+  },
+  {
+    "id": "template-tide-board",
+    "slug": "template-tide-board",
+    "title": "潮汐 · 项目工作台",
+    "summary": "用一个小型团队的真实工作场景演示项目看板。切换项目和成员，创建任务、调整进度，查看完成率的变化。",
+    "category": "项目管理",
+    "tags": [
+      "完整示例",
+      "项目管理",
+      "单文件"
+    ],
+    "source": {
+      "name": "IAVSE",
+      "url": "https://github.com/IntMainJhy/IAVSE/blob/main/public/examples/tide-board/index.html"
+    },
+    "creator": {
+      "name": "IAVSE",
+      "url": "https://github.com/IntMainJhy/IAVSE"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
+      "status": "verified"
+    },
+    "provenance": {
+      "verifiedAt": "2026-12-26",
+      "evidenceUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/public/examples/tide-board/index.html",
+      "note": "IAVSE 原创前端示例。插画、内容和交互随 HTML 一起提供。预览中的数据仅供体验，刷新后可能重置，操作不连接实际业务服务。"
+    },
+    "template": {
+      "kind": "project",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "features": [
+        "切换项目、搜索与成员筛选",
+        "新增、编辑和移除任务",
+        "开始、完成与重新打开任务"
+      ],
+      "repository": "https://github.com/IntMainJhy/IAVSE",
+      "licenseUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
+      "sourcePath": "public/examples/tide-board/index.html",
+      "scenarios": [
+        "dashboard",
+        "admin",
+        "saas"
+      ],
+      "author": "IAVSE",
+      "industries": [],
+      "visualStyles": [
+        "technical",
+        "gradient"
+      ],
+      "downloadUrl": "/examples/tide-board/index.html",
+      "previewNote": "在当前项目新建一条任务。依次开始、完成这条任务，核对完成率，再重新打开并修改任务。"
+    },
+    "palette": [
+      "#8cf1d7",
+      "#0b101a",
+      "#1a2233",
+      "#a2afc7"
+    ],
+    "typography": "中文系统字体与层次清晰的标题，数字按相同单位对齐。",
+    "layout": "在深蓝背景上绘制潮汐曲线和项目进度。用任务列表示阶段，手机按阶段纵向排列，各操作保持可达。",
+    "motion": "操作后即时更新内容和选中状态，保留当前上下文。",
+    "prompt": "制作一套可以从头到尾操作的潮汐 · 项目工作台网站。在深蓝背景上绘制潮汐曲线和项目进度。用任务列表示阶段，手机按阶段纵向排列，各操作保持可达。用一个小型团队的真实工作场景演示项目看板。切换项目和成员，创建任务、调整进度，查看完成率的变化。关键流程如下。在当前项目新建一条任务。依次开始、完成这条任务，核对完成率，再重新打开并修改任务。让每个入口都有可见结果，保留清楚的返回路径，在手机与桌面分别安排阅读顺序和操作区域。",
+    "specification": "## 运行示例\n\n下载页面中的 HTML 文件，用浏览器直接打开。样式、插图、数据和交互都包含在文件里，无需安装依赖。\n\n## 体验路径\n\n在当前项目新建一条任务。依次开始、完成这条任务，核对完成率，再重新打开并修改任务。\n\n## 布局与配色\n\n在深蓝背景上绘制潮汐曲线和项目进度。用任务列表示阶段，手机按阶段纵向排列，各操作保持可达。\n\n## 组件提示词\n\n- 切换项目、搜索与成员筛选\n\n- 新增、编辑和移除任务\n\n- 开始、完成与重新打开任务\n\n## 二次开发\n\n先修改 HTML 内的数据和插图，再调整样式与交互。若需多人使用或跨设备同步，需另接业务服务。分发时请保留文件内的 MIT 许可。",
+    "preview": {
+      "theme": "dark",
+      "layout": "product",
+      "accent": "#8cf1d7"
+    },
+    "image": "/template-covers/project-tide-board.webp?v=11b557d31035d9bf",
+    "previewPolicy": "embed",
+    "previewUrl": "/examples/tide-board/index.html",
+    "websiteUrl": "/examples/tide-board/index.html"
+  },
+  {
+    "id": "template-guide-gallery",
+    "slug": "template-guide-gallery",
+    "title": "拾光展馆 · 展览预约",
+    "summary": "以三组原创光学作品为主题的展览目录。查看作品背景，按开放日、场次和人数生成一张本地预约凭证。",
+    "category": "展览",
+    "tags": [
+      "完整示例",
+      "展览",
+      "单文件"
+    ],
+    "source": {
+      "name": "IAVSE",
+      "url": "https://github.com/IntMainJhy/IAVSE/blob/main/public/examples/guide-gallery/index.html"
+    },
+    "creator": {
+      "name": "IAVSE",
+      "url": "https://github.com/IntMainJhy/IAVSE"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
+      "status": "verified"
+    },
+    "provenance": {
+      "verifiedAt": "2026-12-26",
+      "evidenceUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/public/examples/guide-gallery/index.html",
+      "note": "IAVSE 原创前端示例。插画、内容和交互随 HTML 一起提供。预览中的数据仅供体验，刷新后可能重置，操作不连接实际业务服务。"
+    },
+    "template": {
+      "kind": "project",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "features": [
+        "在展目录和作品详情",
+        "开放日、场次与名额校验",
+        "生成预约凭证与取消确认"
+      ],
+      "repository": "https://github.com/IntMainJhy/IAVSE",
+      "licenseUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
+      "sourcePath": "public/examples/guide-gallery/index.html",
+      "scenarios": [
+        "portfolio",
+        "creative"
+      ],
+      "author": "IAVSE",
+      "industries": [],
+      "visualStyles": [
+        "bold",
+        "monochrome"
+      ],
+      "downloadUrl": "/examples/guide-gallery/index.html",
+      "previewNote": "挑选展览，进入预约，调整日期、时段和参观人数。生成凭证后回到我的预约，取消并核对余位。"
+    },
+    "palette": [
+      "#173ad8",
+      "#101113",
+      "#d5fc5b",
+      "#ededeb"
+    ],
+    "typography": "中文系统字体与层次清晰的标题，数字按相同单位对齐。",
+    "layout": "用光学图形作为主展品。标题、场次和票面编号使用清晰的数字排版，日期选择器突出当前选择和可用名额。",
+    "motion": "操作后即时更新内容和选中状态，保留当前上下文。",
+    "prompt": "制作一套可以从头到尾操作的拾光展馆 · 展览预约网站。用光学图形作为主展品。标题、场次和票面编号使用清晰的数字排版，日期选择器突出当前选择和可用名额。以三组原创光学作品为主题的展览目录。查看作品背景，按开放日、场次和人数生成一张本地预约凭证。关键流程如下。挑选展览，进入预约，调整日期、时段和参观人数。生成凭证后回到我的预约，取消并核对余位。让每个入口都有可见结果，保留清楚的返回路径，在手机与桌面分别安排阅读顺序和操作区域。",
+    "specification": "## 运行示例\n\n下载页面中的 HTML 文件，用浏览器直接打开。样式、插图、数据和交互都包含在文件里，无需安装依赖。\n\n## 体验路径\n\n挑选展览，进入预约，调整日期、时段和参观人数。生成凭证后回到我的预约，取消并核对余位。\n\n## 布局与配色\n\n用光学图形作为主展品。标题、场次和票面编号使用清晰的数字排版，日期选择器突出当前选择和可用名额。\n\n## 组件提示词\n\n- 在展目录和作品详情\n\n- 开放日、场次与名额校验\n\n- 生成预约凭证与取消确认\n\n## 二次开发\n\n先修改 HTML 内的数据和插图，再调整样式与交互。若需多人使用或跨设备同步，需另接业务服务。分发时请保留文件内的 MIT 许可。",
+    "preview": {
+      "theme": "light",
+      "layout": "product",
+      "accent": "#173ad8"
+    },
+    "image": "/template-covers/project-guide-gallery.webp?v=d94d6c178ab51bd5",
+    "previewPolicy": "embed",
+    "previewUrl": "/examples/guide-gallery/index.html",
+    "websiteUrl": "/examples/guide-gallery/index.html"
+  },
+  {
+    "id": "template-kiln-school",
+    "slug": "template-kiln-school",
+    "title": "窑火 · 陶艺课程",
+    "summary": "在陶艺小课堂里选择手作课程，阅读分步教程，完成章节练习，通过答题反馈掌握每门课的学习进度。",
+    "category": "课程",
+    "tags": [
+      "完整示例",
+      "课程",
+      "单文件"
+    ],
+    "source": {
+      "name": "IAVSE",
+      "url": "https://github.com/IntMainJhy/IAVSE/blob/main/public/examples/kiln-school/index.html"
+    },
+    "creator": {
+      "name": "IAVSE",
+      "url": "https://github.com/IntMainJhy/IAVSE"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
+      "status": "verified"
+    },
+    "provenance": {
+      "verifiedAt": "2026-12-26",
+      "evidenceUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/public/examples/kiln-school/index.html",
+      "note": "IAVSE 原创前端示例。插画、内容和交互随 HTML 一起提供。预览中的数据仅供体验，刷新后可能重置，操作不连接实际业务服务。"
+    },
+    "template": {
+      "kind": "project",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "features": [
+        "课程目录与分步教程",
+        "随堂练习和答案反馈",
+        "学习进度与已完成状态"
+      ],
+      "repository": "https://github.com/IntMainJhy/IAVSE",
+      "licenseUrl": "https://github.com/IntMainJhy/IAVSE/blob/main/LICENSE",
+      "sourcePath": "public/examples/kiln-school/index.html",
+      "scenarios": [
+        "editorial",
+        "creative"
+      ],
+      "author": "IAVSE",
+      "industries": [],
+      "visualStyles": [
+        "editorial",
+        "playful"
+      ],
+      "downloadUrl": "/examples/kiln-school/index.html",
+      "previewNote": "选择一门手作课程，逐节阅读制作步骤，完成练习。返回目录查看进度，再打开下一门课程。"
+    },
+    "palette": [
+      "#a43f22",
+      "#faf7f0",
+      "#37281f",
+      "#e5dcd0"
+    ],
+    "typography": "中文系统字体与层次清晰的标题，数字按相同单位对齐。",
+    "layout": "选用来自器物与陶土的暖色，绘制课程插画，把操作步骤和对应练习排在一起，完成进度在课程和目录同步。",
+    "motion": "操作后即时更新内容和选中状态，保留当前上下文。",
+    "prompt": "制作一套可以从头到尾操作的窑火 · 陶艺课程网站。选用来自器物与陶土的暖色，绘制课程插画，把操作步骤和对应练习排在一起，完成进度在课程和目录同步。在陶艺小课堂里选择手作课程，阅读分步教程，完成章节练习，通过答题反馈掌握每门课的学习进度。关键流程如下。选择一门手作课程，逐节阅读制作步骤，完成练习。返回目录查看进度，再打开下一门课程。让每个入口都有可见结果，保留清楚的返回路径，在手机与桌面分别安排阅读顺序和操作区域。",
+    "specification": "## 运行示例\n\n下载页面中的 HTML 文件，用浏览器直接打开。样式、插图、数据和交互都包含在文件里，无需安装依赖。\n\n## 体验路径\n\n选择一门手作课程，逐节阅读制作步骤，完成练习。返回目录查看进度，再打开下一门课程。\n\n## 布局与配色\n\n选用来自器物与陶土的暖色，绘制课程插画，把操作步骤和对应练习排在一起，完成进度在课程和目录同步。\n\n## 组件提示词\n\n- 课程目录与分步教程\n\n- 随堂练习和答案反馈\n\n- 学习进度与已完成状态\n\n## 二次开发\n\n先修改 HTML 内的数据和插图，再调整样式与交互。若需多人使用或跨设备同步，需另接业务服务。分发时请保留文件内的 MIT 许可。",
+    "preview": {
+      "theme": "light",
+      "layout": "product",
+      "accent": "#a43f22"
+    },
+    "image": "/template-covers/project-kiln-school.webp?v=c5e0a879e61d9dc5",
+    "previewPolicy": "embed",
+    "previewUrl": "/examples/kiln-school/index.html",
+    "websiteUrl": "/examples/kiln-school/index.html"
+  },
+  {
     "id": "template-tabler",
     "slug": "template-tabler",
     "title": "Tabler · 数据仪表盘",
@@ -1145,336 +1613,6 @@
     "external": true
   },
   {
-    "id": "template-starlight",
-    "slug": "template-starlight",
-    "title": "Starlight · 多语言文档站",
-    "summary": "Astro 官方文档主题，包含分层导航、页内目录、搜索和明暗模式，适合维护产品指南与知识库。",
-    "category": "文档",
-    "tags": [
-      "侧栏、页内目录与站内搜索",
-      "明暗主题和多语言导航"
-    ],
-    "source": {
-      "name": "Astro contributors",
-      "url": "https://github.com/withastro/starlight"
-    },
-    "creator": {
-      "name": "Astro contributors",
-      "url": "https://github.com/withastro"
-    },
-    "collection": {
-      "name": "GitHub 原作者项目",
-      "url": "https://github.com/withastro/starlight"
-    },
-    "license": {
-      "name": "MIT",
-      "url": "https://github.com/withastro/starlight/blob/5a061c123d10ed01c0c376bf16af30ae37b30a7d/LICENSE",
-      "status": "verified"
-    },
-    "provenance": {
-      "verifiedAt": "2026-11-08",
-      "evidenceUrl": "https://github.com/withastro/starlight/blob/5a061c123d10ed01c0c376bf16af30ae37b30a7d/docs/src/content/docs/index.mdx",
-      "note": "按原作者仓库固定版本核对 MIT 及原始页面；封面为真实界面截图。原作者公开演示；第三方在线服务与素材各自适用原条款。"
-    },
-    "template": {
-      "kind": "project",
-      "repository": "https://github.com/withastro/starlight",
-      "licenseUrl": "https://github.com/withastro/starlight/blob/5a061c123d10ed01c0c376bf16af30ae37b30a7d/LICENSE",
-      "author": "Astro contributors",
-      "sourcePath": "docs/src/content/docs/index.mdx",
-      "stack": [
-        "Astro",
-        "MDX",
-        "TypeScript"
-      ],
-      "features": [
-        "侧栏、页内目录与站内搜索",
-        "明暗主题和多语言导航",
-        "Markdown / MDX 文档与组件"
-      ],
-      "scenarios": [
-        "docs"
-      ],
-      "industries": [],
-      "visualStyles": [
-        "minimal",
-        "technical"
-      ],
-      "upstreamDemoUrl": "https://starlight.astro.build/",
-      "downloadUrl": "https://github.com/withastro/starlight/archive/5a061c123d10ed01c0c376bf16af30ae37b30a7d.zip"
-    },
-    "previewPolicy": "embed",
-    "previewUrl": "https://starlight.astro.build/",
-    "websiteUrl": "https://starlight.astro.build/",
-    "image": "/template-covers/project-starlight.webp?v=44641515cd1dd2f9",
-    "preview": {
-      "theme": "light",
-      "layout": "product",
-      "accent": "#5865F2"
-    },
-    "palette": [
-      "#17181C",
-      "#5865F2",
-      "#FFFFFF",
-      "#F6F6F7"
-    ],
-    "typography": "具体字体、字重与回退栈以原始仓库为准。",
-    "layout": "正文阅读宽度受控，侧栏和页内提纲分担导航；紫蓝色用于链接、焦点与行动入口，代码块、提示块和步骤列表有清楚语义。",
-    "motion": "优先保持原项目自然滚动与可访问导航。",
-    "prompt": "基于 Starlight · 多语言文档站 的原始开源实现调整一个可实际浏览的网站。正文阅读宽度受控，侧栏和页内提纲分担导航；紫蓝色用于链接、焦点与行动入口，代码块、提示块和步骤列表有清楚语义。 保留原项目的信息架构、响应式导航和内容组织方式；依据实际框架扩展组件，使用自有名称与获得授权的素材。所有按钮和表单必须具备可理解的用途、焦点、错误与完成状态。手机优先保证阅读和操作，不增加无意义的动画。使用代码时保留原项目 MIT 版权与许可，第三方服务按其各自条款配置。",
-    "specification": "# Starlight · 多语言文档站\n\n## 项目与来源\n\n作者 / 维护者：Astro contributors\n\n原始仓库：https://github.com/withastro/starlight\n\n核对版本：5a061c123d10ed01c0c376bf16af30ae37b30a7d\n\n原始文件位置：docs/src/content/docs/index.mdx\n\n许可：MIT。许可原文：https://github.com/withastro/starlight/blob/5a061c123d10ed01c0c376bf16af30ae37b30a7d/LICENSE\n\n## 设计重点\n\n正文阅读宽度受控，侧栏和页内提纲分担导航；紫蓝色用于链接、焦点与行动入口，代码块、提示块和步骤列表有清楚语义。\n\n参考色值：#17181C, #5865F2, #FFFFFF, #F6F6F7。具体字重、间距、组件与断点以原项目源文件为准。\n\n## 可用内容\n\n- 侧栏、页内目录与站内搜索\n- 明暗主题和多语言导航\n- Markdown / MDX 文档与组件\n\n## 组件提示词\n\n文档侧栏：显示分组和当前页面，支持折叠与移动端导航。\n阅读页：包含标题、概述、页内目录、代码示例以及上一页和下一页链接。\n全文搜索：显示加载、无结果、匹配摘要和键盘选中状态，并保留可访问名称。\n\n## 预览与使用边界\n\n原作者公开演示；第三方在线服务与素材各自适用原条款。 本站封面来自实际演示，已省略位图与背景照片；不打包这些示例照片。表单、第三方搜索、分析与托管需要按实际项目配置，不声称静态预览已经连接业务服务。\n\n## 许可全文\n\nMIT License\n\nCopyright (c) 2023 [Astro contributors](https://github.com/withastro/starlight/graphs/contributors)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
-    "verifiedAt": "2026-11-08",
-    "external": true
-  },
-  {
-    "id": "template-nextra",
-    "slug": "template-nextra",
-    "title": "Nextra · MDX 文档与博客",
-    "summary": "以 Next.js 与 MDX 构建文档和博客，结合嵌套侧栏、页内提纲、代码示例与明暗主题。",
-    "category": "文档",
-    "tags": [
-      "MDX 文档和博客主题",
-      "嵌套导航、搜索与代码示例"
-    ],
-    "source": {
-      "name": "Shu Ding / Nextra contributors",
-      "url": "https://github.com/shuding/nextra"
-    },
-    "creator": {
-      "name": "Shu Ding / Nextra contributors",
-      "url": "https://github.com/shuding"
-    },
-    "collection": {
-      "name": "GitHub 原作者项目",
-      "url": "https://github.com/shuding/nextra"
-    },
-    "license": {
-      "name": "MIT",
-      "url": "https://github.com/shuding/nextra/blob/d6e80e1dd627b781429a6ee989b15ebba688c8ea/LICENSE",
-      "status": "verified"
-    },
-    "provenance": {
-      "verifiedAt": "2026-11-08",
-      "evidenceUrl": "https://github.com/shuding/nextra/blob/d6e80e1dd627b781429a6ee989b15ebba688c8ea/docs/app/page.tsx",
-      "note": "按原作者仓库固定版本核对 MIT 及原始页面；封面为真实界面截图。原作者公开演示；第三方在线服务与素材各自适用原条款。"
-    },
-    "template": {
-      "kind": "project",
-      "repository": "https://github.com/shuding/nextra",
-      "licenseUrl": "https://github.com/shuding/nextra/blob/d6e80e1dd627b781429a6ee989b15ebba688c8ea/LICENSE",
-      "author": "Shu Ding / Nextra contributors",
-      "sourcePath": "docs/app/page.tsx",
-      "stack": [
-        "Next.js",
-        "React",
-        "MDX"
-      ],
-      "features": [
-        "MDX 文档和博客主题",
-        "嵌套导航、搜索与代码示例",
-        "明暗主题和响应式阅读布局"
-      ],
-      "scenarios": [
-        "docs",
-        "blog"
-      ],
-      "industries": [],
-      "visualStyles": [
-        "minimal",
-        "editorial"
-      ],
-      "upstreamDemoUrl": "https://nextra.site/",
-      "downloadUrl": "https://github.com/shuding/nextra/archive/d6e80e1dd627b781429a6ee989b15ebba688c8ea.zip"
-    },
-    "previewPolicy": "embed",
-    "previewUrl": "https://nextra.site/",
-    "websiteUrl": "https://nextra.site/",
-    "image": "/template-covers/project-nextra.webp?v=b888e3d50773127c",
-    "preview": {
-      "theme": "light",
-      "layout": "product",
-      "accent": "#111111"
-    },
-    "palette": [
-      "#0074DE",
-      "#111111",
-      "#FFFFFF",
-      "#F4F4F5"
-    ],
-    "typography": "具体字体、字重与回退栈以原始仓库为准。",
-    "layout": "轻量顶栏、侧栏、主阅读列和右侧提纲组成清楚的文档框架；正文用字重与间距建立层级，蓝色链接承担导航提示，代码与内容保持同一阅读节奏。",
-    "motion": "优先保持原项目自然滚动与可访问导航。",
-    "prompt": "基于 Nextra · MDX 文档与博客 的原始开源实现调整一个可实际浏览的网站。轻量顶栏、侧栏、主阅读列和右侧提纲组成清楚的文档框架；正文用字重与间距建立层级，蓝色链接承担导航提示，代码与内容保持同一阅读节奏。 保留原项目的信息架构、响应式导航和内容组织方式；依据实际框架扩展组件，使用自有名称与获得授权的素材。所有按钮和表单必须具备可理解的用途、焦点、错误与完成状态。手机优先保证阅读和操作，不增加无意义的动画。使用代码时保留原项目 MIT 版权与许可，第三方服务按其各自条款配置。",
-    "specification": "# Nextra · MDX 文档与博客\n\n## 项目与来源\n\n作者 / 维护者：Shu Ding / Nextra contributors\n\n原始仓库：https://github.com/shuding/nextra\n\n核对版本：d6e80e1dd627b781429a6ee989b15ebba688c8ea\n\n原始文件位置：docs/app/page.tsx\n\n许可：MIT。许可原文：https://github.com/shuding/nextra/blob/d6e80e1dd627b781429a6ee989b15ebba688c8ea/LICENSE\n\n## 设计重点\n\n轻量顶栏、侧栏、主阅读列和右侧提纲组成清楚的文档框架；正文用字重与间距建立层级，蓝色链接承担导航提示，代码与内容保持同一阅读节奏。\n\n参考色值：#0074DE, #111111, #FFFFFF, #F4F4F5。具体字重、间距、组件与断点以原项目源文件为准。\n\n## 可用内容\n\n- MDX 文档和博客主题\n- 嵌套导航、搜索与代码示例\n- 明暗主题和响应式阅读布局\n\n## 组件提示词\n\nMDX 阅读布局：主列限制宽度，页内提纲随视口调整，窄屏保持自然阅读顺序。\n代码示例：代码块包含语言标识、复制按钮及成功反馈，长代码可独立横向滚动。\n博客索引：展示标题、时间和摘要，文章页保留返回列表及相关内容入口。\n\n## 预览与使用边界\n\n原作者公开演示；第三方在线服务与素材各自适用原条款。 本站封面来自实际演示，已省略位图与背景照片；不打包这些示例照片。表单、第三方搜索、分析与托管需要按实际项目配置，不声称静态预览已经连接业务服务。\n\n## 许可全文\n\nMIT License\n\nCopyright (c) 2020 Shu Ding\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
-    "verifiedAt": "2026-11-08",
-    "external": true
-  },
-  {
-    "id": "template-console",
-    "slug": "template-console",
-    "title": "Console · 终端风格博客",
-    "summary": "用等宽字体、路径导航和命令行提示组织个人站与文章，提供明暗及 Hacker 配色，区别于常规卡片博客。",
-    "category": "博客",
-    "tags": [
-      "深色、浅色与 Hacker 主题",
-      "文章、分类页面和代码高亮"
-    ],
-    "source": {
-      "name": "b2a3e8",
-      "url": "https://github.com/b2a3e8/jekyll-theme-console"
-    },
-    "creator": {
-      "name": "b2a3e8",
-      "url": "https://github.com/b2a3e8"
-    },
-    "collection": {
-      "name": "GitHub 原作者项目",
-      "url": "https://github.com/b2a3e8/jekyll-theme-console"
-    },
-    "license": {
-      "name": "MIT",
-      "url": "https://github.com/b2a3e8/jekyll-theme-console/blob/36631985b1b2e30646320c509c5b6d93577588f6/LICENSE.txt",
-      "status": "verified"
-    },
-    "provenance": {
-      "verifiedAt": "2026-11-08",
-      "evidenceUrl": "https://github.com/b2a3e8/jekyll-theme-console/blob/36631985b1b2e30646320c509c5b6d93577588f6/_layouts/home.html",
-      "note": "按原作者仓库固定版本核对 MIT 及原始页面；封面为真实界面截图。原作者公开演示；第三方在线服务与素材各自适用原条款。"
-    },
-    "template": {
-      "kind": "project",
-      "repository": "https://github.com/b2a3e8/jekyll-theme-console",
-      "licenseUrl": "https://github.com/b2a3e8/jekyll-theme-console/blob/36631985b1b2e30646320c509c5b6d93577588f6/LICENSE.txt",
-      "author": "b2a3e8",
-      "sourcePath": "_layouts/home.html",
-      "stack": [
-        "Jekyll",
-        "Liquid",
-        "Sass"
-      ],
-      "features": [
-        "深色、浅色与 Hacker 主题",
-        "文章、分类页面和代码高亮",
-        "路径导航与命令行式提示"
-      ],
-      "scenarios": [
-        "blog",
-        "portfolio"
-      ],
-      "industries": [],
-      "visualStyles": [
-        "terminal",
-        "monochrome"
-      ],
-      "upstreamDemoUrl": "https://b2a3e8.github.io/jekyll-theme-console-demo-dark/",
-      "downloadUrl": "https://github.com/b2a3e8/jekyll-theme-console/archive/36631985b1b2e30646320c509c5b6d93577588f6.zip"
-    },
-    "previewPolicy": "embed",
-    "previewUrl": "https://b2a3e8.github.io/jekyll-theme-console-demo-dark/",
-    "websiteUrl": "https://b2a3e8.github.io/jekyll-theme-console-demo-dark/",
-    "image": "/template-covers/project-console.webp?v=e417f323c7f230a1",
-    "preview": {
-      "theme": "dark",
-      "layout": "product",
-      "accent": "#FFFFFF"
-    },
-    "palette": [
-      "#000000",
-      "#FFFFFF",
-      "#00FF00",
-      "#999999"
-    ],
-    "typography": "具体字体、字重与回退栈以原始仓库为准。",
-    "layout": "终端语言来自路径、提示符、等宽字和克制的链接标识；正文使用自然流布局，避免装饰性面板。代码高亮与文章日期要保持易读，主题切换不能隐藏内容。",
-    "motion": "优先保持原项目自然滚动与可访问导航。",
-    "prompt": "基于 Console · 终端风格博客 的原始开源实现调整一个可实际浏览的网站。终端语言来自路径、提示符、等宽字和克制的链接标识；正文使用自然流布局，避免装饰性面板。代码高亮与文章日期要保持易读，主题切换不能隐藏内容。 保留原项目的信息架构、响应式导航和内容组织方式；依据实际框架扩展组件，使用自有名称与获得授权的素材。所有按钮和表单必须具备可理解的用途、焦点、错误与完成状态。手机优先保证阅读和操作，不增加无意义的动画。使用代码时保留原项目 MIT 版权与许可，第三方服务按其各自条款配置。",
-    "specification": "# Console · 终端风格博客\n\n## 项目与来源\n\n作者 / 维护者：b2a3e8\n\n原始仓库：https://github.com/b2a3e8/jekyll-theme-console\n\n核对版本：36631985b1b2e30646320c509c5b6d93577588f6\n\n原始文件位置：_layouts/home.html\n\n许可：MIT。许可原文：https://github.com/b2a3e8/jekyll-theme-console/blob/36631985b1b2e30646320c509c5b6d93577588f6/LICENSE.txt\n\n## 设计重点\n\n终端语言来自路径、提示符、等宽字和克制的链接标识；正文使用自然流布局，避免装饰性面板。代码高亮与文章日期要保持易读，主题切换不能隐藏内容。\n\n参考色值：#000000, #FFFFFF, #00FF00, #999999。具体字重、间距、组件与断点以原项目源文件为准。\n\n## 可用内容\n\n- 深色、浅色与 Hacker 主题\n- 文章、分类页面和代码高亮\n- 路径导航与命令行式提示\n\n## 组件提示词\n\n路径导航：将当前位置与可返回路径分开，链接保持可辨识和键盘焦点。\n文章列表：使用日期与标题组成对齐行，长标题允许换行，不裁掉必要信息。\n代码块：提供横向滚动与文本选择，保留语法颜色的文字对比，不依赖闪烁动画表达终端感。\n\n## 预览与使用边界\n\n原作者公开演示；第三方在线服务与素材各自适用原条款。 本站封面来自实际演示，已省略位图与背景照片；不打包这些示例照片。表单、第三方搜索、分析与托管需要按实际项目配置，不声称静态预览已经连接业务服务。\n\n## 许可全文\n\nThe MIT License (MIT)\n\nCopyright (c) 2018 b2a3e8\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n",
-    "verifiedAt": "2026-11-08",
-    "external": true
-  },
-  {
-    "id": "template-hugo-awesome",
-    "slug": "template-hugo-awesome",
-    "title": "Hugo Blog Awesome · 阅读型个人博客",
-    "summary": "围绕个人简介与文章阅读组织内容，包含明暗主题、多语言、文章目录和代码高亮，适合维护轻量技术博客。",
-    "category": "博客",
-    "tags": [
-      "文章列表与独立阅读页",
-      "明暗主题与多语言内容"
-    ],
-    "source": {
-      "name": "Sidharth R. / Hugo Blog Awesome contributors",
-      "url": "https://github.com/hugo-sid/hugo-blog-awesome"
-    },
-    "creator": {
-      "name": "Sidharth R. / Hugo Blog Awesome contributors",
-      "url": "https://github.com/hugo-sid"
-    },
-    "collection": {
-      "name": "GitHub 原作者项目",
-      "url": "https://github.com/hugo-sid/hugo-blog-awesome"
-    },
-    "license": {
-      "name": "MIT",
-      "url": "https://github.com/hugo-sid/hugo-blog-awesome/blob/6fcfddf960a41309a6a376d513ff661ed422119a/LICENSE",
-      "status": "verified"
-    },
-    "provenance": {
-      "verifiedAt": "2026-11-08",
-      "evidenceUrl": "https://github.com/hugo-sid/hugo-blog-awesome/blob/6fcfddf960a41309a6a376d513ff661ed422119a/layouts/home.html",
-      "note": "按原作者仓库固定版本核对 MIT 及原始页面；封面为真实界面截图。原作者公开演示；第三方在线服务与素材各自适用原条款。"
-    },
-    "template": {
-      "kind": "project",
-      "repository": "https://github.com/hugo-sid/hugo-blog-awesome",
-      "licenseUrl": "https://github.com/hugo-sid/hugo-blog-awesome/blob/6fcfddf960a41309a6a376d513ff661ed422119a/LICENSE",
-      "author": "Sidharth R. / Hugo Blog Awesome contributors",
-      "sourcePath": "layouts/home.html",
-      "stack": [
-        "Hugo",
-        "Go Templates",
-        "Sass"
-      ],
-      "features": [
-        "文章列表与独立阅读页",
-        "明暗主题与多语言内容",
-        "文章目录、代码高亮和数学排版"
-      ],
-      "scenarios": [
-        "blog"
-      ],
-      "industries": [],
-      "visualStyles": [
-        "minimal",
-        "editorial"
-      ],
-      "upstreamDemoUrl": "https://hba.sid.one/",
-      "downloadUrl": "https://github.com/hugo-sid/hugo-blog-awesome/archive/6fcfddf960a41309a6a376d513ff661ed422119a.zip"
-    },
-    "previewPolicy": "embed",
-    "previewUrl": "https://hba.sid.one/",
-    "websiteUrl": "https://hba.sid.one/",
-    "image": "/template-covers/project-hugo-awesome.webp?v=f79f4394ed122c25",
-    "preview": {
-      "theme": "light",
-      "layout": "product",
-      "accent": "#F5F5F5"
-    },
-    "palette": [
-      "#1D1E20",
-      "#F5F5F5",
-      "#A9ABB3",
-      "#FFFFFF"
-    ],
-    "typography": "具体字体、字重与回退栈以原始仓库为准。",
-    "layout": "以单列内容和一致的阅读宽度保持安静的页面节奏，标题、摘要、日期与分隔线构成主要层级；强调文字可读性，主题开关与移动导航保持轻量。",
-    "motion": "优先保持原项目自然滚动与可访问导航。",
-    "prompt": "基于 Hugo Blog Awesome · 阅读型个人博客 的原始开源实现调整一个可实际浏览的网站。以单列内容和一致的阅读宽度保持安静的页面节奏，标题、摘要、日期与分隔线构成主要层级；强调文字可读性，主题开关与移动导航保持轻量。 保留原项目的信息架构、响应式导航和内容组织方式；依据实际框架扩展组件，使用自有名称与获得授权的素材。所有按钮和表单必须具备可理解的用途、焦点、错误与完成状态。手机优先保证阅读和操作，不增加无意义的动画。使用代码时保留原项目 MIT 版权与许可，第三方服务按其各自条款配置。",
-    "specification": "# Hugo Blog Awesome · 阅读型个人博客\n\n## 项目与来源\n\n作者 / 维护者：Sidharth R. / Hugo Blog Awesome contributors\n\n原始仓库：https://github.com/hugo-sid/hugo-blog-awesome\n\n核对版本：6fcfddf960a41309a6a376d513ff661ed422119a\n\n原始文件位置：layouts/home.html\n\n许可：MIT。许可原文：https://github.com/hugo-sid/hugo-blog-awesome/blob/6fcfddf960a41309a6a376d513ff661ed422119a/LICENSE\n\n## 设计重点\n\n以单列内容和一致的阅读宽度保持安静的页面节奏，标题、摘要、日期与分隔线构成主要层级；强调文字可读性，主题开关与移动导航保持轻量。\n\n参考色值：#1D1E20, #F5F5F5, #A9ABB3, #FFFFFF。具体字重、间距、组件与断点以原项目源文件为准。\n\n## 可用内容\n\n- 文章列表与独立阅读页\n- 明暗主题与多语言内容\n- 文章目录、代码高亮和数学排版\n\n## 组件提示词\n\n个人介绍：使用姓名、简短简介和明确的社交链接，不强制使用人物头像。\n文章卡片：标题、摘要、日期有清楚层级，整块入口保持语义链接。\n阅读页：支持 Markdown、页内目录、代码和数学内容，长公式与代码仅在各自区域滚动。\n\n## 预览与使用边界\n\n原作者公开演示；第三方在线服务与素材各自适用原条款。 本站封面来自实际演示，已省略位图与背景照片；不打包这些示例照片。表单、第三方搜索、分析与托管需要按实际项目配置，不声称静态预览已经连接业务服务。\n\n## 许可全文\n\nThe MIT License (MIT)\n\nCopyright (c) 2023 Sidharth R.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of\nthis software and associated documentation files (the \"Software\"), to deal in\nthe Software without restriction, including without limitation the rights to\nuse, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software is furnished to do so,\nsubject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS\nFOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR\nCOPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER\nIN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN\nCONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n",
-    "verifiedAt": "2026-11-08",
-    "external": true
-  },
-  {
     "id": "voltagent-claude",
     "slug": "voltagent-claude",
     "title": "Claude · 设计规范",
@@ -1896,6 +2034,336 @@
     },
     "layout": "",
     "motion": ""
+  },
+  {
+    "id": "template-starlight",
+    "slug": "template-starlight",
+    "title": "Starlight · 多语言文档站",
+    "summary": "Astro 官方文档主题，包含分层导航、页内目录、搜索和明暗模式，适合维护产品指南与知识库。",
+    "category": "文档",
+    "tags": [
+      "侧栏、页内目录与站内搜索",
+      "明暗主题和多语言导航"
+    ],
+    "source": {
+      "name": "Astro contributors",
+      "url": "https://github.com/withastro/starlight"
+    },
+    "creator": {
+      "name": "Astro contributors",
+      "url": "https://github.com/withastro"
+    },
+    "collection": {
+      "name": "GitHub 原作者项目",
+      "url": "https://github.com/withastro/starlight"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/withastro/starlight/blob/5a061c123d10ed01c0c376bf16af30ae37b30a7d/LICENSE",
+      "status": "verified"
+    },
+    "provenance": {
+      "verifiedAt": "2026-11-08",
+      "evidenceUrl": "https://github.com/withastro/starlight/blob/5a061c123d10ed01c0c376bf16af30ae37b30a7d/docs/src/content/docs/index.mdx",
+      "note": "按原作者仓库固定版本核对 MIT 及原始页面；封面为真实界面截图。原作者公开演示；第三方在线服务与素材各自适用原条款。"
+    },
+    "template": {
+      "kind": "project",
+      "repository": "https://github.com/withastro/starlight",
+      "licenseUrl": "https://github.com/withastro/starlight/blob/5a061c123d10ed01c0c376bf16af30ae37b30a7d/LICENSE",
+      "author": "Astro contributors",
+      "sourcePath": "docs/src/content/docs/index.mdx",
+      "stack": [
+        "Astro",
+        "MDX",
+        "TypeScript"
+      ],
+      "features": [
+        "侧栏、页内目录与站内搜索",
+        "明暗主题和多语言导航",
+        "Markdown / MDX 文档与组件"
+      ],
+      "scenarios": [
+        "docs"
+      ],
+      "industries": [],
+      "visualStyles": [
+        "minimal",
+        "technical"
+      ],
+      "upstreamDemoUrl": "https://starlight.astro.build/",
+      "downloadUrl": "https://github.com/withastro/starlight/archive/5a061c123d10ed01c0c376bf16af30ae37b30a7d.zip"
+    },
+    "previewPolicy": "embed",
+    "previewUrl": "https://starlight.astro.build/",
+    "websiteUrl": "https://starlight.astro.build/",
+    "image": "/template-covers/project-starlight.webp?v=44641515cd1dd2f9",
+    "preview": {
+      "theme": "light",
+      "layout": "product",
+      "accent": "#5865F2"
+    },
+    "palette": [
+      "#17181C",
+      "#5865F2",
+      "#FFFFFF",
+      "#F6F6F7"
+    ],
+    "typography": "具体字体、字重与回退栈以原始仓库为准。",
+    "layout": "正文阅读宽度受控，侧栏和页内提纲分担导航；紫蓝色用于链接、焦点与行动入口，代码块、提示块和步骤列表有清楚语义。",
+    "motion": "优先保持原项目自然滚动与可访问导航。",
+    "prompt": "基于 Starlight · 多语言文档站 的原始开源实现调整一个可实际浏览的网站。正文阅读宽度受控，侧栏和页内提纲分担导航；紫蓝色用于链接、焦点与行动入口，代码块、提示块和步骤列表有清楚语义。 保留原项目的信息架构、响应式导航和内容组织方式；依据实际框架扩展组件，使用自有名称与获得授权的素材。所有按钮和表单必须具备可理解的用途、焦点、错误与完成状态。手机优先保证阅读和操作，不增加无意义的动画。使用代码时保留原项目 MIT 版权与许可，第三方服务按其各自条款配置。",
+    "specification": "# Starlight · 多语言文档站\n\n## 项目与来源\n\n作者 / 维护者：Astro contributors\n\n原始仓库：https://github.com/withastro/starlight\n\n核对版本：5a061c123d10ed01c0c376bf16af30ae37b30a7d\n\n原始文件位置：docs/src/content/docs/index.mdx\n\n许可：MIT。许可原文：https://github.com/withastro/starlight/blob/5a061c123d10ed01c0c376bf16af30ae37b30a7d/LICENSE\n\n## 设计重点\n\n正文阅读宽度受控，侧栏和页内提纲分担导航；紫蓝色用于链接、焦点与行动入口，代码块、提示块和步骤列表有清楚语义。\n\n参考色值：#17181C, #5865F2, #FFFFFF, #F6F6F7。具体字重、间距、组件与断点以原项目源文件为准。\n\n## 可用内容\n\n- 侧栏、页内目录与站内搜索\n- 明暗主题和多语言导航\n- Markdown / MDX 文档与组件\n\n## 组件提示词\n\n文档侧栏：显示分组和当前页面，支持折叠与移动端导航。\n阅读页：包含标题、概述、页内目录、代码示例以及上一页和下一页链接。\n全文搜索：显示加载、无结果、匹配摘要和键盘选中状态，并保留可访问名称。\n\n## 预览与使用边界\n\n原作者公开演示；第三方在线服务与素材各自适用原条款。 本站封面来自实际演示，已省略位图与背景照片；不打包这些示例照片。表单、第三方搜索、分析与托管需要按实际项目配置，不声称静态预览已经连接业务服务。\n\n## 许可全文\n\nMIT License\n\nCopyright (c) 2023 [Astro contributors](https://github.com/withastro/starlight/graphs/contributors)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "verifiedAt": "2026-11-08",
+    "external": true
+  },
+  {
+    "id": "template-nextra",
+    "slug": "template-nextra",
+    "title": "Nextra · MDX 文档与博客",
+    "summary": "以 Next.js 与 MDX 构建文档和博客，结合嵌套侧栏、页内提纲、代码示例与明暗主题。",
+    "category": "文档",
+    "tags": [
+      "MDX 文档和博客主题",
+      "嵌套导航、搜索与代码示例"
+    ],
+    "source": {
+      "name": "Shu Ding / Nextra contributors",
+      "url": "https://github.com/shuding/nextra"
+    },
+    "creator": {
+      "name": "Shu Ding / Nextra contributors",
+      "url": "https://github.com/shuding"
+    },
+    "collection": {
+      "name": "GitHub 原作者项目",
+      "url": "https://github.com/shuding/nextra"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/shuding/nextra/blob/d6e80e1dd627b781429a6ee989b15ebba688c8ea/LICENSE",
+      "status": "verified"
+    },
+    "provenance": {
+      "verifiedAt": "2026-11-08",
+      "evidenceUrl": "https://github.com/shuding/nextra/blob/d6e80e1dd627b781429a6ee989b15ebba688c8ea/docs/app/page.tsx",
+      "note": "按原作者仓库固定版本核对 MIT 及原始页面；封面为真实界面截图。原作者公开演示；第三方在线服务与素材各自适用原条款。"
+    },
+    "template": {
+      "kind": "project",
+      "repository": "https://github.com/shuding/nextra",
+      "licenseUrl": "https://github.com/shuding/nextra/blob/d6e80e1dd627b781429a6ee989b15ebba688c8ea/LICENSE",
+      "author": "Shu Ding / Nextra contributors",
+      "sourcePath": "docs/app/page.tsx",
+      "stack": [
+        "Next.js",
+        "React",
+        "MDX"
+      ],
+      "features": [
+        "MDX 文档和博客主题",
+        "嵌套导航、搜索与代码示例",
+        "明暗主题和响应式阅读布局"
+      ],
+      "scenarios": [
+        "docs",
+        "blog"
+      ],
+      "industries": [],
+      "visualStyles": [
+        "minimal",
+        "editorial"
+      ],
+      "upstreamDemoUrl": "https://nextra.site/",
+      "downloadUrl": "https://github.com/shuding/nextra/archive/d6e80e1dd627b781429a6ee989b15ebba688c8ea.zip"
+    },
+    "previewPolicy": "embed",
+    "previewUrl": "https://nextra.site/",
+    "websiteUrl": "https://nextra.site/",
+    "image": "/template-covers/project-nextra.webp?v=b888e3d50773127c",
+    "preview": {
+      "theme": "light",
+      "layout": "product",
+      "accent": "#111111"
+    },
+    "palette": [
+      "#0074DE",
+      "#111111",
+      "#FFFFFF",
+      "#F4F4F5"
+    ],
+    "typography": "具体字体、字重与回退栈以原始仓库为准。",
+    "layout": "轻量顶栏、侧栏、主阅读列和右侧提纲组成清楚的文档框架；正文用字重与间距建立层级，蓝色链接承担导航提示，代码与内容保持同一阅读节奏。",
+    "motion": "优先保持原项目自然滚动与可访问导航。",
+    "prompt": "基于 Nextra · MDX 文档与博客 的原始开源实现调整一个可实际浏览的网站。轻量顶栏、侧栏、主阅读列和右侧提纲组成清楚的文档框架；正文用字重与间距建立层级，蓝色链接承担导航提示，代码与内容保持同一阅读节奏。 保留原项目的信息架构、响应式导航和内容组织方式；依据实际框架扩展组件，使用自有名称与获得授权的素材。所有按钮和表单必须具备可理解的用途、焦点、错误与完成状态。手机优先保证阅读和操作，不增加无意义的动画。使用代码时保留原项目 MIT 版权与许可，第三方服务按其各自条款配置。",
+    "specification": "# Nextra · MDX 文档与博客\n\n## 项目与来源\n\n作者 / 维护者：Shu Ding / Nextra contributors\n\n原始仓库：https://github.com/shuding/nextra\n\n核对版本：d6e80e1dd627b781429a6ee989b15ebba688c8ea\n\n原始文件位置：docs/app/page.tsx\n\n许可：MIT。许可原文：https://github.com/shuding/nextra/blob/d6e80e1dd627b781429a6ee989b15ebba688c8ea/LICENSE\n\n## 设计重点\n\n轻量顶栏、侧栏、主阅读列和右侧提纲组成清楚的文档框架；正文用字重与间距建立层级，蓝色链接承担导航提示，代码与内容保持同一阅读节奏。\n\n参考色值：#0074DE, #111111, #FFFFFF, #F4F4F5。具体字重、间距、组件与断点以原项目源文件为准。\n\n## 可用内容\n\n- MDX 文档和博客主题\n- 嵌套导航、搜索与代码示例\n- 明暗主题和响应式阅读布局\n\n## 组件提示词\n\nMDX 阅读布局：主列限制宽度，页内提纲随视口调整，窄屏保持自然阅读顺序。\n代码示例：代码块包含语言标识、复制按钮及成功反馈，长代码可独立横向滚动。\n博客索引：展示标题、时间和摘要，文章页保留返回列表及相关内容入口。\n\n## 预览与使用边界\n\n原作者公开演示；第三方在线服务与素材各自适用原条款。 本站封面来自实际演示，已省略位图与背景照片；不打包这些示例照片。表单、第三方搜索、分析与托管需要按实际项目配置，不声称静态预览已经连接业务服务。\n\n## 许可全文\n\nMIT License\n\nCopyright (c) 2020 Shu Ding\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "verifiedAt": "2026-11-08",
+    "external": true
+  },
+  {
+    "id": "template-console",
+    "slug": "template-console",
+    "title": "Console · 终端风格博客",
+    "summary": "用等宽字体、路径导航和命令行提示组织个人站与文章，提供明暗及 Hacker 配色，区别于常规卡片博客。",
+    "category": "博客",
+    "tags": [
+      "深色、浅色与 Hacker 主题",
+      "文章、分类页面和代码高亮"
+    ],
+    "source": {
+      "name": "b2a3e8",
+      "url": "https://github.com/b2a3e8/jekyll-theme-console"
+    },
+    "creator": {
+      "name": "b2a3e8",
+      "url": "https://github.com/b2a3e8"
+    },
+    "collection": {
+      "name": "GitHub 原作者项目",
+      "url": "https://github.com/b2a3e8/jekyll-theme-console"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/b2a3e8/jekyll-theme-console/blob/36631985b1b2e30646320c509c5b6d93577588f6/LICENSE.txt",
+      "status": "verified"
+    },
+    "provenance": {
+      "verifiedAt": "2026-11-08",
+      "evidenceUrl": "https://github.com/b2a3e8/jekyll-theme-console/blob/36631985b1b2e30646320c509c5b6d93577588f6/_layouts/home.html",
+      "note": "按原作者仓库固定版本核对 MIT 及原始页面；封面为真实界面截图。原作者公开演示；第三方在线服务与素材各自适用原条款。"
+    },
+    "template": {
+      "kind": "project",
+      "repository": "https://github.com/b2a3e8/jekyll-theme-console",
+      "licenseUrl": "https://github.com/b2a3e8/jekyll-theme-console/blob/36631985b1b2e30646320c509c5b6d93577588f6/LICENSE.txt",
+      "author": "b2a3e8",
+      "sourcePath": "_layouts/home.html",
+      "stack": [
+        "Jekyll",
+        "Liquid",
+        "Sass"
+      ],
+      "features": [
+        "深色、浅色与 Hacker 主题",
+        "文章、分类页面和代码高亮",
+        "路径导航与命令行式提示"
+      ],
+      "scenarios": [
+        "blog",
+        "portfolio"
+      ],
+      "industries": [],
+      "visualStyles": [
+        "terminal",
+        "monochrome"
+      ],
+      "upstreamDemoUrl": "https://b2a3e8.github.io/jekyll-theme-console-demo-dark/",
+      "downloadUrl": "https://github.com/b2a3e8/jekyll-theme-console/archive/36631985b1b2e30646320c509c5b6d93577588f6.zip"
+    },
+    "previewPolicy": "embed",
+    "previewUrl": "https://b2a3e8.github.io/jekyll-theme-console-demo-dark/",
+    "websiteUrl": "https://b2a3e8.github.io/jekyll-theme-console-demo-dark/",
+    "image": "/template-covers/project-console.webp?v=e417f323c7f230a1",
+    "preview": {
+      "theme": "dark",
+      "layout": "product",
+      "accent": "#FFFFFF"
+    },
+    "palette": [
+      "#000000",
+      "#FFFFFF",
+      "#00FF00",
+      "#999999"
+    ],
+    "typography": "具体字体、字重与回退栈以原始仓库为准。",
+    "layout": "终端语言来自路径、提示符、等宽字和克制的链接标识；正文使用自然流布局，避免装饰性面板。代码高亮与文章日期要保持易读，主题切换不能隐藏内容。",
+    "motion": "优先保持原项目自然滚动与可访问导航。",
+    "prompt": "基于 Console · 终端风格博客 的原始开源实现调整一个可实际浏览的网站。终端语言来自路径、提示符、等宽字和克制的链接标识；正文使用自然流布局，避免装饰性面板。代码高亮与文章日期要保持易读，主题切换不能隐藏内容。 保留原项目的信息架构、响应式导航和内容组织方式；依据实际框架扩展组件，使用自有名称与获得授权的素材。所有按钮和表单必须具备可理解的用途、焦点、错误与完成状态。手机优先保证阅读和操作，不增加无意义的动画。使用代码时保留原项目 MIT 版权与许可，第三方服务按其各自条款配置。",
+    "specification": "# Console · 终端风格博客\n\n## 项目与来源\n\n作者 / 维护者：b2a3e8\n\n原始仓库：https://github.com/b2a3e8/jekyll-theme-console\n\n核对版本：36631985b1b2e30646320c509c5b6d93577588f6\n\n原始文件位置：_layouts/home.html\n\n许可：MIT。许可原文：https://github.com/b2a3e8/jekyll-theme-console/blob/36631985b1b2e30646320c509c5b6d93577588f6/LICENSE.txt\n\n## 设计重点\n\n终端语言来自路径、提示符、等宽字和克制的链接标识；正文使用自然流布局，避免装饰性面板。代码高亮与文章日期要保持易读，主题切换不能隐藏内容。\n\n参考色值：#000000, #FFFFFF, #00FF00, #999999。具体字重、间距、组件与断点以原项目源文件为准。\n\n## 可用内容\n\n- 深色、浅色与 Hacker 主题\n- 文章、分类页面和代码高亮\n- 路径导航与命令行式提示\n\n## 组件提示词\n\n路径导航：将当前位置与可返回路径分开，链接保持可辨识和键盘焦点。\n文章列表：使用日期与标题组成对齐行，长标题允许换行，不裁掉必要信息。\n代码块：提供横向滚动与文本选择，保留语法颜色的文字对比，不依赖闪烁动画表达终端感。\n\n## 预览与使用边界\n\n原作者公开演示；第三方在线服务与素材各自适用原条款。 本站封面来自实际演示，已省略位图与背景照片；不打包这些示例照片。表单、第三方搜索、分析与托管需要按实际项目配置，不声称静态预览已经连接业务服务。\n\n## 许可全文\n\nThe MIT License (MIT)\n\nCopyright (c) 2018 b2a3e8\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n",
+    "verifiedAt": "2026-11-08",
+    "external": true
+  },
+  {
+    "id": "template-hugo-awesome",
+    "slug": "template-hugo-awesome",
+    "title": "Hugo Blog Awesome · 阅读型个人博客",
+    "summary": "围绕个人简介与文章阅读组织内容，包含明暗主题、多语言、文章目录和代码高亮，适合维护轻量技术博客。",
+    "category": "博客",
+    "tags": [
+      "文章列表与独立阅读页",
+      "明暗主题与多语言内容"
+    ],
+    "source": {
+      "name": "Sidharth R. / Hugo Blog Awesome contributors",
+      "url": "https://github.com/hugo-sid/hugo-blog-awesome"
+    },
+    "creator": {
+      "name": "Sidharth R. / Hugo Blog Awesome contributors",
+      "url": "https://github.com/hugo-sid"
+    },
+    "collection": {
+      "name": "GitHub 原作者项目",
+      "url": "https://github.com/hugo-sid/hugo-blog-awesome"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/hugo-sid/hugo-blog-awesome/blob/6fcfddf960a41309a6a376d513ff661ed422119a/LICENSE",
+      "status": "verified"
+    },
+    "provenance": {
+      "verifiedAt": "2026-11-08",
+      "evidenceUrl": "https://github.com/hugo-sid/hugo-blog-awesome/blob/6fcfddf960a41309a6a376d513ff661ed422119a/layouts/home.html",
+      "note": "按原作者仓库固定版本核对 MIT 及原始页面；封面为真实界面截图。原作者公开演示；第三方在线服务与素材各自适用原条款。"
+    },
+    "template": {
+      "kind": "project",
+      "repository": "https://github.com/hugo-sid/hugo-blog-awesome",
+      "licenseUrl": "https://github.com/hugo-sid/hugo-blog-awesome/blob/6fcfddf960a41309a6a376d513ff661ed422119a/LICENSE",
+      "author": "Sidharth R. / Hugo Blog Awesome contributors",
+      "sourcePath": "layouts/home.html",
+      "stack": [
+        "Hugo",
+        "Go Templates",
+        "Sass"
+      ],
+      "features": [
+        "文章列表与独立阅读页",
+        "明暗主题与多语言内容",
+        "文章目录、代码高亮和数学排版"
+      ],
+      "scenarios": [
+        "blog"
+      ],
+      "industries": [],
+      "visualStyles": [
+        "minimal",
+        "editorial"
+      ],
+      "upstreamDemoUrl": "https://hba.sid.one/",
+      "downloadUrl": "https://github.com/hugo-sid/hugo-blog-awesome/archive/6fcfddf960a41309a6a376d513ff661ed422119a.zip"
+    },
+    "previewPolicy": "embed",
+    "previewUrl": "https://hba.sid.one/",
+    "websiteUrl": "https://hba.sid.one/",
+    "image": "/template-covers/project-hugo-awesome.webp?v=f79f4394ed122c25",
+    "preview": {
+      "theme": "light",
+      "layout": "product",
+      "accent": "#F5F5F5"
+    },
+    "palette": [
+      "#1D1E20",
+      "#F5F5F5",
+      "#A9ABB3",
+      "#FFFFFF"
+    ],
+    "typography": "具体字体、字重与回退栈以原始仓库为准。",
+    "layout": "以单列内容和一致的阅读宽度保持安静的页面节奏，标题、摘要、日期与分隔线构成主要层级；强调文字可读性，主题开关与移动导航保持轻量。",
+    "motion": "优先保持原项目自然滚动与可访问导航。",
+    "prompt": "基于 Hugo Blog Awesome · 阅读型个人博客 的原始开源实现调整一个可实际浏览的网站。以单列内容和一致的阅读宽度保持安静的页面节奏，标题、摘要、日期与分隔线构成主要层级；强调文字可读性，主题开关与移动导航保持轻量。 保留原项目的信息架构、响应式导航和内容组织方式；依据实际框架扩展组件，使用自有名称与获得授权的素材。所有按钮和表单必须具备可理解的用途、焦点、错误与完成状态。手机优先保证阅读和操作，不增加无意义的动画。使用代码时保留原项目 MIT 版权与许可，第三方服务按其各自条款配置。",
+    "specification": "# Hugo Blog Awesome · 阅读型个人博客\n\n## 项目与来源\n\n作者 / 维护者：Sidharth R. / Hugo Blog Awesome contributors\n\n原始仓库：https://github.com/hugo-sid/hugo-blog-awesome\n\n核对版本：6fcfddf960a41309a6a376d513ff661ed422119a\n\n原始文件位置：layouts/home.html\n\n许可：MIT。许可原文：https://github.com/hugo-sid/hugo-blog-awesome/blob/6fcfddf960a41309a6a376d513ff661ed422119a/LICENSE\n\n## 设计重点\n\n以单列内容和一致的阅读宽度保持安静的页面节奏，标题、摘要、日期与分隔线构成主要层级；强调文字可读性，主题开关与移动导航保持轻量。\n\n参考色值：#1D1E20, #F5F5F5, #A9ABB3, #FFFFFF。具体字重、间距、组件与断点以原项目源文件为准。\n\n## 可用内容\n\n- 文章列表与独立阅读页\n- 明暗主题与多语言内容\n- 文章目录、代码高亮和数学排版\n\n## 组件提示词\n\n个人介绍：使用姓名、简短简介和明确的社交链接，不强制使用人物头像。\n文章卡片：标题、摘要、日期有清楚层级，整块入口保持语义链接。\n阅读页：支持 Markdown、页内目录、代码和数学内容，长公式与代码仅在各自区域滚动。\n\n## 预览与使用边界\n\n原作者公开演示；第三方在线服务与素材各自适用原条款。 本站封面来自实际演示，已省略位图与背景照片；不打包这些示例照片。表单、第三方搜索、分析与托管需要按实际项目配置，不声称静态预览已经连接业务服务。\n\n## 许可全文\n\nThe MIT License (MIT)\n\nCopyright (c) 2023 Sidharth R.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of\nthis software and associated documentation files (the \"Software\"), to deal in\nthe Software without restriction, including without limitation the rights to\nuse, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software is furnished to do so,\nsubject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS\nFOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR\nCOPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER\nIN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN\nCONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n",
+    "verifiedAt": "2026-11-08",
+    "external": true
   },
   {
     "id": "voltagent-mistral-ai",

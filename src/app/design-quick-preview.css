@@ -135,3 +135,66 @@ html:root[data-ui][data-color-mode] body .design-studio .design-zoom-dialog.is-r
  }
 }
 @keyframes design-preview-loading {to{transform:rotate(360deg)}}
+
+/* Reserve a drag surface without intercepting the embedded website's scrolling. */
+.design-zoom-dialog.is-responsive-preview>header,
+.design-zoom-dialog.is-image-preview .design-preview-stage {
+ touch-action:none;
+ user-select:none;
+ -webkit-user-select:none;
+}
+.design-zoom-dialog.is-responsive-preview>header a {touch-action:manipulation}
+.design-zoom-dialog.is-responsive-preview:not([data-preview-motion=closing])::backdrop {opacity:var(--pull-shade,1)}
+.design-zoom-dialog.is-responsive-preview[data-pulling]::backdrop {transition:none}
+.preview-zoom-toggle {display:none}
+@media (any-pointer:coarse) {
+ .design-zoom-dialog.is-responsive-preview>header {position:relative;padding-top:18px}
+ .design-zoom-dialog.is-responsive-preview>header::before {
+  position:absolute;
+  content:"";
+  left:calc(50% - 19px);
+  top:7px;
+  width:38px;
+  height:4px;
+  border-radius:4px;
+  background:var(--platform-accent-line);
+ }
+ .design-zoom-dialog.is-responsive-preview[data-pulling]>header::before {background:var(--platform-accent)}
+ .design-zoom-dialog.is-image-preview .preview-zoom-toggle {
+  position:absolute;
+  bottom:4px;
+  z-index:2;
+  right:4px;
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--platform-ink);
+  cursor:pointer;
+ }
+ .preview-zoom-toggle span {
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  font-size:0;
+  border-radius:50%;
+  border:1px solid var(--platform-line);
+  background:var(--platform-paper);
+  box-shadow:var(--platform-shadow);
+ }
+ .preview-zoom-toggle:active span {background:var(--platform-selected)}
+ .design-preview-stage:not([data-zoomed]) .preview-zoom-toggle span:last-child,
+ .design-preview-stage[data-zoomed] .preview-zoom-toggle span:first-child {display:none}
+ .design-zoom-dialog[data-preview-motion] .preview-zoom-toggle {visibility:hidden}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .design-zoom-dialog[data-returning],
+ .design-preview-stage>.design-media[data-settling] {
+  transition:transform 360ms cubic-bezier(.18,1.32,.28,1);
+ }
+ .design-zoom-dialog[data-preview-motion=closing] .design-preview-stage>.design-media {transition:transform 160ms ease-out}
+}

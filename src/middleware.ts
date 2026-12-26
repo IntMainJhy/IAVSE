@@ -17,7 +17,7 @@ export function middleware(request:NextRequest){const pathname=request.nextUrl.p
  if(pathname.startsWith('/site-files/'))return NextResponse.next();
  // Independently authored/licensed HTML never receives the React document nonce
  // policy. Its response sandbox also protects direct visits to the public file.
- if(pathname.startsWith('/design-artifacts/')){
+ if(pathname.startsWith('/design-artifacts/')||pathname.startsWith('/examples/')){
   const response=NextResponse.next();
   // Next development routing can normalize nextUrl.hostname to localhost while
   // the browser is using 127.0.0.1. Asset CSP must match the visible Host origin.

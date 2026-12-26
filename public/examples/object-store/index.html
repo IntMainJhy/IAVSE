@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>格物商店 · 生活器物</title>
+<style>
+*{box-sizing:border-box}
+:root{--black:#211e1a;--red:#bb351c;--line:#d7d3cd;--unit:clamp(16px,3vw,58px);--mono:"SFMono-Regular",Consolas,monospace}
+body{margin:0;background:#fffefa;color:var(--black);font:15px/1.6 "Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;padding:0;min-height:44px;border:0;background:none;touch-action:manipulation}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid #376980;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+main,header,footer{width:min(100%,1680px);margin:auto;padding:0 var(--unit)}
+header,.row,.actions,.brand,.bag,.bar,.summary,.size,.item,.qty{display:flex;align-items:center}
+header,.row,.summary{justify-content:space-between;gap:12px}
+header{height:84px}
+.brand{font-weight:800;font-size:23px;gap:10px;letter-spacing:-.04em;line-height:1}
+.brand svg{width:36px;color:var(--red)}
+.brand small{border-left:1px solid var(--line);padding-left:12px;margin-left:6px;font:600 11px/1.04 var(--mono);letter-spacing:.02em}
+.actions{gap:24px;font-size:14px}
+.bag{gap:10px}
+.bag svg{width:22px}
+.bag span{background:var(--black);color:white;min-width:23px;line-height:23px;border-radius:100%;font-size:13px}
+.bar{gap:28px}
+.summary{border-top:1px solid var(--black);height:68px}
+.bar button{position:relative;padding-inline:2px;font-size:15px}
+.bar button[aria-pressed=true]{font-weight:650;color:var(--red)}
+.bar button[aria-pressed=true]:before{content:"";position:absolute;bottom:5px;height:2px;left:0;right:0;background:currentColor}
+#total{font:13px var(--mono)}
+#products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 16px}
+.product{text-align:left;min-width:0;align-self:start}
+.cover{display:block;position:relative;overflow:hidden;isolation:isolate}
+.cover svg{width:100%;aspect-ratio:4/5;display:block}
+.cover i{position:absolute;top:15px;left:17px;font:12px var(--mono);color:#342c24}
+.product .row{padding:12px 0 3px}
+.product b{font-size:16px;font-weight:550}
+.product small{font-size:13px;color:#6c6259}
+.product .price{font:14px var(--mono)}
+.plus{position:absolute;right:13px;bottom:13px;border-radius:50%;height:38px;width:38px;background:#fffc;display:grid;place-items:center;font:300 24px/1 Arial}
+.hero{grid-column:span 2}
+.hero .cover svg{aspect-ratio:auto;height:calc((min(100vw,1680px) - 2 * var(--unit) - 48px) * .3125);position:relative;left:15%}
+.hero .cover{background:linear-gradient(140deg,#ffe2be,#dd9f74)}
+.hero .lead{position:absolute;left:6%;top:11%;font:12px/1.8 var(--mono);letter-spacing:1px}
+.lead em{display:block;font:600 clamp(34px,3.8vw,68px)/1.17 "Songti SC",STSong,serif;letter-spacing:-.05em;margin-top:16px}
+.lead mark{display:block;width:max-content;color:var(--black);background:none;font:14px/1.8 sans-serif;border-bottom:1px solid;margin-top:20px}
+footer{margin-top:46px;padding-block:22px;border-top:1px solid var(--line);font-size:13px;color:#605b57}
+dialog{margin:auto 0 auto auto;max-height:100dvh;width:min(480px,100vw);max-width:none;height:100dvh;background:#fffefa;color:inherit;border:0;padding:0;overscroll-behavior:contain}
+body:has(dialog[open]){overflow:hidden}
+dialog::backdrop{background:#30221366}
+dialog .row.top{background:#fffefa;border-bottom:1px solid var(--line);position:sticky;top:0;padding:10px 16px 10px 25px;z-index:1}
+h2{font-size:20px;font-weight:600}
+.close{width:44px;font:normal 28px/1 Arial}
+#page{padding:24px}
+#page figure{margin:0 -24px 24px}
+figure svg{width:100%;height:clamp(195px,38vh,360px);display:block}
+#page:has(figure){padding-top:0}
+#page p{font-size:14px;color:#605b57;margin:12px 0}
+.size{gap:8px;flex-wrap:wrap;margin:20px 0}
+.size button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:0 13px;font-size:14px}
+.size button[aria-pressed=true]{border-color:var(--black);background:#f8f4eb}
+.size i{height:17px;width:17px;border-radius:50%;border:1px solid #0002}
+.cta{color:white;background:var(--black);width:100%;height:52px;margin:12px 0}
+.link{text-decoration:underline;display:block;font-size:14px;text-underline-offset:4px}
+.item{gap:16px;border-bottom:1px solid var(--line);padding:15px 0}
+.item svg{width:86px;height:100px;flex:none}
+.item>div{flex:1}
+.item small{font-size:13px;color:#665c52}
+.qty{font:14px var(--mono);gap:6px;margin-left:-10px}
+.qty button{min-width:44px;font:20px Arial}
+.item .row{gap:4px}
+.sum{padding:18px 0 12px}
+.confirm{text-align:center;font-size:18px;margin:36px 0 24px}
+.confirm b{display:block;color:var(--red);font-size:46px}
+@media(hover:hover){.product:hover svg{scale:1.04}.product:hover .plus,.cta:hover{background:var(--red);color:white}.bar button:hover,.link:hover{color:var(--red)}}
+@media(prefers-reduced-motion:no-preference){.cover svg{transition:scale .42s cubic-bezier(.2,.8,.2,1)}button,.plus{transition:background-color .2s,color .2s}dialog[open]{animation:appear .3s cubic-bezier(.2,.86,.26,1)}@keyframes appear{from{translate:45px;opacity:.4}}}
+@media(max-width:920px){#products{grid-template-columns:repeat(3,minmax(0,1fr))}.hero .cover svg{height:calc((100vw - 2 * var(--unit) - 32px) * .4167)}}
+@media(max-width:700px){
+ header{height:65px}.brand{font-size:20px;gap:5px}.brand small,.bag svg{display:none}.brand svg{width:30px}.actions{font-size:13px;gap:14px}.bag{gap:5px}
+ .bar{gap:16px}.summary{height:55px}.bar button{font-size:14px}#total{font-size:11px}
+ #products{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px}
+ .hero .cover svg{height:clamp(211px,66vw,342px)}.hero .lead{font-size:10px;letter-spacing:0}.lead em{font-size:clamp(28px,8vw,45px)}.lead mark{font-size:13px;margin-top:16px}
+ .product b,.product .price{font-size:13px}.product small{font-size:12px}.product .row{gap:2px;padding:8px 0 0;flex-wrap:wrap}.cover i{font-size:10px;left:10px;top:10px}
+ .plus{width:28px;height:28px;right:8px;bottom:8px;font-size:20px}
+ #page{padding:18px}#page figure{margin:0 -18px 16px}.item{gap:12px}.item svg{width:72px;height:90px}.item b{font-size:14px}
+}
+@media(max-width:360px){#total{display:none}.item .row{flex-wrap:wrap}.item{gap:8px}}
+</style>
+</head>
+<body>
+<header>
+ <h1 class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M1 1h17v17H1zM22 1h17v17H22zM1 22h17v17H1z" fill="currentColor"/><circle cx="30.5" cy="30.5" r="9" fill="currentColor"/></svg>格物商店<small>OBJECT<br>STORE</small></h1>
+ <div class="actions"><button id="orders">订单</button><button id="bag" class="bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7H20l2 15H2zM8 10V6a4 4 0 0 1 8 0v4"/></svg>购物袋 <span id="count" aria-live="polite">0</span></button></div>
+</header>
+<main>
+ <div class="summary"><div class="bar" role="group" aria-label="商品分类"></div><span id="total"></span></div>
+ <section id="products" aria-label="商品列表"></section>
+</main>
+<footer>格物商店 · 本页为独立购物演示。订单仅在本页有效，不会付款或发货。</footer>
+<dialog aria-labelledby="title">
+ <div class="row top"><h2 id="title"></h2><button class="close" aria-label="关闭">×</button></div>
+ <div id="page"></div>
+</dialog>
+<script>
+const $=s=>document.querySelector(s),modal=$('dialog'),page=$('#page');
+const items=[
+ ['浮岛台灯','灯具',469,'烤漆铝材 · 暖白光','圆润的灯罩把光留在桌面。轻触底座，在三档亮度之间切换。','直径 26 cm，高 32 cm','#fac69d','朱红','c6381d','云白','e4dfd0'],
+ ['折光花器','器皿',189,'高温瓷 · 手工施釉','细长瓶颈与圆鼓瓶腹，在水平方向上留下浅浅的车纹。适合单枝花材。','直径 16 cm，高 27 cm','#e8e3d9','钴蓝','1a49b0','蚝白','dbd2c5'],
+ ['相叠矮凳','家具',629,'实木 · 哑光木蜡油','三块厚板相互咬合，作为玄关换鞋凳或床边置物架都很方便。','宽 40 cm，深 30 cm，高 37 cm','#e1e3dc','胡桃木','9c5d37','白橡木','d4aa73'],
+ ['日晷壁灯','灯具',329,'磨砂玻璃 · 黄铜','半球玻璃灯罩嵌进薄薄的金属圆盘，环绕一圈温暖的光晕。','直径 24 cm，厚 12 cm','#d0cdc4','琥珀','d28a34','墨绿','375f53'],
+ ['足月果盘','器皿',246,'炻器 · 缎面釉','宽阔的浅盘垫在矮脚上，留给应季的果子，也可以盛放钥匙和小物。','直径 31 cm，高 12 cm','#e7d8ce','青瓷','769d80','陶土','b05c3b'],
+ ['弧线边几','家具',798,'喷粉钢材 · 圆边','纤细中柱撑起一块薄薄的圆桌面，靠近沙发放下读了一半的书。','直径 42 cm，高 49 cm','#eee4c9','沙黄','edac22','炭黑','494641'],
+ ['浮云吊灯','灯具',559,'竹篾 · 手工纸','横向的竹骨撑开透光的手工纸，适合安放在圆桌上方。','直径 48 cm，高 35 cm','#c2c9cb','月白','fbebcd','烟粉','e5ae98']
+];
+function art(i,v,id){
+ const color='#'+items[i][8+2*v],bg=items[i][6];
+ const solid='url(#'+id+'s)',dome='url(#'+id+'d)',light='url(#'+id+'l)';
+ const shadow='<ellipse cx="240" cy="382" rx="139" ry="19" opacity=".23" filter="url(#'+id+'b)"/>';
+ const shapes=[
+  '<path fill="'+solid+'" d="M174 179H226L245 363Q245 383 200 383T155 363Z"/><ellipse cx="200" cy="223" rx="148" ry="24" fill="#85270e"/><ellipse cx="200" cy="221" rx="143" ry="19" fill="#fff3bf"/><path fill="'+dome+'" d="M48 225A152 153 0 0 1 352 225Q206 246 48 225Z"/><path d="M79 151Q107 95 174 86" stroke="#fff" opacity=".23" fill="none" stroke-width="7" filter="url(#'+id+'b)"/>',
+  '<path fill="'+solid+'" d="M145 87Q165 124 145 166C140 183 83 188 83 263Q83 337 133 377Q200 396 267 377C313 338 317 291 317 263C317 188 260 183 255 166Q235 124 255 87Z"/><ellipse cx="200" cy="87" rx="55" ry="9" fill="#080a14"/><path d="M145 87Q200 105 255 87" stroke="'+color+'" stroke-width="6" fill="none"/>'+Array.from({length:16},(_,n)=>'<path d="M98 '+(225+n*6)+'q105 14 205 0" fill="none" stroke="white" opacity=".11"/>').join(''),
+  '<path d="M72 175 163 136V335L72 378ZM229 205 308 156V342L229 390Z" fill="'+color+'"/><path d="M72 175 163 136V335L72 378ZM229 205 308 156V342L229 390Z" opacity=".44"/><path d="M43 162 71 170V378L43 369ZM201 200 229 205V390L201 385Z" fill="'+solid+'"/><path d="M26 153 143 95 367 134 252 195Z" fill="'+color+'"/><path d="M26 153 143 95 367 134 252 195Z" fill="#fff" opacity=".22"/><path d="M26 153 252 195V226L26 184Z" fill="'+solid+'"/><path d="M252 195 367 134V166L252 226Z" fill="'+color+'"/><path d="M252 195 367 134V166L252 226Z" opacity=".25"/>',
+  '<circle cx="219" cy="264" r="143" filter="url(#'+id+'b)" opacity=".25"/><circle cx="200" cy="230" r="143" fill="'+solid+'"/><circle cx="204" cy="238" r="97" opacity=".45" filter="url(#'+id+'b)"/><circle cx="200" cy="230" r="93" fill="'+light+'"/>',
+  '<path fill="'+solid+'" d="M151 269H249L275 365Q200 403 125 365Z"/><path fill="'+solid+'" d="M26 193Q48 302 200 304T374 193Z"/><ellipse cx="200" cy="193" rx="174" ry="53" fill="'+color+'"/><ellipse cx="200" cy="193" rx="168" ry="49" fill="#151908" opacity=".22"/><ellipse cx="188" cy="201" rx="146" ry="34" fill="'+color+'"/>',
+  '<ellipse cx="200" cy="361" rx="110" ry="24" fill="'+solid+'"/><path d="M179 129H221V361Q200 372 179 361Z" fill="'+solid+'"/><ellipse cx="200" cy="158" rx="172" ry="57" fill="'+solid+'"/><ellipse cx="200" cy="146" rx="172" ry="57" fill="'+color+'"/><ellipse cx="200" cy="146" rx="172" ry="57" fill="#fff" opacity=".12"/>',
+  '<path d="M200 0V124" fill="none" stroke="#35312e" stroke-width="4"/><path d="M178 105H222V150H178Z" fill="#403e3b"/><ellipse cx="200" cy="243" rx="169" ry="115" fill="'+color+'"/><ellipse cx="200" cy="243" rx="169" ry="115" fill="url(#'+id+'l)" opacity=".5"/>'+Array.from({length:16},(_,n)=>{const y=136+n*14,w=Math.sqrt(1-((y-243)/115)**2)*169;return '<path d="M'+(200-w)+' '+y+'q'+w+' 22 '+(w*2)+' 0" fill="none" stroke="#766841" opacity=".23" stroke-width="2"/>'}).join('')+'<ellipse cx="200" cy="352" rx="61" ry="10" fill="#675546"/>'
+ ];
+ return '<svg viewBox="0 0 400 460" aria-hidden="true" style="background:'+(id==='featured'?'transparent':bg)+'"><defs>'+
+ '<filter id="'+id+'b" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>'+
+ '<linearGradient id="'+id+'s"><stop stop-color="#221f17"/><stop offset=".09" stop-color="'+color+'"/><stop offset=".29" stop-color="'+color+'"/><stop offset=".84" stop-color="#17130b"/><stop offset="1" stop-color="'+color+'"/></linearGradient>'+
+ '<radialGradient id="'+id+'d" cx=".26" cy=".22" r=".83"><stop stop-color="#ffc594"/><stop offset=".26" stop-color="'+color+'"/><stop offset=".75" stop-color="'+color+'"/><stop offset="1" stop-color="#571c11"/></radialGradient>'+
+ '<radialGradient id="'+id+'l" cx=".38" cy=".37" r=".7"><stop stop-color="#fff"/><stop offset=".52" stop-color="#fff8df"/><stop offset="1" stop-color="#c88d5e"/></radialGradient></defs>'+(i===3||i===6?'':shadow)+shapes[i]+'</svg>';
+}
+const money=n=>'¥'+n.toLocaleString('zh-CN');
+function catalog(cat){
+ for(const b of $('.bar').children)b.setAttribute('aria-pressed',cat===b.textContent);
+ let n=0;
+ $('#products').innerHTML=items.map(([name,category,price,material],i)=>{
+  if(cat!=='全部'&&category!==cat)return '';
+  n++;
+  const lead=i===0&&cat==='全部';
+  return '<button class="product'+(lead?' hero':'')+'" data-product="'+i+'"><span class="cover">'+art(i,0,lead?'featured':'p'+i)+(lead?'<span class="lead">VOL. 01 / 光的形状<em>浮岛<br>台灯</em><mark>选购系列 ↗</mark></span>':'<i>OBJ. 0'+(i+1)+'</i>')+'<span class="plus" aria-hidden="true">+</span></span><span class="row"><b>'+name+'</b><span class="price">'+money(price)+'</span></span><small>'+material+'</small></button>';
+ }).join('');
+ $('#total').textContent='共 '+n+' 件';
+}
+function show(title,body){
+ $('#title').textContent=title;page.innerHTML=body;
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;$('.close').focus({preventScroll:true});
+}
+const cart=new Map(),orders=[];
+function count(){ $('#count').textContent=Array.from(cart.values()).reduce((n,x)=>n+x,0) }
+function detail(i){
+ const [name,,price,material,copy,size]=items[i];
+ show(name,'<figure></figure><div class="row"><strong>'+material+'</strong><b>'+money(price)+'</b></div><p>'+copy+'</p><p>'+size+'</p><div class="size" role="group" aria-label="款式"></div><button id="add" class="cta">加入购物袋</button><small role="status"></small>');
+ let choice;
+ function select(v){
+  choice=i+'-'+v;
+  $('figure').innerHTML=art(i,v,'detail');
+  for(const el of $('.size').children)el.setAttribute('aria-pressed',+el.value===v);
+  $('#add').disabled=cart.get(choice)>=9;
+  $('#page [role=status]').textContent=$('#add').disabled?'该款已加入 9 件，请在购物袋调整数量。':'';
+ }
+ for(let n=0;n<2;n++){
+  const el=document.createElement('button');el.value=n;
+  el.innerHTML='<i style="background:#'+items[i][8+n*2]+'"></i>'+items[i][7+n*2];
+  el.onclick=()=>select(n);$('.size').append(el);
+ }
+ select(0);
+ $('#add').onclick=()=>{cart.set(choice,(cart.get(choice)||0)+1);count();bag()};
+}
+function list(products,editable,id){
+ let value=0,html='';
+ for(const [key,n] of products){
+  const [i,v]=key.split('-').map(Number),r=items[i];value+=r[2]*n;
+  html+='<div class="item">'+art(i,v,id+i+v)+'<div><div class="row"><b>'+r[0]+'</b><span>'+money(n*r[2])+'</span></div><small>'+r[7+v*2]+' · '+money(r[2])+' × '+n+'</small>';
+  if(editable)html+='<div class="row"><div class="qty"><button aria-label="减少一件" data-minus="'+key+'" '+(n===1?'disabled':'')+'>−</button>'+n+'<button aria-label="增加一件" data-plus="'+key+'" '+(n===9?'disabled':'')+'>+</button></div><button class="link" data-drop="'+key+'">移除</button></div>';
+  html+='</div></div>';
+ }
+ return html+'<div class="row sum"><strong>商品合计</strong><b>'+money(value)+'</b></div>';
+}
+function browse(){modal.close()}
+function bag(){
+ const empty='<p>购物袋里还没有器物。</p>';
+ show('购物袋',(cart.size?list(cart,true,'bag')+'<button id="checkout" class="cta">去结算</button>':empty)+'<button class="link" id="back">继续选购</button>');
+ $('#back').onclick=browse;
+ if(!cart.size)return;
+ $('#checkout').onclick=()=>{
+  show('核对订单',list(cart,false,'bill')+'<p>演示订单 · 无需填写地址，不会扣款或实际发货。</p><button class="cta" id="confirm">确认模拟下单</button><button class="link" id="edit">返回购物袋</button>');
+  $('#edit').onclick=bag;
+  $('#confirm').onclick=()=>{
+   orders.unshift(new Map(cart));cart.clear();count();
+   show('订单完成','<div class="confirm"><b>✓</b>模拟下单成功</div><p>演示订单 GW-'+(1000+orders.length)+' 已生成，可在本页的订单中查看。</p><button class="cta" id="receipt">查看订单</button><button class="link" id="back">继续选购</button>');
+   $('#receipt').onclick=historyList;$('#back').onclick=browse;
+  };
+ };
+}
+function historyList(){
+ show('订单',orders.length?orders.map((o,n)=>'<p>GW-'+(1000+orders.length-n)+' · 已完成模拟下单</p>'+list(o,false,'order'+n+'x')).join(''):'<p>还没有演示订单。</p>');
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('button');if(!button)return;
+ const {product,minus,plus,drop}=button.dataset;
+ if(product!=null)detail(+product);
+ const key=minus||plus||drop;
+ if(!cart.has(key))return;
+ if(drop)cart.delete(key);else cart.set(key,cart.get(key)+(plus?1:-1));
+ const y=modal.scrollTop;count();bag();modal.scrollTop=y;
+});
+$('.close').onclick=browse;$('#bag').onclick=bag;$('#orders').onclick=historyList;
+for(const cat of ['全部','灯具','器皿','家具']){
+ const el=document.createElement('button');el.textContent=cat;el.onclick=()=>catalog(cat);$('.bar').append(el);
+}
+catalog('全部');
+</script>
+</body></html>
+<!--
+MIT License
+
+Copyright (c) 2026 IntMainJhy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->

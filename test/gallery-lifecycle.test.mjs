@@ -94,12 +94,28 @@ test('the first two ready previews reveal after paint while the remaining pages 
  s.unmount();
 });
 
+test('returning to a hidden gallery finishes the visible group before background previews',()=>{
+ const s=fixture({count:8});s.intersect(true);s.step();s.step();
+ assert.deepEqual(s.mounted(),['person-0','person-1']);
+ s.ready('person-0');s.ready('person-1');s.paint();s.hidden(true);s.tasks();
+ assert.equal(s.mounted().length,2);assert.equal(s.tree.props['data-gallery-prepared'],false);
+ s.hidden(false);s.step();
+ assert.equal(s.tree.props['data-gallery-prepared'],true);
+ assert.deepEqual(s.mounted(),['person-0','person-1','person-2']);
+ s.hidden(true);s.ready('person-2');
+ const nextGroup=walk(s.tree).find(node=>node.props?.className==='gallery-paging').props.children[2];
+ s.hidden(false);nextGroup.props.onClick();s.flush();s.step();s.step();
+ assert.deepEqual(s.mounted().slice(3),['person-3','person-4']);
+ s.ready('person-3');s.step();assert.equal(s.mounted().at(-1),'person-5');
+ s.unmount();
+});
+
 test('floating starts only after the scene arrival, and navigation pauses selection without replacing geometry',()=>{
  const s=fixture({count:1});s.intersect(true);s.step();s.ready(s.mounted()[0]);s.step();assert.equal(s.tree.props['data-gallery-floating'],false);
  const stage=()=>walk(s.tree).find(node=>node.props?.className==='blog-gallery-exhibits');const target={};stage().props.onAnimationEnd({target:{},currentTarget:target,animationName:'gallery-arrive'});s.flush();assert.equal(s.tree.props['data-gallery-floating'],false,'nested animation events are ignored');
  stage().props.onAnimationEnd({target,currentTarget:target,animationName:'gallery-suspend'});s.flush();assert.equal(s.tree.props['data-gallery-floating'],false);
  stage().props.onAnimationEnd({target,currentTarget:target,animationName:'gallery-arrive'});s.flush();assert.equal(s.tree.props['data-gallery-floating'],true);
- s.panelProps()[0].onSelect(0);s.flush();assert.equal(s.tree.props['data-focused'],true);const tween=s.tweens.at(-1);assert.equal(tween.vars.duration,1.2);s.navigation(true);assert.equal(tween.paused,true);s.navigation(false);assert.equal(tween.paused,false);tween.finish();s.unmount();
+ s.panelProps()[0].onSelect(0);s.flush();assert.equal(s.tree.props['data-focused'],true);const tween=s.tweens.at(-1);assert.equal(tween.vars.duration,.48,'focus matches the public preview timing');s.navigation(true);assert.equal(tween.paused,true);s.navigation(false);assert.equal(tween.paused,false);tween.finish();s.unmount();
 });
 
 test('same-size resize notifications cannot cancel an active camera selection',()=>{
@@ -130,4 +146,38 @@ test('a queued complete-scene reveal also waits when a new navigation wins the t
  const s=fixture({count:1});s.intersect(true);s.step();s.ready(s.mounted()[0]);s.paint();
  s.navigation(true,{flushNow:false});s.tasks();assert.equal(s.tree.props['data-gallery-prepared'],false);
  s.navigation(false);s.step();assert.equal(s.tree.props['data-gallery-prepared'],true);s.unmount();
+});
+
+test('the author index and gallery pages stay together, including a partial last group',()=>{
+ const s=fixture({count:8});
+ const visible=()=>s.panelProps().filter(panel=>panel.visible).map(panel=>panel.index);
+ const group=()=>walk(s.tree).find(node=>node.props?.className==='gallery-paging').props.children;
+ const authors=()=>walk(s.tree).find(node=>node.props?.className==='gallery-authors').props.children;
+ const click=button=>{button.props.onClick();s.flush();};
+ assert.deepEqual(visible(),[0,1,2]);
+ click(group()[0]);assert.deepEqual(visible(),[6,7]);
+ click(group()[2]);assert.deepEqual(visible(),[0,1,2]);
+ click(group()[2]);assert.deepEqual(visible(),[3,4,5]);
+ click(authors()[7]);
+ assert.deepEqual(visible(),[6,7]);
+ assert.equal(authors()[7].props['aria-pressed'],true);
+ assert.ok(walk(s.tree).some(node=>node.props?.href==='/blog/person-7'));
+ click(authors()[7]);
+ assert.deepEqual(visible(),[6,7]);
+ assert.equal(s.tree.props['data-focused'],false);
+ s.unmount();
+});
+
+test('focused gallery pages fit the available height on short laptops and phones',()=>{
+ for(const [width,height] of [[920,340],[1280,360],[354,230],[284,230]]){
+  for(const count of [1,2,3])for(let index=0;index<count;index++){
+   const {cardWidth,perspective}=geometry.gallerySceneMetrics(width);
+   const pose=geometry.gallerySpacePose(index,count,width,height,index);
+   const camera=geometry.galleryCameraPose(index,count,width,height);
+   const size=cardWidth/(1-(pose.z+camera.z)/perspective);
+   assert.ok(size<=width && size*820/1200<height);
+   assert.equal(pose.x+camera.x,0);
+   assert.equal(pose.y+camera.y,0);
+  }
+ }
 });

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山行手记 · 徒步线路</title>
+<style>
+:root{--ink:#183a37;--paper:#f9f8ef;--lime:#eff58c;--line:#133c3829;--serif:"Songti SC",STSong,"Noto Serif CJK SC",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,sans-serif}
+button{font:inherit;background:none;color:inherit;cursor:pointer;border:0;padding:0;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ff994a;outline-offset:3px}
+button:active{scale:.98}
+button:disabled{cursor:default;opacity:.42}
+h1,h2,h3,p{margin:0}
+header,.bar,.row,.title,.push,.stats{display:flex;align-items:center}
+header,.row,.title{justify-content:space-between;gap:16px}
+header,main,footer{width:min(90%,1350px);margin:auto}
+header{height:76px}
+.logo{font:900 23px/1 var(--serif);letter-spacing:2px;display:flex;align-items:center;gap:10px}
+.logo svg{width:39px}
+header small{font:12px/1 ui-monospace,monospace;letter-spacing:2px}
+header .bar{gap:22px}
+.push{gap:12px;border-radius:28px;background:var(--ink);color:white;padding:0 21px;justify-content:center;font-size:14px;font-weight:600}
+#count{color:var(--lime);font:500 17px Georgia,serif}
+#feature{isolation:isolate;position:relative;min-height:clamp(355px,33vw,530px);color:white;padding:clamp(28px,4.8vw,80px);display:flex;justify-content:center;flex-direction:column;overflow:hidden;border-radius:5px;background:#17494a}
+#feature>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#feature:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#082e32db,transparent 73%);z-index:-1}
+.tag{font:500 12px/2 ui-monospace,monospace;letter-spacing:2px;color:var(--lime);display:flex;align-items:center;gap:12px}
+.tag:before{content:"";width:30px;border-top:1px solid}
+h1{font:600 clamp(39px,5.4vw,92px)/1.25 var(--serif);letter-spacing:.04em;margin:12px 0}
+#feature p{font-size:16px;letter-spacing:1px}
+#details{color:var(--ink);background:var(--lime);margin-top:30px;width:max-content;gap:26px;min-height:48px}
+#details span{font-size:21px}
+#switch{position:absolute;right:4%;bottom:8%;gap:10px}
+#switch button,.close{width:44px;border-radius:100%;border:1px solid #ffffff94;font-size:20px}
+#switch button{background:#1235307a}
+#switch small{margin-right:8px;letter-spacing:2px}
+.title{margin:32px 0 18px;flex-wrap:wrap;gap:8px}
+h2{font:700 27px/1.3 var(--serif)}
+.title .bar{gap:8px}
+.title button{font-size:14px;padding:0 15px;border-radius:24px}
+.title [aria-pressed=true]{background:#dce5d5}
+#routes{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{text-align:left;display:block;min-width:0}
+.card .pic{position:relative;display:block;overflow:hidden;border-radius:4px}
+.pic svg{display:block;width:100%;aspect-ratio:2}
+.pic span{position:absolute;bottom:10px;left:12px;font:12px/1.5 ui-monospace,monospace;color:#fff}
+.card b{font-size:19px;font-family:var(--serif);margin-top:10px;display:block}
+.card .meta{font-size:13px;color:#53665e}
+footer{border-top:1px solid var(--line);margin-top:52px;padding:20px 0 36px;font-size:12px;color:#53665e}
+dialog{width:min(92%,540px);max-height:90dvh;background:var(--paper);color:inherit;border:0;border-radius:12px;padding:26px;overscroll-behavior:contain}
+dialog::backdrop{background:#07262699}
+body:has(dialog[open]){overflow:hidden}
+.close{border-color:var(--line);flex:none}
+.stats{padding:14px 0;justify-content:space-between;border-block:1px solid var(--line);margin:20px 0;font-size:13px}
+.stats strong{font:26px Georgia,serif;display:block}
+dialog p,.day{color:#455a53}
+dialog .bar{gap:12px}
+.day{margin:18px 0}
+.day button{border:1px solid var(--line);border-radius:8px;padding:0 12px}
+.day [aria-pressed=true]{background:var(--ink);color:white}
+li{padding:6px 0}
+ol{padding-left:23px}
+dialog .push{width:100%;margin-top:24px}
+.it{border-bottom:1px solid var(--line);padding:12px 0}
+.it small{display:block}
+.it button:first-child{text-align:left;flex:1}
+.remove{text-decoration:underline;text-underline-offset:4px;font-size:14px}
+@media(hover:hover){.card:hover b,.remove:hover{color:#bc4e24}.card:hover svg{scale:1.04}.push:hover,#switch button:hover{background:#326556}}
+@media(prefers-reduced-motion:no-preference){button,.pic svg{transition:scale .32s,background-color .2s}dialog[open],#feature>svg{animation:show .28s ease-out}@keyframes show{from{opacity:.2;translate:0 4px}}}
+@media(max-width:720px){
+ header{height:65px}header small{display:none}.logo{font-size:19px;gap:6px}.logo svg{width:32px}
+ .push{padding:0 15px;font-size:13px}
+ #feature{padding:22px;min-height:365px;justify-content:flex-end}
+ #feature:after{background:linear-gradient(0deg,#082e32ef,#082e32aa 49%,transparent 81%)}
+ #feature .sun{transform:translate(28px,-39px)}#feature .trail{transform:translateX(95px)}
+ #feature p{font-size:14px;letter-spacing:0}h1{margin:6px 0;font-size:clamp(34px,9vw,42px)}
+ #details{margin-top:22px;gap:12px}#switch{right:17px;bottom:24px;gap:6px}#switch small{display:none}
+ .title{margin:24px 0 12px}.title h2,h2{font-size:22px}.title .bar{gap:0}.title button{font-size:13px;padding:0 10px}
+ #routes{grid-template-columns:1fr;gap:16px}.card{display:grid;grid-template-columns:33% auto;gap:2px 14px;align-items:end}
+ .card b{margin:0;font-size:17px}.card .pic{grid-row:1/3}.pic svg{aspect-ratio:1.33}.card .meta{align-self:start;font-size:12px}.pic span{display:none}
+ dialog{padding:18px}.stats strong{font-size:21px}
+}
+@media(max-width:350px){#feature{padding-inline:15px}#details{min-height:44px;padding-inline:12px;gap:6px}#switch{right:14px;bottom:22px}.title button{padding-inline:7px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="bar"><div class="logo"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M3 33 20 5l8 14 6-8 12 22Z" stroke="currentColor" fill="none" stroke-width="3" stroke-linejoin="round"/><path d="m13 33 10-15m0 15 6-9" stroke="currentColor" stroke-width="3"/></svg>山行手记</div><small>TRAIL NOTES</small></div>
+ <button id="trip" class="push">我的行程 <span id="count" aria-live="polite">0</span></button>
+</header>
+<main>
+ <section id="feature" aria-label="本期路线">
+  <div id="hero" aria-live="polite"></div>
+  <button class="push" id="details">查看路线 <span>↗</span></button>
+  <div id="switch" class="bar"><small id="index"></small><button id="prev" aria-label="上一条路线">←</button><button id="next" aria-label="下一条路线">→</button></div>
+ </section>
+ <div class="title"><h2>路线图册</h2><div class="bar" id="filters" role="group" aria-label="按难度筛选"></div></div>
+ <div id="routes"></div>
+</main>
+<footer>山行手记 · 线路与里程均为虚构示例，仅供体验行程规划。</footer>
+<dialog aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button class="close" aria-label="关闭">×</button></div><div id="content"></div></dialog>
+<script>
+const routes=[
+ ['雾岭观日线','进阶',18.6,1150,'穿过晨雾，在松林尽头看群峰泛金。','杉木谷 / 迎风台 / 岭上小屋 / 望日峰 / 北坡林道',['#85c4c6','#ffdc8f','#fff2b0','#5c9392','#387477','#225354','#0d393a']],
+ ['赤岩峡谷线','轻松',9.4,280,'沿红岩溪谷走到两座石桥之间。','溪谷口 / 一线天 / 落霞谷 / 双桥驿 / 红石滩',['#e8ab91','#ffe8bb','#fff2d1','#d97f51','#b3583e','#723d37','#432d32']],
+ ['月湖冷杉线','轻松',12,390,'在湖畔木屋停一晚，听夜里的风声。','南码头 / 芦苇湾 / 白石滩 / 冷杉营地 / 东栈道',['#807ab1','#d6c7e9','#fbf6cf','#8583b7','#525c94','#33466c','#112c4f']],
+ ['北境雪脊线','挑战',28,1680,'沿着雪脊，拜访云上的两座木屋。','山下站 / 小冰湖 / 雪线木屋 / 长风岭 / 东麓小屋',['#619ebb','#e1e8ee','#fdedc1','#82a0b6','#4b7192','#284764','#15273e']],
+ ['秋原牧场线','进阶',21,720,'从金色牧场出发，一路走到谷地。','旧粮仓 / 牧草坡 / 石屋村 / 云下营地 / 溪畔',['#9bc4bd','#fce4b4','#fff3a9','#c2a361','#987244','#66502e','#35362d']],
+ ['星野溪源线','挑战',32.2,1740,'顺着溪流寻找藏在高原深处的星湖。','白桦桥 / 清泉谷 / 鹰嘴台 / 风口营地 / 星湖',['#6c7598','#ffc495','#fff2d0','#99778b','#675975','#443a53','#282339']]
+];
+const $=s=>document.querySelector(s),modal=$('dialog'),plan=new Map();
+let active=0;
+function art(i,large=false){
+ const c=routes[i][6],id=(large?'hero':'card')+i;
+ let seed=i*77+74;
+ const random=()=>((seed=seed*16807%2147483647)/2147483647);
+ let scene='<defs><linearGradient id="'+id+'" x2="0" y2="1"><stop stop-color="'+c[0]+'"/><stop offset=".72" stop-color="'+c[1]+'"/></linearGradient></defs><path fill="url(#'+id+')" d="M0 0h1200v480H0z"/>';
+ scene+='<circle class="sun" cx="849" cy="161" r="88" fill="'+c[2]+'"/>';
+ for(let b=0;b<6;b++){
+  const x=612+random()*120,y=71+random()*56;
+  scene+='<path d="M'+x+' '+y+'q5 -1 9 4q4 -6 10 -6" fill="none" stroke="'+c[5]+'" stroke-width="2"/>';
+ }
+ for(let j=0;j<4;j++){
+  const points=[],trees=[];
+  const h=x=>190+j*59+81*Math.sin(x/(109+j*12)+j*.85+i)+35*Math.sin(x/58+j)-Math.max(x-915,0)*.13;
+  let noise=0;
+  for(let x=0;x<=1200;x+=5){
+   noise=noise*.88+(random()-.5)*15;
+   const y=h(x)+noise;
+   points.push(x+','+y.toFixed(1));
+   if(j>=2&&random()<.44){
+    const k=(.12+random()*.7)*(j-1.5);
+    trees.push('<path transform="translate('+x+' '+(y+5)+') scale('+k+')" d="M0 -49 -7 -29 -4 -30 -11 -14 -6 -16 -15 0 15 0 6 -16 11 -14 4 -30 7 -29Z"/>');
+   }
+  }
+  scene+='<g fill="'+c[j+3]+'"><polygon points="0,490 '+points.join(' ')+' 1200,490"/>'+trees.join('')+'</g>';
+ }
+ scene+='<path fill="'+c[6]+'" d="M0 410Q200 275 463 393T900 383Q1010 355 1200 293V490H0Z"/>';
+ scene+='<g class="trail"><path fill="none" stroke="'+c[2]+'" stroke-width="2" stroke-dasharray="5 7" d="M585 477Q786 436 755 394T848 370T963 285Q900 250 1032 210"/><circle cx="1032" cy="210" r="10" fill="'+c[2]+'"/><circle cx="1032" cy="210" r="4" fill="'+c[5]+'"/></g>';
+ return '<svg aria-hidden="true" viewBox="0 0 1200 480" preserveAspectRatio="xMaxYMid slice">'+scene+'</svg>';
+}
+function feature(){
+ const [name,,,,note]=routes[active];
+ $('#feature svg')?.remove();$('#feature').insertAdjacentHTML('afterbegin',art(active,true));
+ $('#hero').innerHTML='<div class="tag">本期推荐 / NO. 0'+(active+1)+'</div><h1>'+name+'</h1><p>'+note+'</p>';
+ $('#index').textContent='0'+(active+1)+' / 06';
+}
+function filter(level){
+ for(const el of $('#filters').children)el.setAttribute('aria-pressed',el.textContent===level);
+ $('#routes').innerHTML=routes.map(([name,d,km,m],i)=>level!=='全部'&&d!==level?'':'<button class="card" data-route="'+i+'"><span class="pic">'+art(i)+'<span>NO. 0'+(i+1)+'</span></span><b>'+name+' ↗</b><span class="meta">'+d+' · '+km+' km · 爬升 '+m+' m</span></button>').join('');
+}
+function display(title,html){
+ $('#heading').textContent=title;$('#content').innerHTML=html;
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;$('.close').focus({preventScroll:true});
+}
+function stats(km,m,days){
+ return '<div class="stats"><div>全程<strong>'+Number(km.toFixed(1))+' km</strong></div><div>累计爬升<strong>'+m+' m</strong></div><div>行程<strong>'+days+' 天</strong></div></div>';
+}
+function detail(i){
+ const [name,level,km,m,note,stops]=routes[i],start=level==='挑战'?2:1;
+ let days=plan.get(i)??start;
+ display(name,'<p>'+level+' · '+note+'</p><div id="numbers"></div><div class="bar day">天数</div><h3>每日路段</h3><ol></ol><button class="push" id="add">'+(plan.has(i)?'更新行程':'加入我的行程')+'</button>');
+ function choose(n){
+  days=n;$('#numbers').innerHTML=stats(km,m,days);
+  for(const b of $('.day').children)b.setAttribute('aria-pressed',+b.value===n);
+  const loc=stops.split(' / ');
+  $('ol').innerHTML=Array.from({length:days},(_,j)=>'<li>'+loc.slice(Math.floor(4*j/days),Math.floor(4*(j+1)/days)+1).join(' → ')+'</li>').join('');
+ }
+ for(let n=start;n<=3;n++){
+  const b=document.createElement('button');b.value=n;b.textContent=n+' 天';b.onclick=()=>choose(n);$('.day').append(b);
+ }
+ choose(days);$('#add').onclick=()=>{plan.set(i,days);itinerary()};
+}
+function itinerary(){
+ $('#count').textContent=plan.size;
+ let km=0,m=0,days=0,list='';
+ for(const [i,n] of plan){
+  const r=routes[i];km+=r[2];m+=r[3];days+=n;
+  list+='<div class="row it"><button data-route="'+i+'">'+r[0]+'<small>'+n+' 天 · '+r[2]+' km · 调整天数</small></button><button class="remove" data-remove="'+i+'">移除</button></div>';
+ }
+ display('我的行程',plan.size?stats(km,m,days)+list+'<button class="push" id="back">继续选路线</button>':'<p>还没有想去的路线，先逛逛图册吧。</p><button class="push" id="back">浏览路线</button>');
+ $('#back').onclick=()=>{modal.close();$('.title').scrollIntoView()};
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-route'))detail(+b.dataset.route);
+ if(b.hasAttribute('data-remove')){plan.delete(+b.dataset.remove);itinerary()}
+});
+$('.close').onclick=()=>modal.close();$('#trip').onclick=itinerary;
+$('#next').onclick=()=>{active=(active+1)%routes.length;feature()};
+$('#prev').onclick=()=>{active=(active+routes.length-1)%routes.length;feature()};
+$('#details').onclick=()=>detail(active);
+for(const name of ['全部','轻松','进阶','挑战']){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>filter(name);$('#filters').append(b);
+}
+feature();filter('全部');
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 IntMainJhy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->

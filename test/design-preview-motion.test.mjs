@@ -32,7 +32,7 @@ function preview({reduced = false, loaded = true} = {}) {
  vm.runInNewContext(source, {
   exports, window:events, document:events, matchMedia:()=>({...events,matches:reduced}),
   innerWidth:390, innerHeight:844, getComputedStyle:()=>dialog.style ?? {}, queueMicrotask,
-  require:()=>({useRef:current=>({current}),useLayoutEffect:fn=>{cleanup=fn()}})
+  require:module=>module==='./previewGestures'?{bindPreviewGestures:()=>({prepareClose:()=>'',dispose(){}})}:{useRef:current=>({current}),useLayoutEffect:fn=>{cleanup=fn()}}
  });
  const dismiss = exports.usePreviewMotion({current:dialog},{current:stage},trigger);
  return {dialog,trigger,media,animations,listeners,dismiss,cleanup};
@@ -105,4 +105,33 @@ test('resize settles an entrance, and a visibility change during dismissal relea
  assert.equal(f.dialog.open,false);
  assert.equal(f.animations.at(-1).canceled,true);
  assert.equal(f.media.lifted,false);
+});
+
+const gestures = {};
+vm.runInNewContext(ts.transpileModule(readFileSync(new URL('../src/components/previewGestures.ts',import.meta.url),'utf8'),{
+ compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}
+}).outputText,{exports:gestures});
+
+test('a moving pinch keeps the same image point under both fingers',()=>{
+ const start={x:-64,y:17,scale:2},anchor={x:56,y:81},end={x:24,y:10};
+ const pose=gestures.zoomAt(start,anchor,end,3);
+ assert.equal((end.x-pose.x)/pose.scale,(anchor.x-start.x)/start.scale);
+ assert.equal((end.y-pose.y)/pose.scale,(anchor.y-start.y)/start.scale);
+});
+
+test('rubber banding is bounded and snaps to real image edges, including letterboxing',()=>{
+ const stage={x:400,y:400},image={x:400,y:200};
+ const drag={x:600,y:-800,scale:2};
+ const elastic=gestures.boundImage(drag,stage,image,true);
+ assert.ok(elastic.x>200 && elastic.x<=232 && elastic.y>=-32);
+ const final=gestures.boundImage(elastic,stage,image,false);
+ assert.equal(final.x,200);assert.equal(Math.abs(final.y),0);
+ for(const [scale,expected] of [[.4,1],[5,4]])assert.equal(gestures.boundImage({...drag,scale},stage,image,false).scale,expected);
+});
+
+test('a short deliberate pull rebounds, a fast flick or long travel dismisses',()=>{
+ assert.equal(gestures.shouldDismiss(65,.18,412),false);
+ assert.equal(gestures.shouldDismiss(30,2,412),false);
+ assert.equal(gestures.shouldDismiss(65,1,412),true);
+ assert.equal(gestures.shouldDismiss(171,0,832),true);
 });

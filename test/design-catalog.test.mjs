@@ -6,10 +6,10 @@ import {templatePreviewUrl} from '../src/lib/template-preview.mjs';
 import {catalogPresentationEntries,filterCatalog} from '../src/lib/design-taxonomy.mjs';
 
 test('reset catalog contains independent GitHub projects and separately named design references',()=>{
- assert.equal(entries.length,72);
- assert.equal(new Set(entries.map(entry=>entry.slug)).size,72);
- assert.deepEqual(['project','page','design-system'].map(collection=>filterCatalog(entries,{collection}).length),[18,0,54]);
- assert.equal(catalogPresentationEntries(entries).length,72);
+ assert.equal(entries.length,78);
+ assert.equal(new Set(entries.map(entry=>entry.slug)).size,entries.length);
+ assert.deepEqual(['project','page','design-system'].map(collection=>filterCatalog(entries,{collection}).length),[24,0,54]);
+ assert.equal(catalogPresentationEntries(entries).length,entries.length);
  for(const entry of entries){
   assert.equal(entry.license.status,'verified');assert.equal(entry.license.name.startsWith('MIT'),true);
   assert.ok(entry.template.repository.startsWith('https://github.com/'));
@@ -59,4 +59,25 @@ test('new GitHub projects retain verified licenses, component guidance and direc
  const audit=JSON.parse(readFileSync(new URL('../docs/github-template-expansion-2026-11-08.json',import.meta.url),'utf8'));
  assert.equal(audit.projects.length,8);assert.ok(audit.projects.every(project=>project.browserEmbeddingVerified&&project.demo.xFrameOptions!=='DENY'));
  assert.ok(audit.excluded.some(project=>project.repository.includes('gatsby-starter-portfolio-cara')));
+});
+
+test('complete examples ship their own runnable source, cover, offline download and license',()=>{
+ const demos=filterCatalog(entries,{q:'完整示例'});
+ assert.equal(demos.length,6);
+ const license=readFileSync(new URL('../LICENSE',import.meta.url),'utf8').trim();
+ for(const entry of demos){
+  const path='/examples/'+entry.slug.slice('template-'.length)+'/index.html';
+  assert.equal(templatePreviewUrl(entry),path);
+  assert.equal(entry.websiteUrl,path);
+  assert.equal(entry.template.downloadUrl,path);
+  assert.equal(entry.template.sourcePath,'public'+path);
+  const html=readFileSync(new URL('../public'+path,import.meta.url),'utf8');
+  assert.ok(html.includes(license),path);
+  assert.match(html,/<script>/);
+  assert.match(html,/<svg\b/);
+  assert.doesNotMatch(html,/<(?:script|img|iframe)\b[^>]*\ssrc\s*=|<link\b[^>]*href\s*=|\bfetch\s*\(/i);
+  for (const url of ['/examples/other/index.html','/examples/../admin/index.html',path+'?url=other','/examples/example.html']) {
+   assert.equal(templatePreviewUrl({...entry,previewUrl:url}),null);
+  }
+ }
 });

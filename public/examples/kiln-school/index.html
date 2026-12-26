@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>窑火 · 陶艺教室</title>
+<style>
+:root{--paper:#faf7f0;--ink:#37281f;--quiet:#746357;--clay:#a43f22;--line:#e5dcd0;--serif:"Songti SC","Noto Serif CJK SC","STSong",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}
+button{font:inherit;border:none;cursor:pointer;background:none;color:inherit;min-height:44px;padding:0}
+button:focus-visible{outline:3px solid var(--clay);outline-offset:4px}
+header,main,footer{width:min(1140px,90%);margin:auto}
+header,.brand,nav,.line,.primary,.more,.lessonActions,.stats,footer{display:flex;align-items:center}
+header,.line,.lessonActions,footer{justify-content:space-between}
+header{border-bottom:1px solid #cfc0ae;min-height:80px}
+.brand{font:bold 31px/1 var(--serif);gap:11px}
+.brand svg{width:37px}
+.brand small{font:600 11px/1.3 Georgia;letter-spacing:.11em;text-align:left;color:var(--quiet)}
+nav{gap:28px}
+nav button[aria-current=page]{color:var(--clay);box-shadow:inset 0 -2px currentColor;font-weight:650}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--serif);line-height:1.35}
+.line{gap:18px;margin:32px 0 22px}
+h1{font-size:clamp(28px,3vw,40px)}
+.sub{display:inline-block;font:italic 21px Georgia;color:var(--clay);margin-left:15px}
+.stats{gap:14px;font-size:14px;color:var(--quiet)}
+.stats b{color:var(--clay);font-size:20px}
+progress{appearance:none;display:block;width:110px;height:6px;border:0;border-radius:10px;background:#e8dfd3;overflow:hidden;accent-color:var(--clay)}
+progress::-webkit-progress-bar{background:#e8dfd3}
+progress::-webkit-progress-value{background:var(--clay);border-radius:10px}
+progress::-moz-progress-bar{background:var(--clay)}
+.art{display:block;width:100%;height:100%;min-width:0;aspect-ratio:5/3}
+.featured{display:grid;grid-template-columns:1.2fr 1fr;align-items:stretch;background:#efe5d8;border-radius:20px;overflow:hidden}
+.featured>.info{padding:clamp(28px,4vw,56px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.info h2{font-size:clamp(28px,3.1vw,41px);margin:16px 0 14px}
+.info p{font-size:16px;color:#635145;line-height:1.9}
+.kicker{font-size:13px;color:var(--clay);display:flex;align-items:center;gap:10px}
+.kicker span{font:italic 20px Georgia}
+.kicker i{background:currentColor;width:24px;height:1px}
+.primary,.ghost{border-radius:9px;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px}
+.primary{gap:24px;color:#fff;background:var(--clay);font-weight:600}
+.primary span,.more span{font-size:21px;font-weight:400}
+.ghost{background:#eee6d9;color:var(--ink)}
+.info .primary{margin-top:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px}
+.tile{display:grid;grid-template-columns:41% 1fr;gap:24px;align-items:center;text-align:left}
+.tile>.art{border-radius:14px;aspect-ratio:1.28}
+.tile h2{font-size:23px;margin:8px 0 7px}
+.tile p,.quiet,.back{font-size:14px;color:var(--quiet)}
+.more{margin-top:6px;color:var(--clay);font-size:14px;gap:12px}
+footer{margin-top:44px;border-top:1px solid var(--line);padding:20px 0 34px;color:var(--quiet);font-size:13px}
+.back{margin:14px 0}
+.reader{display:grid;grid-template-columns:minmax(260px,32%) minmax(0,1fr);gap:clamp(32px,5vw,85px);align-items:start}
+.reader aside{background:#efe6db;border-radius:18px;overflow:hidden}
+aside .art{aspect-ratio:1.85}
+.catalog{padding:18px}
+.catalog h2{font-size:23px}
+.catalog .stats{margin:4px 0 10px}
+.catalog button{display:flex;align-items:center;gap:12px;min-height:50px;width:100%;text-align:left;padding:6px 10px;border-top:1px solid #e2d6c7}
+.catalog button b{font:17px Georgia;color:var(--clay)}
+.catalog button[aria-current=step]{border-radius:8px;background:var(--paper);color:var(--clay);font-weight:600}
+article h1{margin:12px 0 18px}
+article h3{font-size:23px;margin:26px 0 10px}
+article p,article li{font-size:17px;line-height:1.95}
+article ol{padding-left:22px}
+article li{padding-left:7px;margin-bottom:12px}
+article li::marker{color:var(--clay);font:italic 19px Georgia}
+.materials{background:#f0e9dc;padding:14px 18px;border-left:3px solid #bf7855;font-size:15px}
+fieldset{border:none;padding:0;margin:0;min-width:0}
+legend{font-weight:600;margin:0 0 10px}
+.answer{display:flex;align-items:center;text-align:left;padding:10px 14px;border:1px solid #d4c6b5;border-radius:9px;margin:8px 0;gap:12px;min-height:52px;width:100%}
+.answer span{font:17px Georgia;color:var(--clay)}
+.answer[aria-pressed=true]{background:#f4ddcf;border-color:#b55e3c}
+.answer.correct{background:#e7ecdc;border-color:#6d8053;color:#344524}
+.feedback{color:var(--clay);font-size:15px;margin-top:12px}
+.feedback.ok{color:#445f30}
+.lessonActions{gap:10px;flex-wrap:wrap;margin-top:22px}
+.record{display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:28px;padding:20px 0;border-top:1px solid var(--line)}
+.record .art{border-radius:12px}.record .stats{margin:8px 0}
+.complete{margin:40px auto;text-align:center;max-width:560px}.complete svg{border-radius:20px}.complete h1{margin-top:24px}.complete p{margin:12px 0 26px}.complete button{margin:4px}
+@media(hover:hover){.primary:hover{background:#792e16}.tile:hover h2,nav button:hover,.back:hover{color:var(--clay)}.answer:hover{border-color:var(--clay)}}
+@media(prefers-reduced-motion:no-preference){.featured,.reader,.record,.complete{animation:rise .28s ease-out}button,h2{transition:color .18s,background-color .18s}@keyframes rise{from{transform:translateY(6px);opacity:.5}}}
+@media(max-width:900px){
+ .featured{grid-template-columns:1fr 1.1fr}.featured .info{padding:24px}.grid{gap:16px}.tile{display:flex;flex-direction:column;align-items:start;gap:14px}.tile .art{aspect-ratio:1.6;height:auto}.tile h2{font-size:21px}.record{gap:18px}
+}
+@media(max-width:680px){
+ header{min-height:66px}.brand{font-size:26px;gap:8px}.brand small,.sub{display:none}.brand svg{width:32px}nav{gap:18px;font-size:14px}
+ .line{margin:20px 0 16px;gap:8px}.line h1{font-size:26px}.stats{gap:8px;font-size:12px}.stats b{font-size:17px}progress{width:68px}
+ .featured{grid-template-columns:1fr;border-radius:15px}.featured .info{padding:18px 20px 22px}.featured .art{aspect-ratio:1.9;height:auto}.info h2{margin:8px 0;font-size:27px}.info p{font-size:15px;line-height:1.7}.info .primary{margin-top:14px;width:100%}
+ .grid{margin-top:20px;gap:16px}.tile{gap:8px}.tile .art{aspect-ratio:1.2}.tile h2{font-size:19px;margin:4px 0}.kicker{font-size:12px;gap:6px}.kicker span{font-size:16px}.kicker i{width:12px}.tile p{font-size:12px}
+ .record{grid-template-columns:100px 1fr;gap:12px}.record h2{font-size:19px}.record .primary{grid-column:1/-1}.record .art{aspect-ratio:1.2}
+ .reader{display:block}.catalog{padding:12px}.catalog h2,.catalog .stats{display:none}.reader aside{margin-bottom:22px}.reader aside .art{aspect-ratio:2.6;height:auto}
+ .chapters{display:flex;gap:6px}.chapters button{padding:6px;display:block;flex:1;text-align:center;font-size:13px;border:0}.chapters button b{display:block;font-size:14px}
+ article p,article li{font-size:16px}.lessonActions .primary,.lessonActions .ghost{padding:0 14px;gap:8px}.line .stats progress{display:none}footer{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header>
+ <button class="brand" data-page="catalog" aria-label="窑火首页"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="13" fill="#a43f22"/><path fill="#fff2d2" d="M22 5c2 9-13 13-13 23 0 7 6 11 12 11-8-8 1-10 3-18 1 7 10 11 2 18 14-3 9-17 6-20 0 4-2 5-2 5C30 13 24 9 22 5Z"/></svg>窑火<small>KILN<br>STUDIO</small></button>
+ <nav aria-label="课程导航"><button data-page="catalog">全部课程</button><button data-page="progress">我的学习</button></nav>
+</header>
+<main></main>
+<footer><span>窑火 · 陶艺教室</span><span>手作基础系列　第一辑</span></footer>
+<script>
+const courses=[
+ {title:'从泥团到一只碗',type:'手捏成型',work:'准备一团手掌大小的湿陶泥，跟着指尖的节奏，把它捏成一只薄厚均匀的小碗。',tools:'湿陶泥一团、软垫、小块湿海绵、塑料刮片',lessons:[
+  ['开窝','先给碗底留出厚度。把泥团想成一颗橘子，拇指负责开窝，另一只手托住外壁。',['两手轻轻拍圆泥团，抹平表面明显的接缝。','用拇指从正中缓慢向下压，压到离底部还有约一指厚时停下。','托起泥团，对照内外轮廓看窝有没有偏向一边。偏了就轻捏较厚的一侧。'],'为什么开窝时要在底部留一段厚度？',['给后续整形留出余量','让碗口更光滑'],0,'后面还要把碗底展开，太薄容易压穿。'],
+  ['捏薄','通过连续、轻柔的小动作把碗壁慢慢竖起来。手指每移动一点，碗也跟着转一点。',['从靠近底部的位置开始，拇指在内，其余手指在外。','轻捏一次，转动一小段，绕完整圈再稍稍向上移动。','闭眼摸一圈碗壁，再把厚的地方轻捏两下。'],'碗壁左厚右薄，接下来应当怎么做？',['在薄处继续捏','轻捏较厚的一侧'],1,'每次只变薄一点，反复摸厚度，薄处先停手。'],
+  ['收口','最后一圈决定了碗口的手感。让碗沿与指腹有连续的接触。',['把碗放在软垫上，轻压使它能独立站稳。','用微湿的海绵夹住碗沿，转动一圈，修圆细小裂纹。','放在平板上，松松盖住，让碗沿和底部一起慢干。这里只做练习坯。'],'碗沿比底部干得快，应当怎样调整？',['用风扇吹碗沿','轻盖保湿，让各处缓慢干燥'],1,'不同部位干燥速度接近，练习坯更容易保住原来的形状。']
+ ]},
+ {title:'泥条盘一座花器',type:'泥条盘筑',work:'把细长泥条一圈圈接起，变换叠放的位置，做一个肩部圆润的小花器。',tools:'湿陶泥、木板、少量泥浆、木质刮片',lessons:[
+  ['搓条','泥条粗细接近，后续的轮廓更好控制。',['取一小块泥捏成长条，放到干净木板上。','用手掌根部轻推，先在中间来回滚动，再向两端移动。','把泥条并排放好，过细处重新搓合，暂时盖住备用。'],'怎样让泥条两头也比较均匀？',['一直压着中间滚','从中间逐渐移向两头'],1,'向外移动双手，压力就能分散到整条泥上。'],
+  ['接圈','每一层都需要贴合，接头尽量错开。',['拍出一块圆泥饼作底，摆上第一圈泥条，剪掉多余的一段。','轻划粗两个接触面，薄涂泥浆，边压边把内侧接缝抹平。','下一圈从另一边起头，再观察有没有空隙。'],'下一圈的接头放在哪里？',['和上一圈错开','和上一圈完全重叠'],0,'错开接头可以减少一条线上反复出现薄弱处。'],
+  ['塑肩','叠放位置改变一点，几圈之后就会出现新的侧面曲线。',['先将两圈泥条略靠外摆，形成饱满的腹部。','下一圈改成略靠内，另一手托着外壁压合。','从侧面检查轮廓，最后一圈轻压修平，松盖慢干。'],'想让花器的口逐渐变小，泥条要怎么放？',['逐圈向外','逐圈略向内'],1,'每圈少量内收，比一次跨很大距离更容易支撑。']
+ ]},
+ {title:'一块泥板的纹理',type:'泥板压印',work:'找一片叶子、一小块布，用压印和切边做出带着植物脉络的小陶牌。',tools:'湿陶泥、擀棒、两根同厚木条、叶片、布、木片',lessons:[
+  ['擀平','给擀棒装上两道平行的轨道，厚度就能重复。',['把泥拍成粗略的扁片，放在布上。','泥片两侧各摆一根同厚木条，擀棒横跨两根木条。','从中间向外缓慢擀开，中途把泥片转四分之一圈。'],'两侧的木条有什么用？',['控制泥板厚度','给泥板染色'],0,'擀棒落到木条上时，泥片就接近木条的厚度。'],
+  ['取纹','先在边角试一次，看看纹理朝向和深浅。',['选择脉络明显的叶子，把凸起的一面贴向泥板。','覆盖薄布，用擀棒轻轻滚过一次。','捏住叶柄，从一侧慢慢揭起，检查叶脉是否清楚。'],'哪一面贴在泥上能得到更清楚的印痕？',['平滑的一面','叶脉凸起的一面'],1,'凸起的叶脉容易在湿泥上留下凹痕。'],
+  ['修边','让留白把纹理衬出来。先计划边缘，再动手整理。',['用纸框比对几个构图，为叶片四周留出空白。','用木片沿轮廓压切泥板，用微湿指腹修圆边缘。','把陶牌平放在木板上，轻盖慢干，观察边角是否翘起。'],'如何放置刚做好的薄陶牌？',['放在平板上慢干','竖放在边角上'],0,'平板可以在泥牌还软时托住整块作品。']
+ ]}
+];
+const $=s=>document.querySelector(s),main=$('main'),store='kiln-school-v1';
+let done=[],course=0,lesson=0,view='catalog',answer=null;
+try{const d=JSON.parse(localStorage.getItem(store));if(Array.isArray(d))done=d.filter(n=>Number.isInteger(n)&&n>=0&&n<9)}catch{}
+const count=i=>courses[i].lessons.filter((_,j)=>done.includes(i*3+j)).length;
+const action=i=>['开始学习','继续学习','继续学习','重新学习'][count(i)];
+function art(i){
+ const [wall,table,light,mid,dark]=[['#ddb897','#c99570','#ffe9bf','#e1b890','#8d6244'],['#a4b0a5','#768e84','#d27c52','#a44f30','#532713'],['#ceb59a','#a98b6b','#f2d295','#bc9264','#715335']][i];
+ const clay=`url(#clay${i})`;
+ const bowl=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
+ <ellipse cy="98" rx="52" ry="10" fill="${dark}"/><path d="M-53 79h106v18q-53 13-106 0Z" fill="${clay}"/>
+ <path fill="${clay}" d="M-155 0Q-137 96 0 92Q136 95 155 0Z"/>
+ <ellipse rx="155" ry="43" fill="${light}"/><ellipse rx="146" ry="38" fill="url(#inside${i})"/>
+ <g stroke="${dark}" stroke-width="1.3" fill="none" opacity=".38">${Array.from({length:6},(_,j)=>`<path d="M${-151+j*4} ${13+j*7}Q0 ${94+j*5} ${151-j*4} ${13+j*7}"/>`).join('')}</g></g>`;
+ const vase=`<g transform="translate(338 0)"><clipPath id="pot"><path d="M-56 44q16 96-34 117c-75 65-8 166 15 176q75 21 150 0c21-11 89-111 15-176q-50-21-34-117Z"/></clipPath><g clip-path="url(#pot)"><rect x="-125" y="38" width="250" height="320" fill="${clay}"/>${Array.from({length:24},(_,j)=>`<path d="M-150 ${34+j*13}q150 50 300 0" fill="none" stroke="${dark}" stroke-width="3" opacity=".38"/>`).join('')}</g><ellipse cy="44" rx="56" ry="12" fill="${light}"/><ellipse cy="44" rx="48" ry="9" fill="${dark}"/></g>`;
+ const plaque=`<g transform="translate(318 203) rotate(18)"><rect x="-116" y="-143" rx="30" width="232" height="310" fill="${dark}"/><rect x="-116" y="-151" rx="30" width="232" height="310" fill="${clay}"/><g stroke="${dark}" fill="none" stroke-linecap="round" stroke-width="5"><path d="M0 125V-95"/>${Array.from({length:5},(_,j)=>`<path d="M0 ${101-j*38}q-56 -10-70-64 59 19 70 64q56-10 70-64-59 19-70 64"/>`).join('')}</g></g>`;
+ return `<svg class="art" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+ <linearGradient id="clay${i}"><stop stop-color="${mid}"/><stop offset=".23" stop-color="${light}"/><stop offset=".65" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+ <linearGradient id="inside${i}"><stop stop-color="${dark}"/><stop offset=".75" stop-color="${mid}"/><stop offset="1" stop-color="${light}"/></linearGradient>
+ <filter id="grain${i}"><feTurbulence baseFrequency=".5" numOctaves="3" stitchTiles="stitch"/></filter><filter id="blur${i}"><feGaussianBlur stdDeviation="11"/></filter></defs>
+ <rect fill="${wall}" width="640" height="400"/><rect fill="${table}" y="260" width="640" height="140"/><path fill="#fff3ce" opacity=".4" d="M0 0h116l222 260H172L0 55Zm160 0h100l220 260H382Z"/>
+ <ellipse cx="398" cy="335" rx="178" ry="23" fill="#321c0f" opacity=".44" filter="url(#blur${i})"/>
+ ${i===0?bowl(430,182,.66)+bowl(255,225,1.07):i===1?vase:plaque}
+ <rect width="640" height="400" filter="url(#grain${i})" style="mix-blend-mode:multiply" opacity=".32"/></svg>`;
+}
+const kicker=i=>`<div class="kicker"><span>0${i+1}</span><i></i>${courses[i].type}　·　3 节</div>`;
+const stats=(n=done.length,total=9)=>`<div class="stats"><span>已完成 <b>${n}</b> / ${total} 节</span><progress aria-label="已完成课时" value="${n}" max="${total}"></progress></div>`;
+function home(){
+ const c=courses[0];
+ return `<div class="line"><h1>陶艺基础课<span class="sub">Clay Studies</span></h1>${stats()}</div>
+ <section class="featured">${art(0)}<div class="info">${kicker(0)}<h2>${c.title}</h2><p>${c.work}</p><button class="primary" data-start="0">${action(0)}<span>→</span></button></div></section>
+ <div class="grid">${[1,2].map(i=>`<button class="tile" data-start="${i}">${art(i)}<div>${kicker(i)}<h2>${courses[i].title}</h2><p>${courses[i].lessons.map(l=>l[0]).join(' · ')}</p><div class="more">${action(i)} <span>→</span></div></div></button>`).join('')}</div>`;
+}
+function records(){
+ return `<div class="line"><h1>我的学习</h1>${stats()}</div>${courses.map((c,i)=>`<section class="record">${art(i)}<div><h2>${c.title}</h2>${stats(count(i),3)}</div><button data-start="${i}" class="primary">${action(i)} <span>→</span></button></section>`).join('')}`;
+}
+function read(){
+ const c=courses[course],[name,intro,steps,question]=c.lessons[lesson];
+ return `<button data-page="catalog" class="back">← 返回全部课程</button>
+ <div class="reader"><aside>${art(course)}<div class="catalog"><h2>${c.title}</h2><div id="level">${stats(count(course),3)}</div><div class="chapters">${c.lessons.map((l,j)=>`<button data-lesson="${j}" aria-current="${lesson===j?'step':'false'}"><b>${done.includes(course*3+j)?'✓':'0'+(j+1)}</b>${l[0]}</button>`).join('')}</div></div></aside>
+ <article>${kicker(course)}<h1>第 ${lesson+1} 节 · ${name}</h1><p>${intro}</p><h3>准备材料</h3><p class="materials">${c.tools}</p>
+ <h3>动手练习</h3><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+ <h3>随堂问答</h3><fieldset><legend>${question}</legend><div id="answers"></div></fieldset>
+ <p role="status" class="feedback"></p><div class="lessonActions"></div></article></div>`;
+}
+function quiz(){
+ const l=courses[course].lessons[lesson],correct=answer===l[5];
+ $('#answers').innerHTML=l[4].map((s,j)=>`<button class="answer ${correct&&j===answer?'correct':''}" aria-pressed="${j===answer}" data-answer="${j}"><span>${j?'B':'A'}</span> ${s}</button>`).join('');
+ $('.feedback').textContent=correct?'答对了！'+l[6]:answer===null?'':'再试一次。可以回看上面的练习步骤。';
+ $('.feedback').classList.toggle('ok',correct);
+ const remaining=later();
+ $('.lessonActions').innerHTML=`<button class="ghost" data-page="progress">查看进度</button>${correct?`<button class="primary" data-next>${remaining<0?'查看学习成果':'继续下一节'} <span>→</span></button>`:''}`;
+}
+function later(){
+ const ids=[0,1,2];return ids.find(j=>j>lesson&&!done.includes(course*3+j))??ids.find(j=>!done.includes(course*3+j))??-1;
+}
+function finished(){
+ return `<section class="complete">${art(course)}<h1>三节课全部完成</h1><p>你已经完成《${courses[course].title}》的全部练习题。下次动手前，记得把三步连起来练一遍。</p><button data-page="progress" class="ghost">我的学习</button><button data-page="catalog" class="primary">选择下一门课 →</button></section>`;
+}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===view?'page':'false'));
+ main.innerHTML=view==='catalog'?home():view==='progress'?records():view==='complete'?finished():read();
+ if(view==='lesson'){answer=null;quiz()}
+ scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+ const d=e.target.closest('button')?.dataset;if(!d)return;
+ if(d.page)view=d.page;
+ else if('start'in d){course=+d.start;view='lesson';lesson=[0,1,2].find(j=>!done.includes(course*3+j))??0}
+ else if('lesson'in d){view='lesson';lesson=+d.lesson}
+ else if('answer'in d){
+  answer=+d.answer;const id=course*3+lesson;
+  if(answer===courses[course].lessons[lesson][5]&&!done.includes(id)){
+   done.push(id);try{localStorage.setItem(store,JSON.stringify(done))}catch{}
+   $('#level').innerHTML=stats(count(course),3);$('.chapters [aria-current=step] b').textContent='✓';
+  }
+  quiz();document.querySelector('[data-answer="'+answer+'"]').focus({preventScroll:true});$('.lessonActions').scrollIntoView({block:'nearest'});return
+ }
+ else if('next'in d){const next=later();if(next<0)view='complete';else lesson=next}
+ else return;
+ render();
+});
+render();
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 IntMainJhy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->

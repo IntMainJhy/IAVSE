@@ -62,7 +62,7 @@ const CatalogCards = memo(function CatalogCards({items, batchStart, query, favor
    <div className="design-card-folder" data-kind={entry.template?.kind} style={{'--folder-tint':folderTint(entry.palette,isGuide)} as CSSProperties}>
     <div className="design-card-tab">
      <KindIcon aria-hidden="true" size={15}/>
-     {t(isGuide?'品牌设计规范':'网站模板')}
+     {t(isGuide?'品牌设计规范':entry.previewUrl?.startsWith('/examples/')?'完整示例':'网站模板')}
     </div>
     {isGuide?<div className="design-card-palette" aria-hidden="true">
      {entry.palette.slice(0,4).map((color,index)=><i key={index} style={{backgroundColor:color}}/>)}
@@ -74,7 +74,7 @@ const CatalogCards = memo(function CatalogCards({items, batchStart, query, favor
     <button className="design-gallery-favorite" type="button" onClick={()=>favorite(entry.slug)} aria-pressed={saved} aria-label={(saved?t('取消收藏'):t('收藏'))+' · '+entry.title}><Icon name="heart"/></button>
     <div className="design-card-credit">
      {licenseLabel&&<span>{licenseLabel}</span>}
-     <a className="design-card-source" href={isGuide?entry.source.url:entry.template?.repository||entry.source.url} target="_blank" rel="noopener noreferrer" aria-label={origin.name+' · GitHub · '+entry.title} title={t('原作者')+' · '+origin.name}>{origin.name}<span aria-hidden="true">&nbsp;↗</span></a>
+     <a className="design-card-source" href={isGuide||entry.previewUrl?.startsWith('/examples/')?entry.source.url:entry.template?.repository||entry.source.url} target="_blank" rel="noopener noreferrer" aria-label={origin.name+' · GitHub · '+entry.title} title={t('原作者')+' · '+origin.name}>{origin.name}<span aria-hidden="true">&nbsp;↗</span></a>
     </div>
    </div>
   </article>;

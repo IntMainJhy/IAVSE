@@ -47,7 +47,10 @@ export async function BlogSpacesPage({req,query={}}:{req:Request;query?:Director
   open:say('进入空间','Open space','スペースを開く'),preview:say('空间预览','Space preview','スペースのプレビュー'),
   browse:search?say('返回搜索结果','Back to search results','検索結果に戻る'):say('浏览公开空间','Browse public spaces','公開スペースを見る'),directory:say('3D 空间画廊','3D space gallery','3D スペースギャラリー'),
   previous:say('上一个','Previous','前へ'),next:say('下一个','Next','次へ'),select:say('聚焦空间','Focus space','スペースを選択'),
-  close:say('返回画廊','Back to gallery','ギャラリーに戻る'),overview:say('拖动探索，点击一张主页，走近它的故事。','Drag to explore. Select a homepage to take a closer look.','ドラッグして探索。ホームページを選んで詳しく見る。'),
+  close:say('返回画廊','Back to gallery','ギャラリーに戻る'),overview:say('拖动旋转，点按主页放大','Drag to rotate, tap a page to zoom','ドラッグで回転、タップで拡大'),
+  staticHint:say('点按主页放大','Tap a page to zoom','タップで拡大'),
+  index:say('画廊作者','In the gallery','ギャラリーの作者'),sample:say('示例','Example','作例'),
+  previousGroup:say('上一组主页','Previous group','前のグループ'),nextGroup:say('下一组主页','Next group','次のグループ'),
   reset:say('重置视角','Reset view','視点をリセット'),loading:say('正在布置空间画廊…','Preparing the gallery…','ギャラリーを準備中…')
  };
  const number=(value:number)=>new Intl.NumberFormat(locale).format(value);
@@ -78,14 +81,15 @@ export async function BlogSpacesPage({req,query={}}:{req:Request;query?:Director
  const results=<section id="blog-public-directory" className="blog-directory-results" aria-labelledby="blog-directory-title" data-blog-directory>
    <div className="blog-directory-section-heading"><div className="blog-directory-title"><h2 id="blog-directory-title">{search?say('搜索结果','Search results','検索結果'):say('公开空间','Public spaces','公開スペース')}</h2><span className="blog-directory-count">{number(matches.length)}</span></div>{search&&<Link href="/blogs" className="blog-directory-clear">{say('查看全部','View all','すべて表示')}</Link>}</div>
    {matches.length?<ul className="blog-directory-grid">{matches.map(card)}</ul>:<div className="blog-directory-empty">
-    <h3>{search?say('没有找到相关空间','No matching spaces','一致するスペースはありません'):say('暂无公开博客空间','No public blog spaces yet','公開ブログはまだありません')}</h3>
-    <p>{search?say('换个关键词，或查看全部公开空间。','Try another keyword or view all public spaces.','キーワードを変えるか、すべての公開スペースをご覧ください。'):say('创建博客，记录和分享你的内容。','Create a blog to write and share your work.','ブログを作って、記録や作品を共有しましょう。')}</p>
+    <span className="blog-directory-empty-icon" aria-hidden="true"><Icon name={search?'search':'user'}/></span>
+    <div><h3>{search?say('没有找到相关空间','No matching spaces','一致するスペースはありません'):say('暂无公开博客空间','No public blog spaces yet','公開ブログはまだありません')}</h3>
+    <p>{search?say('换个关键词，或查看全部公开空间。','Try another keyword or view all public spaces.','キーワードを変えるか、すべての公開スペースをご覧ください。'):say('创建博客，记录和分享你的内容。','Create a blog to write and share your work.','ブログを作って、記録や作品を共有しましょう。')}</p></div>
    </div>}
  </section>;
  const searchLabel=say('搜索作者、空间或介绍','Search authors, spaces or introductions','作者・スペース・紹介文を検索');
  return <div className="blog-spaces-page blog-directory-page" data-blog-spaces data-spaces-surface="directory">
   <header className="blog-directory-heading">
-   <div><h1>{t('博客空间')}</h1><p>{say('每个空间，都有自己的故事。','Every space has a story.','一つひとつのスペースに、物語がある。')}</p></div>
+   <div><h1>{t('博客空间')}</h1><p>{say('浏览个人主页、作品集和写作笔记。','Discover homepages, portfolios and journals.','個人サイト、作品集、日記を探す。')}</p></div>
    <form key={search} className="blog-directory-search" action="/blogs" method="get" role="search" aria-label={say('搜索公开博客空间','Search public blog spaces','公開ブログを検索')}>
     <label className="blog-directory-search-field" htmlFor="blog-directory-query"><Icon name="search"/><input id="blog-directory-query" type="search" name="q" defaultValue={search} maxLength={120} placeholder={searchLabel} aria-label={searchLabel} enterKeyHint="search"/></label>
     <button type="submit">{say('搜索','Search','検索')}</button>

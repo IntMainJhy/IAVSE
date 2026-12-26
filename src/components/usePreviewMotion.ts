@@ -1,3 +1,4 @@
+import {bindPreviewGestures} from './previewGestures';
 import {useLayoutEffect, useRef, type RefObject} from 'react';
 
 function coverBounds(media: HTMLElement | null) {
@@ -76,14 +77,16 @@ export function usePreviewMotion(dialog: RefObject<HTMLDialogElement | null>, st
    if (animateEntry) move(origin);
   }
 
+  const gestures = bindPreviewGestures(node, screen, () => dismiss.current(), reduced);
   dismiss.current = () => {
    if (closing || !node.open) return;
    closing = true;
+   const from = gestures.prepareClose();
    const destination = origin && canMove() && coverBounds(media);
    if (!destination) return settle();
    // Read the live pose before canceling an interrupted entrance. Re-measure
    // the untransformed dialog and the actual card at the current viewport size.
-   if (!motion) return move(destination);
+   if (!motion) return move(destination, from ? {...rest, transform:from} : rest);
    const {transform, clipPath} = getComputedStyle(node);
    motion.cancel();
    move(destination, {transform, clipPath});
@@ -93,6 +96,7 @@ export function usePreviewMotion(dialog: RefObject<HTMLDialogElement | null>, st
   reduced.addEventListener('change', settle);
   document.addEventListener('visibilitychange', settle);
   return () => {
+   gestures.dispose();
    motion?.cancel();
    motion = undefined;
    window.removeEventListener('resize', settle);

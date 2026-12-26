@@ -8,6 +8,21 @@ for(const label of ['完整开源项目','设计规范预览'])assert.ok(directo
 for(const label of ['本站重写','授权引用','设计目录分页','下一页'])assert.ok(!directory.includes(label),label);
 assert.equal((directory.match(/<iframe\b/g)||[]).length,0,'directory never loads idle live previews');
 assert.equal((directory.match(/data-template-slug=/g)||[]).length,24,'first response stays bounded');
+const examples=entries.filter(entry=>entry.previewUrl?.startsWith('/examples/'));
+const results=await(await get('/resources?type=designs&q='+encodeURIComponent('完整示例'))).text();
+assert.deepEqual([...results.matchAll(/data-template-slug="([^"]+)"/g)].map(m=>m[1]),examples.map(e=>e.slug));
+assert.doesNotMatch(results,/<iframe\b/,'examples do not load until opened');
+for(const {slug,previewUrl} of examples){
+ const response=await get(previewUrl);
+ assert.match(response.headers.get('content-type'),/text\/html/);
+ const policy=response.headers.get('content-security-policy');
+ assert.match(policy,/sandbox allow-scripts\s*;/);
+ assert.match(policy,/connect-src 'none'/);
+ const preview=await(await get('/resources/designs/'+slug+'/preview')).text();
+ assert.ok(preview.includes('src="'+previewUrl+'"'),slug);
+ const detail=await(await get('/resources/designs/'+slug)).text();
+ assert.ok(detail.includes('download="'+slug+'.html"'),slug);
+}
 for(const [query,slugs]of [
  ['scenario=docs',['template-hextra','template-just-docs','template-starlight','template-nextra']],
  ['industry=finance',['voltagent-stripe','voltagent-coinbase','voltagent-kraken','voltagent-revolut','voltagent-wise']],
