@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
+import catalogStyles from '../scripts/catalog-styles.cjs';
+import {fileURLToPath} from 'node:url';
 
 const root=new URL('../src/app/',import.meta.url),read=path=>fs.readFileSync(new URL(path,root),'utf8');
 const files=name=>[...read('route-styles/'+name+'.css').matchAll(/@import '([^']+\.css)'/g)].flatMap(([,path])=>path.startsWith('../')?[path.slice(3)]:files(path.replace(/^\.\//,'').replace(/\.css$/,'')));
@@ -27,6 +29,18 @@ test('server route CSS preserves the established cascade and excludes unrelated 
  for(const feature of ['blog-appearances.css','anx-portfolio.css','blog-reading-finish.css'])assert.ok(files('workspace').includes(feature),'editor needs preview templates');
  for(const [file,group] of [['page.tsx','home'],['blogs/[[...path]]/page.tsx','blogs'],['blog/[[...path]]/page.tsx','blog'],['community/[[...path]]/page.tsx','community'],['resources/[[...path]]/page.tsx','catalog'],['workspace/blog/page.tsx','workspace'],['admin/page.tsx','admin']])assert.ok(read(file).includes('route-styles/'+group+'.css'),file+' owns render-blocking CSS');
  const layout=read('layout.tsx');assert.ok(!layout.includes('community-feed.css'));assert.ok(!layout.includes('iavse-home.css'));
+});
+test('production catalog CSS tracks each dependency and preserves the exact cascade', () => {
+ const dependencies = [];
+ const loader = {
+  context: fileURLToPath(new URL('route-styles/', root)),
+  addDependency: file => dependencies.push(file),
+ };
+ const bundled = catalogStyles.call(loader, read('route-styles/catalog.css'));
+ const expected = files('catalog');
+ assert.deepEqual(dependencies, expected.map(file => fileURLToPath(new URL(file, root))));
+ assert.ok(bundled.includes(expected.map(read).join('\n')));
+ assert.equal(bundled.includes('@import'), false);
 });
 test('route adapters preserve metadata, nested path and the original query promise',async()=>{
  const exports={},calls=[],query=Promise.resolve({q:'unchanged',compose:'1'});
