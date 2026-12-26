@@ -4,7 +4,7 @@ import {preload} from 'react-dom';
 import {templateCoverSrcSet} from '@/lib/template-cover.mjs';
 import {memo,useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {useSearchParams} from 'next/navigation';
-import {ArrowDownUp,SlidersHorizontal} from 'lucide-react';
+import {ArrowDownUp,ChevronDown,SlidersHorizontal} from 'lucide-react';
 import {Icon} from './Icons';
 import {DirectoryFacet} from './DirectoryFacet';
 import {SearchOrbit} from './SearchOrbit';
@@ -17,7 +17,7 @@ import '@/app/design-catalog-explorer.css';
 export type CatalogDesign=DesignPreviewItem&{id:string;summary:string;category:string;tags:string[]};
 type Filters={collection:string;q:string;scenario:string;industry:string;visual:string;favorites:string;sort:string};
 const empty:Filters=CATALOG_FILTER_DEFAULTS;
-const groups=[['all','全部资源'],['project','完整网站模板'],['design-system','品牌设计规范']];
+const groups=[['all','全部资源','全部'],['project','完整网站模板','网站模板'],['design-system','品牌设计规范','品牌规范']];
 const favoriteKey='iavse-design-favorites-v1';
 
 type CatalogPage={filters:Filters;revision:string;items:CatalogDesign[];total:number;favoriteCount:number;validFavorites:string[];nextCursor:string|null;nextCovers:string[];facets:{counts:Record<string,number>;scenarios:Record<string,number>;industries:Record<string,number>;visualStyles:Record<string,number>}};
@@ -59,6 +59,8 @@ const CatalogCards = memo(function CatalogCards({items, batchStart, query, favor
 
 export function DesignCatalogExplorer({initial,navigation,recommendations}:{initial:CatalogPage;navigation?:ReactNode;recommendations?:ReactNode}){
  const {t,locale}=useLocale(),params=useSearchParams(),[filters,setFilters]=useState<Filters>(()=>initial.filters),[searchQuery,setSearchQuery]=useState(initial.filters.q),[filtersOpen,setFiltersOpen]=useState(false),[favorites,setFavorites]=useState<string[]>([]),[storageMessage,setStorageMessage]=useState(''),[favoritesReady,setFavoritesReady]=useState(false),[preview,setPreview]=useState<CatalogDesign|null>(null),previewTrigger=useRef<HTMLButtonElement|null>(null),sentinel=useRef<HTMLDivElement>(null);
+ const [toolkitOpen,setToolkitOpen]=useState(false);
+ const filterToggle=useRef<HTMLButtonElement>(null);
  const key=requestKey(filters,favorites),queryString=params.toString();
  const [page,setPage]=useState(()=>({...initial,batchStart:-1,key:requestKey(initial.filters,[])})),[busy,setBusy]=useState<'idle'|'first'|'more'>('idle'),[error,setError]=useState(''),[manualLoad,setManualLoad]=useState(false);
  const criteria=useRef({filters,favorites,key}),request=useRef<AbortController|null>(null),sequence=useRef(0),failedCursor=useRef<string|null>(null);criteria.current={filters,favorites,key};
@@ -149,6 +151,11 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
  const selectedFacetCount=[filters.scenario,filters.industry,filters.visual].filter(Boolean).length;
  const active=filters.q||selectedFacetCount||filters.favorites;
  const quickStyles=visualChoices.filter((style,index)=>index<6||style.id===filters.visual);
+ const appliedFacets=[
+  ...availableScenarios.filter(({id}:{id:string})=>id===filters.scenario),
+  ...industryChoices.filter(item=>item.id===filters.industry),
+  ...visualChoices.filter(item=>item.id===filters.visual),
+ ];
  const directoryQuery=catalogQuery(filters).toString();
  const openPreview = useCallback((entry: CatalogDesign, trigger: HTMLButtonElement) => {
   previewTrigger.current = trigger;
@@ -156,10 +163,23 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
  }, []);
  return <section className="design-studio design-directory design-explorer" id="design-directory">
   <header className="design-library-heading">
-   <div>
-    <h1>{locale==='en'?<><em>Good design</em> starts here.</>:locale==='ja'?<><em>よいデザイン</em>は、ここから。</>:<><em>好设计</em>，从这里开始。</>}</h1>
+   <div className="directory-title">
+    <h1>
+     <span className="directory-headline">{locale==='en'?<><em>Good design</em> starts here.</>:locale==='ja'?<><em>よいデザイン</em>は、ここから。</>:<><em>好设计</em>，从这里开始。</>}</span>
+     <span className="directory-mobile-title">{t('资源目录')}</span>
+    </h1>
     <p>{t('网站模板、设计规范与源码。')}</p>
    </div>
+   {recommendations&&<button type="button" className="directory-toolkit-toggle" aria-expanded={toolkitOpen} aria-controls="directory-toolkit" onClick={()=>setToolkitOpen(value=>!value)}>
+    <svg width="40" height="34" viewBox="0 0 40 34" aria-hidden="true" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
+     <rect x="5" y="6" width="21" height="23" rx="4" fill="#ddd7ff" transform="rotate(-12 15 18)"/>
+     <g transform="rotate(10 23 18)">
+      <rect x="12" y="5" width="22" height="25" rx="4" fill="var(--platform-lime)"/>
+      <path d="M23 9Q24 16 31 17Q24 18 23 26Q22 18 15 17Q22 16 23 9Z" fill="currentColor" stroke="none"/>
+     </g>
+    </svg>
+    {t('创作工具箱')}<ChevronDown size={15} aria-hidden="true"/>
+   </button>}
    <SearchOrbit>
     <form className="directory-search" role="search" onSubmit={event=>{event.preventDefault();update({q:searchQuery.trim()})}}>
      <Icon name="search"/>
@@ -170,7 +190,7 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
     </form>
    </SearchOrbit>
   </header>
-  {recommendations}
+  {recommendations&&<div id="directory-toolkit" data-expanded={toolkitOpen}>{recommendations}</div>}
   <div className="design-browse">
    {navigation}
    <div className="design-actions">
@@ -184,22 +204,34 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
       <option value="name">{t('名称 A–Z')}</option>
      </select>
     </label>
-    <button type="button" className="dir-action directory-filter-toggle" aria-expanded={filtersOpen} aria-controls="design-directory-filters" onClick={()=>setFiltersOpen(value=>!value)}>
+    <button type="button" ref={filterToggle} className="dir-action directory-filter-toggle" aria-expanded={filtersOpen} aria-controls="design-directory-filters" onClick={()=>setFiltersOpen(value=>!value)}>
      <SlidersHorizontal size={16} aria-hidden="true"/><span className="filter-label">{t('筛选')}</span>{selectedFacetCount>0&&<span>{selectedFacetCount}</span>}
     </button>
    </div>
    <DirectoryFacet label={t('内容类型')}>
-    {groups.map(([id,label])=><button key={id} type="button" onClick={()=>update({collection:id,...(id==='project'?{industry:''}:{}),...(id==='design-system'?{scenario:''}:{})})} aria-pressed={filters.collection===id}>{t(label)} <span>{counts[id]}</span></button>)}
+    {groups.map(([id,label,short])=><button key={id} type="button" aria-pressed={filters.collection===id}
+     onClick={()=>update({collection:id,...(id==='project'?{industry:''}:{}),...(id==='design-system'?{scenario:''}:{})})}>
+     {locale==='zh'?<><span className="collection-full">{label}</span><span className="collection-short">{short}</span></>:t(label)}
+     <span className="collection-count">{counts[id]}</span>
+    </button>)}
    </DirectoryFacet>
    <div className="design-directory-meta">
     <p className="design-result" role="status">{waitingForFavorites?t('正在读取收藏…'):loading&&!items.length?t('加载中…'):<>{page.total} {t('项资源')}{hasMore&&<span> · {t('已显示')} {items.length}</span>}</>}</p>
     {active&&<button className="dir-reset" type="button" onClick={()=>update({...empty,collection:filters.collection})}><Icon name="close"/><span>{t('清除筛选')}</span></button>}
    </div>
   </div>
+  {!filtersOpen&&appliedFacets.length>0&&<p className="directory-applied">{appliedFacets.map(item=>t(item.label)).join(' · ')}</p>}
    <div className="directory-more" id="design-directory-filters" hidden={!filtersOpen}>
     {filters.collection!=='design-system'&&<DirectoryFacet label={t('网站用途')}>{[{id:'',label:'全部'},...availableScenarios].map(({id,label})=><button key={id} type="button" aria-pressed={filters.scenario===id} onClick={()=>update({scenario:id,...(id?{industry:''}:{})})}>{t(label)}</button>)}</DirectoryFacet>}
     {filters.collection!=='project'&&<DirectoryFacet label={t('参考行业')}>{[{id:'',label:'全部参考行业'},...industryChoices].map(({id,label})=><button key={id} type="button" aria-pressed={filters.industry===id} onClick={()=>update({industry:id,...(id?{scenario:''}:{})})}>{t(label)}</button>)}</DirectoryFacet>}
-    <DirectoryFacet label={t('视觉风格')}>{[{id:'',label:'全部视觉风格'},...visualChoices].map(({id,label})=><button key={id} type="button" aria-pressed={filters.visual===id} onClick={()=>update({visual:id})}>{t(label)}</button>)}</DirectoryFacet>
+    <DirectoryFacet label={t('视觉风格')}>{[{id:'',label:'全部视觉风格'},...visualChoices].map(({id,label})=><button key={id} type="button" aria-pressed={filters.visual===id} onClick={()=>update({visual:id})}>{id&&<span className="style-swatch" data-style={id} aria-hidden="true"/>}{t(label)}</button>)}</DirectoryFacet>
+    <button type="button" className="directory-show-results" onClick={()=>{
+     setFiltersOpen(false);
+     filterToggle.current?.focus({preventScroll:true});
+     filterToggle.current?.scrollIntoView({block:'start'});
+    }}>
+     {t('查看结果')}{current&&<> ({page.total})</>}
+    </button>
    </div>
   {!filtersOpen&&<div className="directory-quick-filters" role="group" aria-label={t('视觉风格')}>
    <button type="button" aria-pressed={!filters.visual} onClick={()=>update({visual:''})}>{t('全部风格')}</button>
