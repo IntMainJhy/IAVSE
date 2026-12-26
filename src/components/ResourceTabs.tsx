@@ -21,7 +21,7 @@ export async function ResourceTabs({active='designs',query={}}:{active?:string;q
  return <CatalogNavigation active={selected} label={t('资源类型')} className="resource-hub-tabs">
   <div className="resource-tab-links">{items.map(({id,label,icon:Glyph})=>
    <Link key={id} className="resource-tab-link" href={tabHref(id)} prefetch={false} scroll={false} aria-current={selected===id?'page':undefined}>
-    {selected==='designs'&&<Glyph size={18} strokeWidth={1.8} aria-hidden="true"/>}{t(label)}<NavigationLinkFeedback/>
+    <Glyph size={18} strokeWidth={1.8} aria-hidden="true"/>{t(label)}<NavigationLinkFeedback/>
    </Link>)}
   </div>
  </CatalogNavigation>;

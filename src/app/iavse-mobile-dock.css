@@ -13,7 +13,7 @@
     z-index: 80;
     display: block;
     padding: 0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
-    color: var(--iavse-foreground);
+    color: var(--platform-accent);
     background: var(--iavse-background);
     box-shadow: 0 -1px var(--iavse-border);
   }
@@ -39,7 +39,7 @@
     text-decoration: none;
   }
   .iavse-mobile-dock__tab svg { stroke-width: 1.75 }
-  .iavse-mobile-dock__tab[aria-current=page] { color: var(--iavse-foreground); font-weight: 650 }
+  .iavse-mobile-dock__tab[aria-current=page] { color: inherit; font-weight: 650 }
   .iavse-mobile-dock__tab[aria-current=page] svg { stroke-width: 2.35 }
   .iavse-mobile-dock__tab:focus-visible { outline: 2px solid var(--iavse-focus); outline-offset: -4px; border-radius: 9px }
   .iavse-mobile-dock__indicator {

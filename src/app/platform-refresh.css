@@ -1,7 +1,4 @@
-/* Hallmark · redesign: full · scope: app · theme: user reference · white / ink / lime · surface: absolute · v2.0.0 */
-/* Critique: preserve real sources and readable content; bring hierarchy and feedback to the directory. */
-/* Hallmark · waive 7b · The user supplied a white reference with a lime announcement strip · Keep the requested white paper and original preview contrast. */
-/* Waiver: the user's Sea breeze illustration and 3D gallery retain their authored colours and geometry. */
+/* Preserve the existing defaults for the admin, studio and authored pages. */
 :root {
  --platform-lime:#e3fa68;
  --platform-lime-hover:#d5ed52;
@@ -21,14 +18,39 @@
  --motion-enter:480ms;
  --motion-ease:cubic-bezier(.22,1,.36,1);
 }
+/* PortfolioRuntime places the public shell beside the route content. */
+body:has(> .iavse-platform-shell[data-site-chrome=platform]),
+.iavse-platform-shell[data-iavse-platform=public]{
+ --platform-ink:#222844;
+ --platform-muted:#545c79;
+ --platform-accent:#494fb7;
+ --platform-selected:#cdd6ff;
+ --platform-accent-soft:#edf0ff;
+ --platform-accent-line:#b9c4f4;
+ --platform-soft:#f5f6fc;
+ --platform-line:#dfe3f0;
+ --platform-shadow:0 12px 32px rgb(34 40 68 / .07);
+ /* Older shared controls still use these names. */
+ --platform-lime:var(--platform-selected);
+ --platform-lime-hover:var(--platform-accent-line);
+ --platform-lime-soft:var(--platform-accent-soft);
+ --platform-lime-line:var(--platform-accent-line);
+}
+:is(.iavse-platform-shell[data-site-chrome=platform],.iavse-platform-shell[data-iavse-platform=public],#design-directory,.catalog-library-page){
+ --iavse-foreground:var(--platform-ink);
+ --iavse-secondary:var(--platform-muted);
+ --iavse-border:var(--platform-line);
+ --iavse-muted:var(--platform-soft);
+ --iavse-focus:var(--platform-accent);
+}
 html,body{overflow-x:clip}
 ::selection{background:var(--platform-lime);color:var(--platform-ink)}
 html:root[data-home-style] body .iavse-header.iavse-header--plain[data-iavse-header]{padding-inline:max(32px,calc((100% - 1600px)/2));gap:48px;font-family:var(--platform-font)}
-html:root[data-home-style] body .iavse-header.iavse-header--plain .iavse-header__brand>.site-brand-mark{width:34px;height:34px;flex-basis:34px;padding:8px;border-radius:11px;background:var(--platform-lime);transition:transform var(--motion-short) var(--motion-ease)}
+html:root[data-home-style] body .iavse-header.iavse-header--plain .iavse-header__brand>.site-brand-mark{width:34px;height:34px;flex-basis:34px;padding:8px;border-radius:11px;background:var(--platform-selected);transition:transform var(--motion-short) var(--motion-ease)}
 html:root[data-home-style] body .iavse-header.iavse-header--plain .iavse-header__brand:hover>.site-brand-mark{transform:rotate(-8deg)}
 html:root[data-home-style] body .iavse-header.iavse-header--plain :is(.iavse-header__link,.organic-login-nav){min-height:44px;border-radius:999px;padding-inline:20px;font-size:14px;transition:background-color var(--motion-short) ease,color var(--motion-short) ease,transform var(--motion-fast) ease}
 html:root[data-home-style] body .iavse-header.iavse-header--plain :is(.iavse-header__link,.organic-login-nav):active{transform:scale(.97)}
-html:root[data-home-style] body .iavse-header.iavse-header--plain .organic-login-nav:hover{background:var(--platform-lime);border-color:var(--platform-lime)}
+html:root[data-home-style] body .iavse-header.iavse-header--plain .organic-login-nav:hover{background:var(--platform-selected);border-color:var(--platform-selected)}
 html:root[data-home-style] body .iavse-header.iavse-header--plain :is(.iavse-repository-links a,.language-trigger){border-radius:999px}
 html:root[data-home-style] body .iavse-header.iavse-header--plain .iavse-header__brand>span{font-family:var(--platform-wordmark);font-size:35px}
 .rbp-surface .platform-primary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;width:max-content;max-width:100%;padding:12px 24px;border:1px solid var(--platform-ink);border-radius:999px;background:var(--platform-ink);color:var(--platform-paper);font:500 15px/1.5 var(--platform-font);text-decoration:none;transition:background-color var(--motion-short) ease,color var(--motion-short) ease,transform var(--motion-fast) ease}
@@ -37,7 +59,7 @@ html:root[data-home-style] body .iavse-header.iavse-header--plain .iavse-header_
 .rbp-surface .platform-primary:focus-visible{outline:2px solid var(--platform-ink);outline-offset:4px}
 
 /* The full directory's search, tabs and source metadata keep their existing wiring. */
-html:root[data-ui][data-color-mode] body #design-directory :is(a,button,select):focus-visible{outline:2px solid var(--platform-ink);outline-offset:3px}
+html:root[data-ui][data-color-mode] body #design-directory :is(a,button,select):focus-visible{outline:2px solid var(--platform-accent);outline-offset:3px}
 
 /* Motion is local to the control; authored previews and document bodies are excluded. */
 @media(max-width:1100px){
