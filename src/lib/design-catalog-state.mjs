@@ -1,4 +1,4 @@
-import {SCENARIOS,REFERENCE_INDUSTRIES,VISUAL_STYLES} from './design-taxonomy.mjs';
+import {filterCatalog,SCENARIOS,REFERENCE_INDUSTRIES,VISUAL_STYLES} from './design-taxonomy.mjs';
 
 export const CATALOG_FILTER_DEFAULTS={collection:'all',q:'',scenario:'',industry:'',visual:'',favorites:'',sort:'recommended'};
 const collections=new Set(['all','project','page','design-system']);
@@ -16,6 +16,15 @@ export function catalogQuery(filters={}){
  for(const [key,fallback]of Object.entries(CATALOG_FILTER_DEFAULTS)){const value=normalized[key];if(value&&value!==fallback)query.set(key,value)}
  return query;
 }
+// An unfiltered first batch in the same order can only yield a prefix of the
+// server results. Never infer totals, pagination or an empty state from it.
+export function catalogPreviewItems(initial, revision, filters, favorites) {
+ if (initial.revision !== revision || initial.filters.sort !== filters.sort) return [];
+ const base = initial.filters;
+ if (base.collection !== 'all' || base.q || base.visual || base.industry || base.scenario || base.favorites) return [];
+ return filterCatalog(initial.items, filters, favorites).slice(0, 4);
+}
+
 /** localStorage is untrusted; ignore invalid entries without changing valid saves. */
 export function parseCatalogFavorites(value){
  let parsed;try{parsed=typeof value==='string'?JSON.parse(value):value}catch{return []}

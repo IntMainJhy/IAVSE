@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import {preload} from 'react-dom';
 import {templateCoverSrcSet} from '@/lib/template-cover.mjs';
-import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
+import {memo,useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {useSearchParams} from 'next/navigation';
 import {Icon} from './Icons';
 import {DirectoryFacet} from './DirectoryFacet';
@@ -10,7 +10,7 @@ import {SearchOrbit} from './SearchOrbit';
 import {useLocale} from './LocaleProvider';
 import {DesignPreviewCard,DesignPreviewDialog,type DesignPreviewItem} from './DesignQuickPreview';
 import {SCENARIOS,REFERENCE_INDUSTRIES,VISUAL_STYLES} from '@/lib/design-taxonomy.mjs';
-import {CATALOG_FILTER_DEFAULTS,readCatalogFilters,catalogQuery,parseCatalogFavorites} from '@/lib/design-catalog-state.mjs';
+import {CATALOG_FILTER_DEFAULTS,readCatalogFilters,catalogQuery,catalogPreviewItems,parseCatalogFavorites} from '@/lib/design-catalog-state.mjs';
 import '@/app/design-catalog-explorer.css';
 
 export type CatalogDesign=DesignPreviewItem&{id:string;summary:string;category:string;tags:string[]};
@@ -22,19 +22,46 @@ const favoriteKey='iavse-design-favorites-v1';
 type CatalogPage={filters:Filters;revision:string;items:CatalogDesign[];total:number;favoriteCount:number;validFavorites:string[];nextCursor:string|null;nextCovers:string[];facets:{counts:Record<string,number>;scenarios:Record<string,number>;industries:Record<string,number>;visualStyles:Record<string,number>}};
 const requestKey=(filters:Filters,favorites:string[])=>catalogQuery(filters).toString()+(filters.favorites==='1'?'|'+JSON.stringify([...favorites].sort()):'');
 
+// Keep keyed covers mounted while the next filter is being checked by the server.
+const CatalogCards = memo(function CatalogCards({items, batchStart, query, favorites, favorite, onPreview}: {
+ items: CatalogDesign[];
+ batchStart: number;
+ query: string;
+ favorites: string[];
+ favorite: (slug: string) => void;
+ onPreview: (entry: CatalogDesign, trigger: HTMLButtonElement) => void;
+}) {
+ const {t} = useLocale();
+ const suffix = '?' + new URLSearchParams({directory: query});
+ const detailHref = (slug: string) => '/resources/designs/' + slug + suffix;
+ return items.map((entry,index)=>{const origin=entry.creator||entry.source;return <article className="design-card design-gallery-card" key={entry.slug} data-template-slug={entry.slug}>
+   <DesignPreviewCard entry={entry} eager={batchStart>=0&&index>=batchStart&&index<batchStart+4} onPreview={element=>onPreview(entry,element)}/>
+   <div className="design-gallery-caption">
+    <div className="design-card-identity"><h2><Link prefetch={false} href={detailHref(entry.slug)}>{entry.title}</Link></h2><p>{t(entry.template?.kind==='design-system'?'设计规范预览':'网站模板')}{entry.license?.name&&<> · {entry.license.name}</>}</p></div>
+    <button className="design-gallery-favorite" type="button" onClick={()=>favorite(entry.slug)} aria-pressed={favorites.includes(entry.slug)} aria-label={(favorites.includes(entry.slug)?t('取消收藏'):t('收藏'))+' · '+entry.title}><Icon name="heart"/></button>
+   </div>
+   <a className="design-card-source" href={entry.template?.kind==='design-system'?entry.source.url:entry.template?.repository||entry.source.url} target="_blank" rel="noopener noreferrer" aria-label={'GitHub · '+entry.title} title={t('原作者')+' · '+origin.name}>{origin.name} <span>↗</span></a>
+  </article>});
+});
+
 export function DesignCatalogExplorer({initial,navigation,recommendations}:{initial:CatalogPage;navigation?:ReactNode;recommendations?:ReactNode}){
  const {t,locale}=useLocale(),params=useSearchParams(),[filters,setFilters]=useState<Filters>(()=>initial.filters),[searchQuery,setSearchQuery]=useState(initial.filters.q),[filtersOpen,setFiltersOpen]=useState(false),[favorites,setFavorites]=useState<string[]>([]),[storageMessage,setStorageMessage]=useState(''),[favoritesReady,setFavoritesReady]=useState(false),[preview,setPreview]=useState<CatalogDesign|null>(null),previewTrigger=useRef<HTMLButtonElement|null>(null),sentinel=useRef<HTMLDivElement>(null);
- const key=requestKey(filters,favorites),favoriteSignature=JSON.stringify(favorites),queryString=params.toString();
+ const key=requestKey(filters,favorites),queryString=params.toString();
  const [page,setPage]=useState(()=>({...initial,batchStart:-1,key:requestKey(initial.filters,[])})),[busy,setBusy]=useState<'idle'|'first'|'more'>('idle'),[error,setError]=useState(''),[manualLoad,setManualLoad]=useState(false);
- const criteria=useRef({filters,favorites,key}),request=useRef<AbortController|null>(null),sequence=useRef(0),first=useRef(true),failedCursor=useRef<string|null>(null);criteria.current={filters,favorites,key};
- useEffect(()=>{setFilters(readCatalogFilters(new URLSearchParams(queryString)))},[queryString]);
+ const criteria=useRef({filters,favorites,key}),request=useRef<AbortController|null>(null),sequence=useRef(0),failedCursor=useRef<string|null>(null);criteria.current={filters,favorites,key};
+ useEffect(() => {
+  // Ignore a delayed router echo if another click already changed the URL.
+  if (queryString !== new URLSearchParams(window.location.search).toString()) return;
+  const next = readCatalogFilters(new URLSearchParams(queryString));
+  setFilters(previous => catalogQuery(previous).toString() === catalogQuery(next).toString() ? previous : next);
+ }, [queryString]);
  useEffect(()=>{setSearchQuery(filters.q)},[filters.q]);
  useEffect(()=>{
   try{setFavorites(parseCatalogFavorites(localStorage.getItem(favoriteKey)||'[]'))}catch{setStorageMessage(t('浏览器未允许保存，收藏仅在本次访问中保留。'))}setFavoritesReady(true);
   const sync=(event:StorageEvent)=>{if(event.key===favoriteKey||event.key===null)setFavorites(parseCatalogFavorites(event.newValue||'[]'))};window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync);
  },[t]);
- const run=useCallback(async function load(cursor:string|null=null,more=false,covers:string[]=[]){
-  const {filters,favorites,key}=criteria.current,controller=new AbortController(),token=++sequence.current;request.current?.abort();request.current=controller;
+ const run=useCallback(async function load(cursor:string|null=null,more=false,covers:string[]=[],target=criteria.current){
+  const {filters,favorites,key}=target,controller=new AbortController(),token=++sequence.current;request.current?.abort();request.current=controller;
   setBusy(more?'more':'first');setError('');failedCursor.current=cursor;
   try{
    for (const src of covers) {
@@ -55,15 +82,48 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
   }catch(reason){if(!controller.signal.aborted&&sequence.current===token){setError(reason instanceof Error?reason.message:t('加载失败，请重试。'));setBusy('idle');}}
   finally{if(request.current===controller)request.current=null;}
  },[t]);
- useEffect(()=>{
-  if(!favoritesReady)return;
-  const skip=first.current&&key===requestKey(initial.filters,[])&&!favorites.length&&initial.revision===page.revision;first.current=false;
-  if(!skip)void run();
-  return()=>{sequence.current++;request.current?.abort();request.current=null;};
-  // The canonical key covers filters; favorites also refresh the validated count.
- },[key,favoriteSignature,favoritesReady,run,initial.revision]);
- const update=(changes:Partial<Filters>)=>{const next={...filters,...changes};setFilters(next);const query=catalogQuery(next);window.history[Object.hasOwn(changes,'q')?'replaceState':'pushState'](null,'','/resources?'+query.toString())};
- const current=page.key===key,items=current?page.items:[],hasMore=current&&!!page.nextCursor,counts=page.facets.counts,favoriteCount=current?page.favoriteCount:0,waitingForFavorites=filters.favorites==='1'&&!favoritesReady,loading=busy==='first'||!current&&!error;
+ // Start direct clicks before rendering. History and storage updates use the same
+ // path, without replaying a click when Next reflects it in useSearchParams.
+ const lastQuery = useRef({revision: initial.revision, key: requestKey(initial.filters, []), favorites: '[]'});
+ const refresh = useCallback((next: Filters) => {
+  if (!favoritesReady) return;
+  const nextKey = requestKey(next, favorites);
+  const signature = JSON.stringify(favorites);
+  const previous = lastQuery.current;
+  if (previous.key === nextKey && previous.favorites === signature && previous.revision === initial.revision) return;
+  lastQuery.current = {revision: initial.revision, key: nextKey, favorites: signature};
+  void run(null, false, [], {filters: next, favorites, key: nextKey});
+ }, [initial.revision, favoritesReady, favorites, run]);
+ useEffect(() => () => {
+  if (request.current) {
+   request.current.abort();
+   request.current = null;
+   lastQuery.current.key = '';
+  }
+ }, []);
+ useEffect(() => { refresh(filters); }, [filters, refresh]);
+
+ const update = (changes: Partial<Filters>) => {
+  const next = {...filters, ...changes};
+  const query = catalogQuery(next).toString();
+  if (query === catalogQuery(filters).toString()) return;
+  refresh(next);
+  setFilters(next);
+  const method = Object.hasOwn(changes, 'q') ? 'replaceState' : 'pushState';
+  window.history[method](null, '', '/resources?' + query);
+ };
+ const current = page.key === key;
+ const switching = !current && !error;
+ const items = current ? page.items : [];
+ const hasMore = current && !!page.nextCursor;
+ const counts = page.facets.counts;
+ const favoriteCount = current ? page.favoriteCount : 0;
+ const waitingForFavorites = filters.favorites === '1' && !favoritesReady;
+ const loading = busy === 'first' || switching;
+ const visibleItems = useMemo(() => {
+  if (current) return page.items;
+  return switching ? catalogPreviewItems(initial, page.revision, filters, favorites) : [];
+ }, [current, switching, page.items, page.revision, initial, filters, favorites]);
  const availableScenarios=SCENARIOS.filter(({id}:{id:string})=>page.facets.scenarios[id]);
  const industryChoices=REFERENCE_INDUSTRIES.map(option=>({...option,count:page.facets.industries[option.id]||0})).filter(option=>option.count);
  const visualChoices=VISUAL_STYLES.map(option=>({...option,count:page.facets.visualStyles[option.id]||0})).filter(option=>option.count);
@@ -72,10 +132,14 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
   if(!('IntersectionObserver'in window)){setManualLoad(true);return;}
   const observer=new IntersectionObserver(observations=>{if(observations.some(observation=>observation.isIntersecting)&&criteria.current.key===key&&!request.current){observer.disconnect();void run(page.nextCursor,true,page.nextCovers)}},{rootMargin:'700px 0px'});observer.observe(element);return()=>observer.disconnect();
  },[hasMore,items.length,waitingForFavorites,busy,error,key,run,page.nextCursor,page.nextCovers]);
- const favorite=(slug:string)=>{if(!favorites.includes(slug)&&favorites.length>=1000){setStorageMessage(t('收藏已达 1000 项，请先移除部分收藏。'));return;}const next=favorites.includes(slug)?favorites.filter(item=>item!==slug):[...favorites,slug];setFavorites(next);try{localStorage.setItem(favoriteKey,JSON.stringify(next));setStorageMessage('')}catch{setStorageMessage(t('浏览器未允许保存，收藏仅在本次访问中保留。'))}};
+ const favorite=useCallback((slug:string)=>{if(!favorites.includes(slug)&&favorites.length>=1000){setStorageMessage(t('收藏已达 1000 项，请先移除部分收藏。'));return;}const next=favorites.includes(slug)?favorites.filter(item=>item!==slug):[...favorites,slug];setFavorites(next);try{localStorage.setItem(favoriteKey,JSON.stringify(next));setStorageMessage('')}catch{setStorageMessage(t('浏览器未允许保存，收藏仅在本次访问中保留。'))}},[favorites,t]);
  const selectedFacetCount=[filters.scenario,filters.industry,filters.visual].filter(Boolean).length;
  const active=filters.q||selectedFacetCount||filters.favorites;
- const directoryQuery=catalogQuery(filters).toString(),detailHref=(slug:string)=>'/resources/designs/'+slug+'?'+new URLSearchParams({directory:directoryQuery});
+ const directoryQuery=catalogQuery(filters).toString();
+ const openPreview = useCallback((entry: CatalogDesign, trigger: HTMLButtonElement) => {
+  previewTrigger.current = trigger;
+  setPreview(entry);
+ }, []);
  return <section className="design-studio design-directory design-explorer" id="design-directory">
   <header className="design-library-heading"><div><h1>{locale==='en'?'Good design starts here.':locale==='ja'?'よいデザインは、ここから。':'好设计，从这里开始。'}</h1><p>{t('网站模板、设计规范与源码。')}</p></div><SearchOrbit><form className="directory-search" role="search" onSubmit={event=>{event.preventDefault();update({q:searchQuery.trim()})}}><Icon name="search"/><label className="community-sr" htmlFor="design-directory-query">{t('搜索设计资源')}</label><input id="design-directory-query" type="search" name="q" maxLength={120} value={searchQuery} onChange={event=>setSearchQuery(event.target.value)} placeholder={t('搜索模板、设计规范、风格或关键词')} autoComplete="off"/>{searchQuery&&<button className="directory-search-clear" type="button" aria-label={t('清空搜索')} onClick={()=>{setSearchQuery('');update({q:''})}}><Icon name="close"/></button>}<button type="submit" className="directory-search-submit">{t('搜索')}</button></form></SearchOrbit></header>
   {recommendations}
@@ -97,14 +161,9 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
   <div className="directory-quick-filters" role="group" aria-label={t('视觉风格')}><button type="button" aria-pressed={!filters.visual} onClick={()=>update({visual:''})}>{t('全部风格')}</button>{visualChoices.slice(0,6).map(({id,label})=><button type="button" key={id} aria-pressed={filters.visual===id} onClick={()=>update({visual:id})}>{t(label)}</button>)}</div>
   <div className="design-directory-meta"><p className="design-result" role="status">{waitingForFavorites?t('正在读取收藏…'):loading&&!items.length?t('加载中…'):<>{page.total} {t('项资源')}{hasMore&&<> · {t('已显示')} {items.length}</>}</>}</p><span>{t(filters.collection==='design-system'?'配色、字体与组件规范 · 与完整项目分开收录':'原始实现、项目来源与许可分别列明')}</span></div>
   {storageMessage&&<p className="explorer-storage" role="status">{storageMessage}</p>}
-  <div className="design-grid" aria-busy={busy!=='idle'}>{items.map((entry,index)=>{const origin=entry.creator||entry.source;return <article className="design-card design-gallery-card" key={entry.slug} data-template-slug={entry.slug}>
-   <DesignPreviewCard entry={entry} eager={page.batchStart>=0&&index>=page.batchStart&&index<page.batchStart+4} onPreview={element=>{previewTrigger.current=element;setPreview(entry)}}/>
-   <div className="design-gallery-caption">
-    <div className="design-card-identity"><h2><Link prefetch={false} href={detailHref(entry.slug)}>{entry.title}</Link></h2><p>{t(entry.template?.kind==='design-system'?'设计规范预览':'网站模板')}{entry.license?.name&&<> · {entry.license.name}</>}</p></div>
-    <button className="design-gallery-favorite" type="button" onClick={()=>favorite(entry.slug)} aria-pressed={favorites.includes(entry.slug)} aria-label={(favorites.includes(entry.slug)?t('取消收藏'):t('收藏'))+' · '+entry.title}><Icon name="heart"/></button>
-   </div>
-   <a className="design-card-source" href={entry.template?.kind==='design-system'?entry.source.url:entry.template?.repository||entry.source.url} target="_blank" rel="noopener noreferrer" aria-label={'GitHub · '+entry.title} title={t('原作者')+' · '+origin.name}>{origin.name} <span>↗</span></a>
-  </article>})}</div>
+  <div className="design-grid" aria-busy={busy!=='idle'||switching} inert={switching} data-filtered={switching || page.batchStart===0 || undefined}>
+   <CatalogCards items={visibleItems} batchStart={switching ? 0 : page.batchStart} query={directoryQuery} favorites={favorites} favorite={favorite} onPreview={openPreview}/>
+  </div>
   {!waitingForFavorites&&!loading&&!error&&!items.length&&<div className="design-empty"><Icon name="search"/><h2>{t(filters.favorites==='1'&&!favorites.length?'还没有收藏的模板':'没有匹配这些条件的模板')}</h2><p>{t('试试减少筛选条件，或从全部模板开始浏览。')}</p><button type="button" onClick={()=>update(empty)}>{t('浏览全部资源')}</button></div>}
   {items.length>0&&<div className="explorer-scroll-status" ref={sentinel} role="status" aria-live="polite">{busy==='more'?t('加载中…'):hasMore?t('继续向下浏览，更多模板会自动出现。'):t('已显示全部匹配模板。')}{manualLoad&&hasMore&&!error&&<button type="button" disabled={busy!=='idle'} onClick={()=>void run(page.nextCursor,true,page.nextCovers)}>{t('继续加载')}</button>}</div>}
   {error&&<div className="explorer-storage" role="alert">{error} <button type="button" className="explorer-reset" onClick={()=>void run(failedCursor.current,!!failedCursor.current)}>{t('重新加载')}</button></div>}

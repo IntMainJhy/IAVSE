@@ -1,6 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CATALOG_FILTER_DEFAULTS,readCatalogFilters,catalogQuery,readCatalogFavorites} from '../src/lib/design-catalog-state.mjs';
+import {CATALOG_FILTER_DEFAULTS,readCatalogFilters,catalogQuery,readCatalogFavorites,catalogPreviewItems} from '../src/lib/design-catalog-state.mjs';
+import {filterCatalog} from '../src/lib/design-taxonomy.mjs';
+import templates from '../src/lib/template-library.json' with {type:'json'};
+
+test('filter previews only show a matching prefix of the same ordered publication', () => {
+ const initial = {revision:'a', filters:CATALOG_FILTER_DEFAULTS, items:templates.slice(0, 24)};
+ const favorites = [templates[0].slug, templates.at(-1).slug];
+ for (const change of [{collection:'design-system'}, {collection:'project'}, {q:'Astro'}, {favorites:'1'}, {visual:'minimal'}]) {
+  const filters = {...initial.filters, ...change};
+  const preview = catalogPreviewItems(initial, 'a', filters, favorites);
+  assert.deepEqual(preview, filterCatalog(templates, filters, favorites).slice(0, preview.length));
+ }
+ const target = {...initial.filters, collection:'design-system'};
+ const prefix = catalogPreviewItems(initial, 'a', target, favorites);
+ assert.equal(prefix.length, 4);
+ assert.deepEqual(catalogPreviewItems(initial, 'b', target, favorites), []);
+ assert.deepEqual(catalogPreviewItems(initial, 'a', {...target, sort:'name'}, favorites), []);
+ assert.deepEqual(catalogPreviewItems({...initial, filters:target}, 'a', initial.filters, favorites), []);
+});
 
 test('template URLs expose only current controls and discard obsolete groups and pagination',()=>{
  assert.deepEqual(readCatalogFilters(new URLSearchParams()),CATALOG_FILTER_DEFAULTS);
