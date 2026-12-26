@@ -362,8 +362,8 @@ html:root[data-ui][data-color-mode][data-home-style][data-site-style] body .desi
     color: var(--iavse-foreground) !important;
   }
 
-  html[data-site-style] .rbp-application .design-zoom-dialog .design-preview-viewports>button[aria-pressed=true] {
-    background: var(--iavse-muted) !important;
-    border-color: var(--iavse-border) !important;
+  html[data-site-style] .rbp-application .design-zoom-dialog :is(.design-preview-viewports, .design-preview-variants)>button[aria-pressed=true] {
+    background: var(--platform-accent-soft) !important;
+    border-color: var(--platform-accent-line) !important;
   }
 }

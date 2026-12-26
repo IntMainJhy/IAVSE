@@ -20,9 +20,9 @@ html[data-ui=editorial] .organic-site :is(.organic-button,.btn,.organic-text-lin
 html[data-ui] .organic-site .feed-post-actions .icon {transition:color var(--motion-feedback) ease-out,fill var(--motion-feedback) ease-out,fill-opacity var(--motion-feedback) ease-out;}
 html[data-ui] .organic-site :is(.theme-menu,.feed-account-popover,.feed-share-popover,.organic-mobile-menu nav) {animation:panel-disclose var(--motion-panel) var(--motion-ease)!important;}
 @keyframes panel-disclose {from {opacity:.65;clip-path:inset(0 0 8% 0);}to {opacity:1;clip-path:inset(0);}}
-html[data-ui] .organic-site dialog[open] {animation:dialog-disclose 180ms var(--motion-ease)!important;}
+html[data-ui] .organic-site dialog[open]:not([data-preview-dialog]) {animation:dialog-disclose 180ms var(--motion-ease)!important;}
 @keyframes dialog-disclose {from {opacity:.75;}to {opacity:1;}}
-html[data-ui] .organic-site dialog::backdrop {transition:background-color 180ms ease-out;}
+html[data-ui] .organic-site dialog:not([data-preview-dialog])::backdrop {transition:background-color 180ms ease-out;}
 /* Editor hydration reserves its toolbar and canvas rather than a 120px block. */
 html[data-ui] .organic-site .editor-loading {height:360px;min-height:360px;}
 html[data-ui] .organic-site .community-loading {min-height:280px;}

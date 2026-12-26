@@ -1,13 +1,13 @@
 /* The frame owns sizing; the website keeps its own scroll and layout viewport. */
-html:root[data-ui][data-color-mode] body .design-studio .design-zoom-dialog.is-responsive-preview{box-sizing:border-box;width:calc(100% - 24px);max-width:none;height:calc(100dvh - 24px);max-height:none;border-radius:12px;overscroll-behavior:contain}
-.design-zoom-dialog.is-responsive-preview>header{gap:20px;padding:14px 20px}
+html:root[data-ui][data-color-mode] body .design-studio .design-zoom-dialog.is-responsive-preview{box-sizing:border-box;width:calc(100% - 24px);max-width:none;height:calc(100dvh - 24px);max-height:none;--preview-radius:16px;border-radius:var(--preview-radius);overscroll-behavior:contain;transform-origin:0 0}
+.design-zoom-dialog.is-responsive-preview>header{gap:16px;padding:12px 18px}
 .design-zoom-dialog.is-responsive-preview h2{font-size:17px!important;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.design-zoom-dialog.is-responsive-preview header p{font-size:11px;line-height:1.4}
+.design-zoom-dialog.is-responsive-preview header p{font-size:12px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .design-zoom-dialog.is-responsive-preview header p>a{color:var(--ds-muted)!important;text-decoration:none;text-underline-offset:3px}
 .design-zoom-dialog.is-responsive-preview header p>a:hover{text-decoration:underline}
-.design-zoom-dialog.is-responsive-preview>footer{padding:10px 20px;min-height:48px}
+.design-zoom-dialog.is-responsive-preview>footer{padding:6px 18px;min-height:52px}
 .design-preview-tools{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;min-height:54px;padding:6px 20px;border-bottom:1px solid var(--ds-line);background:var(--ds-panel)}
-.design-preview-image-note{margin:0;font-size:12px;line-height:1.5;color:var(--ds-muted)}
+.design-zoom-dialog>.design-preview-image-note{margin:0;padding:10px 18px;border-top:1px solid var(--ds-line);font-size:12px;line-height:1.5;color:var(--ds-muted);background:var(--platform-soft)}
 .design-preview-viewports{display:flex;align-items:center;gap:3px;min-width:0;overflow-x:auto;scrollbar-width:none}
 html:root[data-ui][data-color-mode] body .design-studio .design-preview-viewports>button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ds-muted);font-size:12px;font-weight:500;line-height:1.3;white-space:nowrap;box-shadow:none;cursor:pointer}
 html:root[data-ui][data-color-mode] body .design-studio .design-preview-viewports>button[aria-pressed=true]{border-color:var(--ds-line);background:var(--ds-bg);color:var(--ds-text)}
@@ -18,15 +18,120 @@ html:root[data-ui][data-color-mode] body .design-studio .design-preview-viewport
 .design-preview-viewport{position:relative;flex:none;max-width:100%;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--ds-line)}
 .design-preview-scaled{position:absolute;inset:0;transform-origin:top left;overflow:hidden}
 .design-preview-scaled>iframe{display:block;width:100%;height:100%;border:0;background:#fff}
-.design-preview-scaled>.design-media{width:100%;height:100%}
-.design-preview-scaled>.design-media.is-large>iframe{position:absolute;inset:0;display:block;width:100%;height:100%;transform:none;pointer-events:auto}
-.design-preview-scaled>.design-media.is-large>img{object-fit:contain;object-position:top center}
-@media(max-width:760px){html:root[data-ui][data-color-mode] body .design-studio .design-zoom-dialog.is-responsive-preview{width:calc(100% - 12px);height:calc(100dvh - 12px);max-height:none;border-radius:9px}.design-zoom-dialog.is-responsive-preview>header{padding:10px 12px;gap:6px}.design-zoom-dialog.is-responsive-preview h2{font-size:15px!important}.design-zoom-dialog.is-responsive-preview header>div{flex-basis:calc(100% - 52px)}.design-zoom-dialog.is-responsive-preview header>a{font-size:12px;min-height:32px}.design-preview-tools{gap:6px;padding:4px 8px;min-height:52px}.design-preview-viewports{gap:1px}html:root[data-ui][data-color-mode] body .design-studio .design-preview-viewports>button{padding:8px 9px;min-height:44px;font-size:11px;gap:4px}.design-preview-dimensions{display:none}.design-zoom-dialog.is-responsive-preview>footer{padding:8px 12px;font-size:10px}.design-zoom-dialog.is-responsive-preview footer>span{display:none}.design-zoom-dialog.is-responsive-preview footer nav{width:100%;gap:12px;justify-content:space-between}.design-zoom-dialog.is-responsive-preview footer nav a{min-height:32px}}
+@media(max-width:760px){html:root[data-ui][data-color-mode] body .design-studio .design-zoom-dialog.is-responsive-preview{width:calc(100% - 12px);height:calc(100dvh - 12px);max-height:none;--preview-radius:13px}.design-zoom-dialog.is-responsive-preview>header{padding:10px 12px;gap:6px;flex-wrap:nowrap}.design-zoom-dialog.is-responsive-preview h2{font-size:15px!important}.design-zoom-dialog.is-responsive-preview header>div{flex:1}.design-zoom-dialog.is-responsive-preview header>a{order:0;gap:4px;white-space:nowrap;font-size:12px;min-height:44px}.design-preview-tools{gap:6px;padding:4px 8px;min-height:52px}.design-preview-viewports{gap:1px}html:root[data-ui][data-color-mode] body .design-studio .design-preview-viewports>button{padding:8px 9px;min-height:44px;font-size:11px;gap:4px}.design-preview-dimensions{display:none}.design-zoom-dialog.is-responsive-preview>footer{padding:4px 12px;font-size:12px}.design-zoom-dialog.is-responsive-preview footer>span{display:none}.design-zoom-dialog.is-responsive-preview footer nav{width:100%;justify-content:space-between}}
 .design-media-fallback .design-cover-kind{font-size:10px;letter-spacing:.08em;text-transform:uppercase}.design-media-fallback strong{overflow-wrap:anywhere}.design-preview-slow{flex:none;margin:0;padding:8px 20px;background:var(--ds-bg);color:var(--ds-muted);font-size:12px;line-height:1.5}
 .design-media>img{position:absolute;inset:0;z-index:1}.design-media-fallback{position:relative;z-index:0}
 .design-card-preview .design-preview-trigger,.design-card-preview .design-original-link{z-index:2}
 .design-preview-stage{position:relative}
-.design-preview-pending{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--platform-paper);color:var(--platform-muted);font:400 13px/1.5 var(--platform-font);pointer-events:none}
-.design-preview-pending>span{display:block;width:22px;height:22px;border:2px solid var(--platform-line);border-top-color:var(--platform-ink);border-radius:50%;animation:design-preview-loading 750ms linear infinite}
-@keyframes design-preview-loading{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.design-preview-pending>span{animation:none}}
+
+/* Keep the poster in the same coordinate space for a static image and a live demo. */
+html:root[data-ui][data-color-mode] body .design-studio .design-zoom-dialog.is-image-preview {
+ width:min(1120px, 100% - 32px, max(560px, 150dvh - 282px));
+ height:fit-content;
+ max-height:calc(100dvh - 32px);
+}
+.design-zoom-dialog.is-image-preview .design-preview-stage {
+ flex:0 1 auto;
+ aspect-ratio:3/2;
+ width:100%;
+}
+.design-zoom-dialog.is-image-preview .design-preview-stage>.design-media {
+ position:absolute;
+ inset:0;
+ background:var(--platform-soft) var(--preview-cover,none) center/contain no-repeat;
+}
+.design-zoom-dialog .design-preview-stage>.design-media.is-large>img {object-fit:contain;object-position:center}
+.design-zoom-dialog.is-responsive-preview>header>div {min-width:0}
+.design-zoom-dialog.is-responsive-preview>header p>a {font-size:inherit}
+.design-zoom-dialog .design-preview-variants {padding:6px 18px;gap:4px}
+html:root[data-ui][data-color-mode] body .design-studio .design-zoom-dialog .design-preview-variants button {
+ border:1px solid transparent;
+ min-height:40px;
+ font-size:12px;
+ border-radius:6px;
+}
+html:root[data-ui][data-color-mode] body .design-studio .design-zoom-dialog.is-responsive-preview>header>button {background:var(--platform-soft)}
+.design-zoom-dialog.is-responsive-preview>footer nav a {font-size:13px;min-height:40px}
+.design-zoom-dialog.is-responsive-preview>footer nav a:last-child {
+ padding:0 14px;
+ border-radius:24px;
+ background:var(--platform-accent-soft);
+ font-weight:550;
+}
+.design-zoom-dialog.is-responsive-preview>header>button:focus-visible {outline-offset:-3px}
+@media(hover:hover) and (pointer:fine) {
+ .design-zoom-dialog.is-responsive-preview>footer nav a:last-child:hover,
+ html:root[data-ui][data-color-mode] body .design-studio .design-zoom-dialog.is-responsive-preview>header>button:hover {
+  background:var(--platform-selected);
+ }
+}
+@media(max-width:760px) {
+ html:root[data-ui][data-color-mode] body .design-studio .design-zoom-dialog.is-image-preview {width:calc(100% - 20px)}
+ .design-zoom-dialog.is-responsive-preview>header p {font-size:11px}
+ .design-zoom-dialog .design-preview-variants {padding:4px 8px}
+ html:root[data-ui][data-color-mode] body .design-studio .design-zoom-dialog .design-preview-variants button {min-height:44px}
+ .design-zoom-dialog.is-responsive-preview>footer nav a {min-height:44px}
+ .design-zoom-dialog>.design-preview-image-note {padding:10px 12px}
+ .design-zoom-dialog.is-responsive-preview footer nav {flex-wrap:wrap;gap:4px 10px}
+}
+
+/* The native top layer stays modal until the poster lands. */
+.design-media[data-preview-source] {opacity:.32}
+.design-zoom-dialog[data-preview-motion] .design-preview-viewport {pointer-events:none}
+.design-media[data-preview-source]+.design-preview-trigger>span {visibility:hidden}
+.design-zoom-dialog.is-responsive-preview::backdrop {background:rgb(22 26 52 / .6)}
+.design-zoom-dialog[data-preview-motion=closing]::backdrop {opacity:0}
+.design-zoom-dialog:not(.is-image-preview) .design-preview-stage::after {
+ content:"";
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ opacity:0;
+ background:var(--platform-soft) var(--preview-cover,none) center/contain no-repeat;
+}
+.design-zoom-dialog[data-preview-motion]:not(.is-image-preview) .design-preview-stage::after,
+.design-zoom-dialog:not(.is-image-preview) .design-preview-stage:has(.design-preview-pending)::after {opacity:1}
+.design-preview-pending {
+ position:absolute;
+ left:50%;
+ bottom:20px;
+ transform:translateX(-50%);
+ z-index:2;
+ display:flex;
+ align-items:center;
+ gap:8px;
+ padding:9px 16px;
+ border-radius:24px;
+ background:var(--platform-paper);
+ color:var(--platform-ink);
+ box-shadow:var(--platform-shadow);
+ font:400 13px/1.5 var(--platform-font);
+ pointer-events:none;
+}
+.design-zoom-dialog[data-preview-motion] .design-preview-pending {opacity:0}
+.design-preview-pending>span {
+ width:16px;
+ height:16px;
+ border:2px solid var(--platform-line);
+ border-top-color:var(--platform-accent);
+ border-radius:50%;
+}
+@media(prefers-reduced-motion:no-preference) {
+ .design-zoom-dialog.is-responsive-preview>:is(header,footer,.design-preview-tools,.design-preview-image-note,.design-preview-variants) {
+  transition:opacity 80ms ease-in;
+ }
+ .design-zoom-dialog:is([data-preview-motion=starting],[data-preview-motion=closing])>:not(.design-preview-stage) {opacity:0}
+ .design-zoom-dialog[data-preview-motion=opening]>:not(.design-preview-stage) {
+  transition:opacity var(--motion-fast) 155ms ease-out;
+ }
+ .design-preview-pending>span {animation:design-preview-loading 750ms linear infinite}
+ .design-zoom-dialog:not(.is-image-preview) .design-preview-stage::after,
+ .design-preview-pending {transition:opacity var(--motion-fast) ease-out}
+ .design-zoom-dialog[data-preview-motion=closing] .design-preview-stage::after {transition-duration:90ms}
+ .design-zoom-dialog.is-responsive-preview::backdrop {transition:opacity var(--motion-short) ease}
+ .design-zoom-dialog[data-preview-motion=closing]::backdrop {transition-timing-function:cubic-bezier(.5,0,.65,.85)}
+ @starting-style {
+  .design-zoom-dialog.is-responsive-preview[open]::backdrop {opacity:0}
+ }
+}
+@keyframes design-preview-loading {to{transform:rotate(360deg)}}

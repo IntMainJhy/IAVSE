@@ -37,7 +37,7 @@ html:root[data-frontend=portfolio][data-ui][data-color-mode] body .rbp-applicati
    site-owned primitives. Authored bodies, artboards, swatches and previews stop
    the scope, so their saved colors and typography retain authority. */
 @layer rbp{
-@scope (.rbp-application) to (.design-explorer,.space-root,.bd-block,.bd-artboard,.anx-portfolio,.personal-homepage,.blog-theme-content,.react-flow__viewport,.ProseMirror,.document-prose,.organic-prose,.community-prose,.design-card-preview,.design-media,.bt-preview,.bl-preview,.blog-template-preview){
+@scope (.rbp-application) to (.design-explorer,.space-root,.bd-block,.bd-artboard,.anx-portfolio,.personal-homepage,.blog-theme-content,.react-flow__viewport,.ProseMirror,.document-prose,.organic-prose,.community-prose,.design-card-preview,.design-media,.design-zoom-dialog,.bt-preview,.bl-preview,.blog-template-preview){
  :scope{background:transparent!important;font-size:15px!important;line-height:1.7!important}
  :scope.resource-bento,:scope :is(.resource-bento,.page-content:has(>.resource-hub-tabs)){
   --bento-canvas:transparent!important;--bento-surface:var(--iavse-background)!important;--bento-soft:var(--iavse-muted)!important;
@@ -217,7 +217,7 @@ html:root[data-frontend=portfolio][data-ui][data-color-mode] body .rbp-applicati
  :scope [data-iavse-contact] .iavse-contact-details{background:var(--iavse-muted)!important;border:0!important;border-radius:12px!important}
 }
 
-@scope (.rbp-application) to (.design-explorer,.space-root,.bd-block,.bd-artboard,.anx-portfolio,.personal-homepage,.blog-theme-content,.react-flow__viewport,.ProseMirror,.document-prose,.organic-prose,.community-prose,.design-card-preview,.design-media,.bt-preview,.bl-preview,.blog-template-preview){
+@scope (.rbp-application) to (.design-explorer,.space-root,.bd-block,.bd-artboard,.anx-portfolio,.personal-homepage,.blog-theme-content,.react-flow__viewport,.ProseMirror,.document-prose,.organic-prose,.community-prose,.design-card-preview,.design-media,.design-zoom-dialog,.bt-preview,.bl-preview,.blog-template-preview){
 @media(hover:hover) and (pointer:fine){
  :scope :is(.resource-card,.shared-card,.skill-entry,.skill-directory-card,.skill-grid-card,.design-card):hover{transform:translateY(-4px)!important;box-shadow:var(--iavse-shadow-hover)!important}
 }

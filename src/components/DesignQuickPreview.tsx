@@ -2,6 +2,7 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import Link from 'next/link';
 import {Icon} from './Icons';
+import {usePreviewMotion} from './usePreviewMotion';
 import {templateCoverSrcSet} from '@/lib/template-cover.mjs';
 import {useLocale} from './LocaleProvider';
 import type {DesignEntry} from '@/lib/design-types';
@@ -32,20 +33,54 @@ const previewViewports:Array<{id:PreviewViewport;label:string;width?:number}>=[{
 
 export function DesignPreviewDialog({entry,onClose,returnFocus,directoryQuery}:{entry:DesignPreviewItem;onClose:()=>void;returnFocus?:HTMLElement|null;directoryQuery?:string}){
  const {t}=useLocale(),dialog=useRef<HTMLDialogElement>(null),id=useId(),stage=useRef<HTMLDivElement>(null),[variant,setVariant]=useState(entry.previewUrl),[viewport,setViewport]=useState<PreviewViewport>('fit'),[stageSize,setStageSize]=useState({width:0,height:0}),[loaded,setLoaded]=useState(false),[slow,setSlow]=useState(false);
- useEffect(()=>{const element=dialog.current,returnTo=returnFocus;if(element&&!element.open)element.showModal();return()=>{queueMicrotask(()=>{if(returnTo?.isConnected)returnTo.focus({preventScroll:true})})}},[returnFocus]);
- useEffect(()=>{const element=stage.current;if(!element)return;const measure=()=>setStageSize({width:element.clientWidth,height:element.clientHeight});const observer=new ResizeObserver(measure);observer.observe(element);measure();return()=>observer.disconnect()},[]);
+ const dismiss=usePreviewMotion(dialog,stage,returnFocus);
  const imagePreview=entry.previewPolicy==='image'||entry.previewPolicy==='external-only';
+ useEffect(()=>{
+  const element=stage.current;
+  if(!element||imagePreview)return;
+  const measure=()=>setStageSize({width:element.clientWidth,height:element.clientHeight});
+  const observer=new ResizeObserver(measure);
+  observer.observe(element);
+  measure();
+  return()=>observer.disconnect();
+ },[imagePreview]);
  const experience=imagePreview?(entry.template?.repository||entry.source.url):(entry.websiteUrl||entry.previewUrl||entry.source.url),origin=entry.creator||entry.source;
  const target=previewViewports.find(item=>item.id===viewport)?.width,availableWidth=Math.max(1,stageSize.width),frameWidth=target||availableWidth,scale=Math.min(1,availableWidth/frameWidth),frameHeight=Math.max(1,Math.floor(stageSize.height/scale));
  const selectedVariant=Math.max(0,entry.previewVariants?.findIndex(item=>item.url===variant)??0),localPreview='/resources/designs/'+entry.slug+'/preview?embed=1&variant='+selectedVariant;
  useEffect(()=>{setLoaded(false);setSlow(false);if(imagePreview)return;const timer=setTimeout(()=>setSlow(true),10000);return()=>clearTimeout(timer)},[localPreview,imagePreview]);
- return <dialog ref={dialog} className="design-zoom-dialog is-responsive-preview" data-preview-dialog="true" aria-labelledby={id} onClose={onClose} onClick={event=>{if(event.target===event.currentTarget){const rect=event.currentTarget.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)onClose()}}}>
-  <header><div><h2 id={id}>{entry.title}</h2><p><a href={origin.url} target="_blank" rel="noopener noreferrer">{t('原作者')} · {origin.name} ↗</a></p></div><a href={experience} target="_blank" rel="noopener noreferrer">{t(imagePreview?'查看源码':'独立打开演示')}<Icon name="arrow"/></a><button type="button" onClick={onClose} aria-label={t('关闭预览')} autoFocus><Icon name="close"/></button></header>
+ return <dialog ref={dialog} className={'design-zoom-dialog is-responsive-preview'+(imagePreview?' is-image-preview':'')} data-preview-dialog="true" aria-labelledby={id}
+  onClose={onClose} onCancel={event=>{event.preventDefault();dismiss()}}
+  onClick={event=>{
+   if(event.target!==event.currentTarget)return;
+   const rect=event.currentTarget.getBoundingClientRect();
+   if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dismiss();
+  }}>
+  <header>
+   <div><h2 id={id}>{entry.title}</h2><p><a href={origin.url} target="_blank" rel="noopener noreferrer">{t('原作者')} · {origin.name} ↗</a></p></div>
+   {!imagePreview&&<a href={experience} target="_blank" rel="noopener noreferrer">{t('独立打开演示')}<Icon name="arrow"/></a>}
+   <button type="button" onClick={dismiss} aria-label={t('关闭预览')}><Icon name="close"/></button>
+  </header>
   {!!entry.previewVariants&&entry.previewVariants.length>1&&<div className="design-preview-variants" aria-label={t('预览版本')}>{entry.previewVariants.map(item=><button type="button" key={item.url} onClick={()=>setVariant(item.url)} aria-pressed={variant===item.url}>{t(item.label)}</button>)}</div>}
-  <div className="design-preview-tools">{imagePreview?<p className="design-preview-image-note">{t(entry.template?'原项目界面截图；在线演示暂不可用，可从 GitHub 获取完整项目。':'封面预览，完整演示请在原站打开。')}</p>:<><div className="design-preview-viewports" role="group" aria-label={t('预览尺寸')}>{previewViewports.map(item=><button key={item.id} type="button" aria-pressed={viewport===item.id} onClick={()=>setViewport(item.id)}>{t(item.label)}{item.width&&<span>{item.width}</span>}</button>)}</div><output className="design-preview-dimensions">{stageSize.width>0?`${Math.round(frameWidth)} × ${frameHeight}`:'—'}</output></>}</div>
+  {!imagePreview&&<div className="design-preview-tools"><div className="design-preview-viewports" role="group" aria-label={t('预览尺寸')}>{previewViewports.map(item=><button key={item.id} type="button" aria-pressed={viewport===item.id} onClick={()=>setViewport(item.id)}>{t(item.label)}{item.width&&<span>{item.width}</span>}</button>)}</div><output className="design-preview-dimensions">{stageSize.width>0?`${Math.round(frameWidth)} × ${frameHeight}`:'—'}</output></div>}
   {slow&&!loaded&&<p className="design-preview-slow" role="status">{t('演示加载较慢，也可以独立打开演示。')}</p>}
-  <div ref={stage} className="design-zoom-content design-preview-stage">{!imagePreview&&!loaded&&<div className="design-preview-pending" role="status"><span aria-hidden="true"/>{t('加载中…')}</div>}<div className="design-preview-viewport" data-viewport={viewport} style={{width:frameWidth*scale,height:stageSize.height||'100%'}}><div className="design-preview-scaled" style={{width:frameWidth,height:frameHeight,transform:`scale(${scale})`}}>{stageSize.width>0&&(imagePreview?<DesignMedia entry={entry} large/>:<iframe key={localPreview} src={localPreview} title={entry.title+' · '+t('完整预览')} onLoad={()=>setLoaded(true)} onError={()=>setSlow(true)} sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer"/>)}</div></div></div>
-  <footer><span>{t(entry.template?.kind==='design-system'?'配色、字体与组件规范预览，不等同于完整应用。':'保留原作者实现；功能、技术栈和许可见模板详情。')}{entry.license&&<> · <a href={entry.license.url} target="_blank" rel="noopener noreferrer">{entry.license.name}</a></>}</span><nav>{!imagePreview&&variant&&<a href={variant} target="_blank" rel="noopener noreferrer">{t('独立打开预览')} ↗</a>}<Link prefetch={false} href={'/resources/designs/'+entry.slug+(directoryQuery?'?'+new URLSearchParams({directory:directoryQuery}):'')} onClick={onClose}>{t('模板详情与来源')} ↗</Link></nav></footer>
+  <div ref={stage} className="design-zoom-content design-preview-stage">
+   {imagePreview?<DesignMedia entry={entry} large eager/>:<>
+    {!loaded&&<div className="design-preview-pending" role="status"><span aria-hidden="true"/>{t('加载中…')}</div>}
+    <div className="design-preview-viewport" data-viewport={viewport} style={{width:frameWidth*scale,height:stageSize.height||'100%'}}>
+     <div className="design-preview-scaled" style={{width:frameWidth,height:frameHeight,transform:`scale(${scale})`}}>
+      {stageSize.width>0&&<iframe key={localPreview} src={localPreview} title={entry.title+' · '+t('完整预览')} onLoad={()=>setLoaded(true)} onError={()=>setSlow(true)} sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer"/>}
+     </div>
+    </div>
+   </>}
+  </div>
+  {imagePreview&&<p className="design-preview-image-note">{t(entry.template?'当前仅展示截图，完整项目可在 GitHub 获取。':'当前仅展示封面，完整演示请在原站打开。')}</p>}
+  <footer>
+   <span>{t(entry.template?.kind==='design-system'?'配色、字体与组件规范预览，不等同于完整应用。':'保留原作者实现；功能、技术栈和许可见模板详情。')}{entry.license&&<> · <a href={entry.license.url} target="_blank" rel="noopener noreferrer">{entry.license.name}</a></>}</span>
+   <nav>
+    {imagePreview?<a href={experience} target="_blank" rel="noopener noreferrer">{t(entry.template?.repository?'查看源码':'在原站查看')} ↗</a>:variant&&<a href={variant} target="_blank" rel="noopener noreferrer">{t('独立打开预览')} ↗</a>}
+    <Link prefetch={false} href={'/resources/designs/'+entry.slug+(directoryQuery?'?'+new URLSearchParams({directory:directoryQuery}):'')} onClick={onClose}>{t('模板详情与来源')} ↗</Link>
+   </nav>
+  </footer>
  </dialog>;
 }
 
