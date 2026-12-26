@@ -37,14 +37,6 @@ html:root[data-home-style] body .iavse-header.iavse-header--plain .iavse-header_
 .rbp-surface .platform-primary:focus-visible{outline:2px solid var(--platform-ink);outline-offset:4px}
 
 /* The full directory's search, tabs and source metadata keep their existing wiring. */
-html:root[data-ui][data-color-mode] body #design-directory .design-card-preview{border-radius:14px;transition:box-shadow var(--motion-short) ease,border-color var(--motion-short) ease}
-html:root[data-ui][data-color-mode] body #design-directory .design-media>img{transition:transform var(--motion-enter) var(--motion-ease),opacity var(--motion-short) ease}
-html:root[data-ui][data-color-mode] body #design-directory .design-gallery-card:is(:hover,:focus-within) .design-media>img{transform:scale(1.035)}
-html:root[data-ui][data-color-mode] body #design-directory .design-gallery-card:is(:hover,:focus-within) .design-card-preview{box-shadow:var(--platform-shadow);border-color:var(--platform-line)}
-html:root[data-ui][data-color-mode] body #design-directory .design-gallery-caption{padding-top:12px}
-html:root[data-ui][data-color-mode] body #design-directory .design-gallery-favorite{border-radius:999px;transition:background-color var(--motion-short) ease,transform var(--motion-fast) ease}
-html:root[data-ui][data-color-mode] body #design-directory .design-gallery-favorite[aria-pressed=true]{background:var(--platform-lime)!important;color:var(--platform-ink)!important}
-html:root[data-ui][data-color-mode] body #design-directory .design-gallery-favorite:active{transform:scale(.88)}
 html:root[data-ui][data-color-mode] body #design-directory :is(a,button,select):focus-visible{outline:2px solid var(--platform-ink);outline-offset:3px}
 
 /* Motion is local to the control; authored previews and document bodies are excluded. */
@@ -55,11 +47,9 @@ html:root[data-ui][data-color-mode] body #design-directory :is(a,button,select):
 @media(max-width:767px){
  html:root[data-home-style] body .iavse-header.iavse-header--plain[data-iavse-header]{gap:12px;padding-inline:20px}
  html:root[data-home-style] body .iavse-header.iavse-header--plain .iavse-header__brand>span{font-size:30px}
- html:root[data-ui][data-color-mode] body #design-directory .design-card-preview{border-radius:12px}
 }
 @media(prefers-reduced-motion:reduce){
  html:root[data-home-style] body .iavse-header.iavse-header--plain :is(a,button,.site-brand-mark),
  .rbp-surface .platform-primary,
  html:root[data-ui][data-color-mode] body #design-directory :is(a,button,img,select,.design-card-preview,.resource-tab-link::after){transition:none;animation:none}
- html:root[data-ui][data-color-mode] body #design-directory .design-gallery-card:is(:hover,:focus-within) .design-media>img{transform:none}
 }

@@ -2,9 +2,9 @@
 import Link from 'next/link';
 import {preload} from 'react-dom';
 import {templateCoverSrcSet} from '@/lib/template-cover.mjs';
-import {memo,useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
+import {memo,useCallback,useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {useSearchParams} from 'next/navigation';
-import {ArrowDownUp,ChevronDown,SlidersHorizontal} from 'lucide-react';
+import {ArrowDownUp,ChevronDown,PanelsTopLeft,SlidersHorizontal,SwatchBook} from 'lucide-react';
 import {Icon} from './Icons';
 import {DirectoryFacet} from './DirectoryFacet';
 import {SearchOrbit} from './SearchOrbit';
@@ -19,6 +19,18 @@ type Filters={collection:string;q:string;scenario:string;industry:string;visual:
 const empty:Filters=CATALOG_FILTER_DEFAULTS;
 const groups=[['all','全部资源','全部'],['project','完整网站模板','网站模板'],['design-system','品牌设计规范','品牌规范']];
 const favoriteKey='iavse-design-favorites-v1';
+
+// Use a template's primary colour or the first accent in a design guide.
+// Near-neutral inks and whites would leave the cover grey or invisible.
+function folderTint(palette:string[],guide:boolean) {
+ if(!palette.length)return 'var(--folder-mint)';
+ const candidates=guide?palette:palette.slice(0,1);
+ return candidates.find(color=>{
+  if(!/^#[\da-f]{6}$/i.test(color))return false;
+  const rgb=[1,3,5].map(start=>parseInt(color.slice(start,start+2),16));
+  return Math.max(...rgb)-Math.min(...rgb)>48;
+ });
+}
 
 type CatalogPage={filters:Filters;revision:string;items:CatalogDesign[];total:number;favoriteCount:number;validFavorites:string[];nextCursor:string|null;nextCovers:string[];facets:{counts:Record<string,number>;scenarios:Record<string,number>;industries:Record<string,number>;visualStyles:Record<string,number>}};
 const requestKey=(filters:Filters,favorites:string[])=>catalogQuery(filters).toString()+(filters.favorites==='1'?'|'+JSON.stringify([...favorites].sort()):'');
@@ -43,15 +55,26 @@ const CatalogCards = memo(function CatalogCards({items, batchStart, query, favor
   // If the license includes the same byline, show the credit once as the source link.
   const license=entry.license?.name;
   const licenseLabel=license?.endsWith(credit)?license.slice(0,-credit.length):license;
+  const KindIcon=isGuide?SwatchBook:PanelsTopLeft;
+  const title=isGuide?entry.title.replace(/ · 设计规范$/,''):entry.title;
   return <article className="design-card design-gallery-card" key={entry.slug} data-template-slug={entry.slug}>
-   <DesignPreviewCard entry={entry} eager={batchStart>=0&&index>=batchStart&&index<batchStart+4} onPreview={element=>onPreview(entry,element)}/>
-   <div className="design-gallery-caption">
-    <h2><Link prefetch={false} href={detailHref(entry.slug)}>{entry.title}</Link></h2>
-    <button className="design-gallery-favorite" type="button" onClick={()=>favorite(entry.slug)} aria-pressed={saved} aria-label={(saved?t('取消收藏'):t('收藏'))+' · '+entry.title}><Icon name="heart"/></button>
+   <div className="design-card-folder" data-kind={entry.template?.kind} style={{'--folder-tint':folderTint(entry.palette,isGuide)} as CSSProperties}>
+    <div className="design-card-tab">
+     <KindIcon aria-hidden="true" size={15}/>
+     {t(isGuide?'品牌设计规范':'网站模板')}
+    </div>
+    {isGuide?<div className="design-card-palette" aria-hidden="true">
+     {entry.palette.slice(0,4).map((color,index)=><i key={index} style={{backgroundColor:color}}/>)}
+    </div>:<span className="design-card-stack">{entry.template?.stack?.[0]?.replace(/ \d+(\.\d+)*$/,'')}</span>}
+    <DesignPreviewCard entry={entry} eager={batchStart>=0&&index>=batchStart&&index<batchStart+4} onPreview={element=>onPreview(entry,element)}/>
    </div>
-   <div className="design-card-credit">
-    <span>{t(isGuide?'设计规范预览':'网站模板')}{licenseLabel&&<> · {licenseLabel}</>}</span>
-    <a className="design-card-source" href={isGuide?entry.source.url:entry.template?.repository||entry.source.url} target="_blank" rel="noopener noreferrer" aria-label={origin.name+' · GitHub · '+entry.title} title={t('原作者')+' · '+origin.name}>{origin.name} <span aria-hidden="true">↗</span></a>
+   <div className="design-gallery-caption">
+    <h2><Link prefetch={false} href={detailHref(entry.slug)}>{title}</Link></h2>
+    <button className="design-gallery-favorite" type="button" onClick={()=>favorite(entry.slug)} aria-pressed={saved} aria-label={(saved?t('取消收藏'):t('收藏'))+' · '+entry.title}><Icon name="heart"/></button>
+    <div className="design-card-credit">
+     {licenseLabel&&<span>{licenseLabel}</span>}
+     <a className="design-card-source" href={isGuide?entry.source.url:entry.template?.repository||entry.source.url} target="_blank" rel="noopener noreferrer" aria-label={origin.name+' · GitHub · '+entry.title} title={t('原作者')+' · '+origin.name}>{origin.name}<span aria-hidden="true">&nbsp;↗</span></a>
+    </div>
    </div>
   </article>;
  });
