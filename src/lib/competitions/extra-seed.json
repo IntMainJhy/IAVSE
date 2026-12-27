@@ -1,0 +1,44 @@
+[
+  {
+    "sourceId":"rainng", "title":"Math×Girl³ Goodbye 2026!", "kind":"programming",
+    "url":"https://www.luogu.com.cn/contest/363450",
+    "country":"中国", "region":"", "mode":"online",
+    "start":"2026-12-31", "end":"2027-01-05", "deadline":"",
+    "summary":"洛谷跨年编程赛，北京时间 12:00 开赛。数据来源http://algcontest.rainng.com/"
+  },
+  {
+    "sourceId":"rainng", "title":"力扣第 199 场双周赛", "kind":"programming",
+    "url":"https://leetcode.com/contest/biweekly-contest-199",
+    "country":"", "region":"", "mode":"online",
+    "start":"2027-01-02", "end":"2027-01-03", "deadline":"",
+    "summary":"LeetCode 双周赛，北京时间 22:30 开赛。数据来源http://algcontest.rainng.com/"
+  },
+  {
+    "sourceId":"hackathon-cn", "title":"启元星计划暨首届创作者大赛", "kind":"platform",
+    "url":"https://dev.primebot.com/contest/1",
+    "country":"中国", "region":"", "mode":"online",
+    "start":"2026-11-28", "end":"2026-12-28", "deadline":"2026-12-19",
+    "summary":"围绕机器人的使用场景提交创意方案，报名和提交同日截止，获奖公示持续到 12 月 28 日。"
+  },
+  {
+    "sourceId":"wqai", "title":"「智赋香江」AI 智能体应用大赛（Hong Kong AI Agents Challenge）", "kind":"innovation",
+    "url":"https://www.cyberport.hk/file/news/hong-kong-ai-agent-challenge-agents-in-actions/",
+    "country":"中国", "region":"香港", "mode":"unknown",
+    "start":"", "end":"", "deadline":"2027-01-03",
+    "summary":"高校学生、科研机构和企业可围绕真实应用场景提交 AI 智能体项目，入围后参加后续评审。"
+  },
+  {
+    "sourceId":"wqai", "title":"Global Game Jam 2027 香港站（GGJHK 2027）", "kind":"hackathon",
+    "url":"https://ggjhk.com/",
+    "country":"中国", "region":"香港", "mode":"offline",
+    "start":"2027-01-29", "end":"2027-01-31", "deadline":"2027-01-08",
+    "summary":"香港理工大学举办的游戏创作活动。参赛者须通过香港站指定表单报名。"
+  },
+  {
+    "sourceId":"findevents", "title":"VentureD Hackathon 2027 Shanghai: Agent for the Real World", "kind":"hackathon",
+    "url":"https://venturedhackathon.com/",
+    "country":"中国", "region":"上海", "mode":"offline",
+    "start":"2027-01-19", "end":"2027-01-21", "deadline":"",
+    "summary":"VentureD 上海站，围绕现实应用中的智能体开发项目。"
+  }
+]

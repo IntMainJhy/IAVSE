@@ -15,19 +15,62 @@ export function normalizeRecord(raw,sourceId) {
   const kind=raw.kind,mode=raw.mode||'unknown';
   if (!['national','hackathon','platform','programming','innovation'].includes(kind)||!['offline','online','hybrid','unknown'].includes(mode)) return null;
   const id=createHash('sha256').update(url.href).digest('hex').slice(0,20);
-  return {id,title,url:url.href,sourceId,kind,mode,country:clean(raw.country,55),region:clean(raw.region,80),
+  const details={};
+  if(typeof raw.entry==='string' && raw.entry!==url.href &&
+      /^https:\/\/(?:modelscope\.cn\/events\/\d+|tianchi\.aliyun\.com\/competition\/entrance\/\d+(?:\/introduction)?)\/?$/.test(raw.entry))
+    details.entry=raw.entry;
+  if(Number.isInteger(raw.teamMin)&&Number.isInteger(raw.teamMax)&&raw.teamMin>=2&&raw.teamMin<=raw.teamMax&&raw.teamMax<=12){
+    details.teamMin=raw.teamMin;
+    details.teamMax=raw.teamMax;
+  }
+  return {id,title,...details,url:url.href,sourceId,kind,mode,country:clean(raw.country,55),region:clean(raw.region,80),
     start:raw.start||'',end:raw.end||'',deadline:raw.deadline||'',isArchive:raw.isArchive===true,summary:clean(raw.summary,260)};
 }
+function identity(row){
+  let title=row.title.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  if(row.kind==='hackathon')title=title.replace(/(?:线上|线下|online|offline)?(?:黑客松|hackathon)$/,'')||title;
+  return title;
+}
+function sameEdition(a,b){
+  if(!a.start || !b.start || (a.country && b.country && a.country!==b.country) || a.region!==b.region)return false;
+  if(a.start===b.start)return true;
+  // Some online calendars shift midnight into the previous day. Require a matching end as well.
+  return a.mode==='online' && b.mode==='online' && !!a.end && a.end===b.end &&
+    Math.abs(Date.parse(a.start)-Date.parse(b.start))===86400000;
+}
+function richness(item){
+  return (item.deadline?4:0)+(item.entry?2:0)+(item.teamMin?1:0);
+}
 export function mergeRecords(groups,today) {
-  const seen=new Set(),out=[];
-  for (const item of groups.flat()) {
-    const key=item.start && (item.start+' '+item.title.normalize('NFKC').toLowerCase().replace(/\s+/g,'')+' '+item.country+' '+item.region);
-    if (seen.has(item.id)||key&&seen.has(key)) continue;
-    seen.add(item.id);
-    if (key) seen.add(key);
-    out.push(item);
+  const seen=new Map(),byTitle=new Map(),out=[];
+  for (const row of groups.flat()) {
+    const key=identity(row)||row.id;
+    const matches=byTitle.get(key)||[];
+    const existing=seen.get(row.id);
+    if(existing && existing.sourceId===row.sourceId)continue;
+    const match=existing || matches.find(item=>sameEdition(item,row));
+    if(!match){
+      const item={...row};
+      matches.push(item);
+      byTitle.set(key,matches);
+      seen.set(row.id,item);
+      out.push(item);
+      continue;
+    }
+    seen.set(row.id,match);
+    const previous={...match};
+    if(richness(row)>richness(match))Object.assign(match,row);
+    // Improve the listing without changing the id used by existing reminders, bookmarks and teams.
+    match.id=previous.id;
+    const others=[previous,row];
+    match.aliases=[...new Set(others.flatMap(r=>[r.id,...(r.aliases||[])]))].filter(id=>id!==match.id);
+    match.alsoVia=[...new Set(others.flatMap(r=>[r.sourceId,...(r.alsoVia||[])]))].filter(id=>id!==match.sourceId);
+    match.keywords=clean(others.map(r=>r.keywords||r.summary).join(' '),500);
+    if(!match.country)match.country=previous.country||row.country;
+    if(match.mode==='unknown')match.mode=others.find(r=>r.mode!=='unknown')?.mode||'unknown';
   }
-  return out.sort((a,b)=>scheduleOrder(a,today).localeCompare(scheduleOrder(b,today))||a.title.localeCompare(b.title,'zh'));
+  return out.sort((a,b)=>scheduleOrder(a,today).localeCompare(scheduleOrder(b,today))||
+    Number(!!b.deadline&&b.deadline>=today)-Number(!!a.deadline&&a.deadline>=today)||a.title.localeCompare(b.title,'zh'));
 }
 
 // Use a verified seed only for the same edition of a contest. Never replace an updated schedule.

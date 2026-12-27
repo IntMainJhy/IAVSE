@@ -1,10 +1,11 @@
 import {normalizeRecord} from './records.mjs';
+import {todayInChina} from './model.mjs';
 
 const maxBytes = 6*1024*1024;
 const hour = 3600000;
 export function refreshHours(input = process.env.COMPETITION_SYNC_HOURS) {
   const value=Number(input);
-  return Number.isInteger(value)&&value>=1&&value<=168 ? value : 6;
+  return Number.isInteger(value)&&value>=1&&value<=168 ? value : 24;
 }
 export function createFeedReader(hosts, request = fetch) {
   const permitted = new Set(hosts);
@@ -46,15 +47,27 @@ export function ensureTable(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS competition_cache (
     source TEXT PRIMARY KEY, attempted INTEGER NOT NULL, updated INTEGER, failed INTEGER NOT NULL DEFAULT 0,
     records TEXT NOT NULL DEFAULT '[]'
+  );
+  CREATE TABLE IF NOT EXISTS competition_aliases (
+    alias TEXT PRIMARY KEY, stable_id TEXT NOT NULL
   )`);
   initialized.add(db);
 }
 // A single conditional write claims a source across workers. No DB transaction spans a fetch.
-export async function syncFeeds(db,sources,read,{force=false,at=Date.now(),hours=refreshHours()}={}) {
+export async function syncFeeds(db,sources,read,{force=false,at=Date.now(),hours}={}) {
   ensureTable(db);
+  const interval=refreshHours(hours);
+  const daily=interval===24;
+  // A successful collection at 23:59 Beijing time must not block the next calendar day.
+  const cutoff=daily?Date.parse(todayInChina(at)+'T00:00:00+08:00')-1:at-interval*hour;
+  const expired=at-15*60000;
+  // A daily failure can retry on the next tick. Custom intervals retain their rolling cadence.
+  const retryBefore=daily?Math.max(expired,cutoff):cutoff;
   const claim=db.prepare(`INSERT INTO competition_cache(source,attempted) VALUES(?,?)
     ON CONFLICT(source) DO UPDATE SET attempted=excluded.attempted,failed=0
-    WHERE attempted <= ? OR (?=1 AND (attempted=updated OR failed=1) AND attempted < ?)`);
+    WHERE attempted < excluded.attempted
+      AND (attempted=updated OR failed=1 OR attempted<=?)
+      AND (?=1 OR (attempted<=? AND (updated IS NULL OR updated<=?)))`);
   const success=db.prepare('UPDATE competition_cache SET records=?,updated=?,failed=0 WHERE source=? AND attempted=?');
   const failure=db.prepare('UPDATE competition_cache SET failed=1 WHERE source=? AND attempted=?');
   const queue=sources.filter(source=>typeof source.load==='function');
@@ -62,7 +75,7 @@ export async function syncFeeds(db,sources,read,{force=false,at=Date.now(),hours
   async function worker(){
     while(queue.length){
       const source=queue.shift(),id=source.id;
-      if(!claim.run(id,at,at-hours*hour,Number(force),at).changes)continue;
+      if(!claim.run(id,at,expired,Number(force),retryBefore,cutoff).changes)continue;
       try{
         const raw=await source.load(read);
         if(!Array.isArray(raw))throw Error('Invalid records');
@@ -70,8 +83,7 @@ export async function syncFeeds(db,sources,read,{force=false,at=Date.now(),hours
         if(!rows.length && (raw.length || !source.allowEmpty))throw Error('No verified records');
         if(success.run(JSON.stringify(rows),at,id,at).changes)results.push({id,count:rows.length});
       }catch(error){
-        failure.run(id,at);
-        results.push({id,error:error?.cause?.code || error?.name || 'Error'});
+        if(failure.run(id,at).changes)results.push({id,error:error?.cause?.code || error?.name || 'Error'});
       }
     }
   }

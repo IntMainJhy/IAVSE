@@ -47,7 +47,7 @@ async function hackClub(get) {
 
 // AIEventNow publishes a subscription calendar. Its /llms.txt asks citations
 // to point to the individual /e/ pages. Use descriptions for filtering only.
-function calendarDate(value, end=false) {
+export function calendarDate(value, end=false) {
   const parts = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)(Z?))?$/.exec(value);
   if (!parts) return '';
   const [,year,month,day,h,m,s,utc] = parts;
@@ -88,9 +88,11 @@ async function aiEvents(get) {
     const online=/^(线上|在线|online)$/i.test(place), region=online ? '' : place.split('·')[0].trim();
     const mode=online ? 'online' : region ? 'offline' : 'unknown';
     const time=from.includes('T') ? '北京时间 '+from.slice(11)+' 开始。' : '';
+    // Include short organizer names in search, without mirroring the feed description.
+    const hosts=info.match(/^([^，。！？\n]{2,60}?)(?:联合)?(?:主办|举办|组织)的.{0,32}(?:黑客松|hackathon)/i)?.[1];
     rows.push({title,url,kind:'hackathon',mode,region,start,end,deadline:'',
       country:chinaCities.has(region) ? '中国' : abroad.get(region) || '',
-      summary:(online ? '线上黑客松。' : region ? region+'线下黑客松。' : '黑客松活动。')+time});
+      summary:(online ? '线上黑客松。' : region ? region+'线下黑客松。' : '黑客松活动。')+time+(hosts?'主办方为'+hosts+'。':'')});
   }
   return rows;
 }

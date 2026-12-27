@@ -1,20 +1,49 @@
-import {db} from '../db.mjs';
+import {db,transaction} from '../db.mjs';
 import {chinaSources} from './china.mjs';
 import {globalSources} from './global.mjs';
+import {extraSources,extraHosts} from './extra.mjs';
+import extraSeeds from './extra-seed.json' with {type:'json'};
 import china from './china-seed.json' with {type:'json'};
 import globalEvents from './global-seed.json' with {type:'json'};
 import {combineSource,mergeRecords, normalizeRecord} from './records.mjs';
 import {todayInChina} from './model.mjs';
 import {ensureTable,refreshHours,createFeedReader,syncFeeds} from './sync.mjs';
 
-export const sources=[...chinaSources,...globalSources];
-const seeds=[...china,...globalEvents].map(record=>normalizeRecord(record,record.sourceId)).filter(Boolean);
+export const sources=[...chinaSources,...globalSources,...extraSources];
+const seeds=[...china,...globalEvents,...extraSeeds].map(record=>normalizeRecord(record,record.sourceId)).filter(Boolean);
 const feeds=createFeedReader([
-  'aieventnow.com','hackalendar.com','hackathons.hackclub.com','codeforces.com','atcoder.jp',
+  ...extraHosts,'aieventnow.com','hackalendar.com','hackathons.hackclub.com','codeforces.com','atcoder.jp',
   'rss.csdn.net','www.mcm.edu.cn','iccpc.cn','www.ccf.org.cn','ac.nowcoder.com',
 ]);
-export function syncCompetitions(options={}) {
-  return syncFeeds(db(),sources,feeds,options);
+export async function syncCompetitions(options={}) {
+  const results=await syncFeeds(db(),sources,feeds,options);
+  if(results.some(r=>!r.error)){
+    transaction(connection=>{
+      const save=connection.prepare('INSERT OR IGNORE INTO competition_aliases(alias,stable_id) VALUES(?,?)');
+      for(const row of readCompetitions().items){
+        if(!row.aliases?.length)continue;
+        for(const id of [row.id,...row.aliases])save.run(id,row.id);
+      }
+    });
+  }
+  return results;
+}
+
+// An upstream calendar can drop events long before their deadlines. If another
+// feed still carries the event, keep its original id so existing team links work.
+export function resolveAliases(connection,items){
+  const saved=new Map(connection.prepare('SELECT alias,stable_id FROM competition_aliases').all()
+    .map(row=>[row.alias,row.stable_id]));
+  const active=new Set(items.map(row=>row.id));
+  for(const item of items){
+    const ids=[item.id,...(item.aliases||[])];
+    const stable=ids.map(id=>saved.get(id)).find(Boolean);
+    if(!stable || stable===item.id || active.has(stable))continue;
+    active.add(stable);
+    item.aliases=ids.filter(id=>id!==stable);
+    item.id=stable;
+  }
+  return items;
 }
 
 export function readCompetitions() {
@@ -27,17 +56,29 @@ export function readCompetitions() {
     const row=cache.get(id);
     const current=combineSource(row?.updated?JSON.parse(row.records):[],seeds.filter(item=>item.sourceId===id),today);
     batches.push(current);
-    return {id,name,url,auto:!!load,updated:row?.updated||0,failed:row?.failed===1,count:current.length};
+    return {id,name,url,auto:!!load,updated:row?.updated||0,failed:row?.failed===1,count:0};
   });
-  return {today,hours:process.env.COMPETITION_SYNC==='off'?0:refreshHours(),sources:directory,items:mergeRecords(batches,today)};
+  const items=resolveAliases(connection,mergeRecords(batches,today));
+  for(const source of directory)source.count=items.filter(row=>row.sourceId===source.id||row.alsoVia?.includes(source.id)).length;
+  return {today,hours:process.env.COMPETITION_SYNC==='off'?0:refreshHours(),sources:directory,items};
+}
+
+export async function checkReminders(now=new Date()){
+  const {sendDueReminders}=await import('./subscriptions.mjs');
+  return sendDueReminders(readCompetitions().items,now);
 }
 
 export function startCompetitionClock(){
   async function refresh(){
     try {
-      const results=await syncCompetitions();
+      const results=process.env.COMPETITION_SYNC==='off'?[]:await syncCompetitions();
       if(results.length)console.info('[competitions]',JSON.stringify(results));
     }catch{console.warn('[competitions] Unable to update the competition cache')}
+    // A skipped refresh or an unavailable upstream must not suppress due notifications.
+    try {
+      const sent=await checkReminders();
+      if(sent)console.info('[competitions] reminders sent',sent);
+    }catch{console.warn('[competitions] Unable to check deadlines')}
   }
   // Avoid delaying server readiness. Source claims in SQLite also cover restarts and sibling workers.
   setTimeout(refresh,8000).unref();

@@ -54,3 +54,20 @@ export function makeCalendar(item, prefix='', now=new Date()) {
   }
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//IAVSE//Competitions//ZH',...events,'END:VCALENDAR',''].map(fold).join('\r\n');
 }
+
+export function regionOf(item) {
+  return item.country==='中国'?'cn':item.country?'intl':'';
+}
+export function canRecruit(item,today) {
+  return !item.isArchive && (!item.end || item.end>=today) && (item.deadline||item.end||item.start)>=today;
+}
+export function matchesKind(item,kind) {
+  return !kind || item.kind===kind ||
+    (kind==='national' && item.sourceId==='lanqiao') ||
+    (kind==='platform' && ['nowcoder','codeforces','atcoder','rainng'].includes(item.sourceId));
+}
+// Use the same overlapping categories for the calendar, saved filters and notifications.
+export function matchesCompetition(item,{area='',country='',city='',kind='',mode=''}) {
+  return (!area || area===regionOf(item)) && (!country || country===item.country) &&
+    (!city || city===item.region) && (!mode || mode===item.mode) && matchesKind(item,kind);
+}
