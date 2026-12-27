@@ -1,0 +1,50 @@
+.contest-review{max-width:1280px;margin-inline:auto;color:var(--admin-ink,#222338);font-size:14px;overflow-wrap:anywhere;--cr-border:var(--admin-line,#dfe2ee);--cr-card:var(--admin-surface,#fff);--cr-sub:var(--admin-muted,#666b83)}
+.contest-review :is(header,.cr-buttons,.cr-tabs,.cr-link,button,.cr-nothing){display:flex;align-items:center;gap:9px}
+.contest-review header{justify-content:space-between;gap:20px;flex-wrap:wrap}
+.contest-review h1{font-size:clamp(23px,2vw,32px);letter-spacing:-.035em;margin:0}
+.contest-review p,.contest-review small{margin:6px 0;color:var(--cr-sub);line-height:1.65;font-weight:400}
+.contest-review button{justify-content:center;min-height:42px;padding:7px 14px;background:var(--cr-card);border:1px solid var(--cr-border);border-radius:11px;font:inherit;color:inherit;cursor:pointer}
+.contest-review button:disabled{opacity:.55;cursor:default}
+.contest-review .cr-tabs{margin:21px 0;flex-wrap:wrap}
+.contest-review .cr-tabs button{gap:7px;font-weight:580}
+.contest-review .cr-tabs button[aria-pressed=true],.contest-review .cr-yes{background:#4648bf;border-color:#4648bf;color:white}
+.contest-review .cr-no,.contest-review [role=alert]{color:#ad3441;background:#fff0f1;border-color:#facfd2}
+.contest-review [role=status],.contest-review [role=alert]{border-radius:12px;padding:12px 15px;margin:12px 0}
+.contest-review [role=status]{color:#343b91;background:#eeefff}
+.contest-review .cr-nothing{min-height:240px;justify-content:center;flex-direction:column;gap:15px;color:var(--cr-sub);background:var(--cr-card);border-radius:17px}
+.contest-review .cr-split{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2fr);gap:20px;align-items:start}
+.contest-review .cr-editor,.contest-review .cr-queue{min-width:0;background:var(--cr-card);border-radius:18px;padding:clamp(15px,2vw,28px)}
+.contest-review .cr-queue{padding:9px}
+.contest-review .cr-queue>button{align-items:flex-start;flex-direction:column;text-align:left;gap:3px;width:100%;border-color:transparent;padding:13px}
+.contest-review .cr-queue>button span{font-size:15px;font-weight:620;line-height:1.45}
+.contest-review .cr-queue>button small{margin:0}
+.contest-review .cr-queue>button[aria-pressed=true]{border-color:#bfc4fa;background:#eef0ff;color:#212768}
+.contest-review .cr-queue>button[aria-pressed=true] small{color:#585e83}
+.contest-review .cr-link{color:var(--admin-accent,#4249cc);margin-bottom:20px;text-decoration:underline;text-underline-offset:3px}
+.contest-review .cr-link svg{flex:none}
+.contest-review fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:0;gap:14px;padding:0;min-width:0;margin:0}
+.contest-review .cr-wide{grid-column:1/-1}
+.contest-review label{display:block;font-size:13px;font-weight:570;min-width:0}
+.contest-review :is(input,select,textarea){display:block;width:100%;min-width:0;max-width:100%;margin-top:5px;min-height:42px;color:inherit;font-weight:400;font-size:14px;background:var(--cr-card);padding:8px 10px;border-radius:9px;border:1px solid var(--cr-border);line-height:1.45}
+.contest-review :is(input,select,textarea):disabled{opacity:1;cursor:default}
+.contest-review :is(input,select,button,textarea,a):focus-visible{outline:2px solid #5257d3;outline-offset:2px}
+.contest-review .cr-buttons{flex-wrap:wrap;margin-top:16px}
+.contest-review .cr-queue .cr-buttons{justify-content:center}
+.contest-review .cr-reason,.contest-review .cr-editor>.cr-no{margin-top:18px}
+@media(hover:hover){.contest-review button:not(:disabled):hover{border-color:#777ce7;filter:brightness(.97)}}
+@media(max-width:760px){
+  .contest-review .cr-split{grid-template-columns:minmax(0,1fr);gap:14px}
+  .contest-review .cr-queue{max-height:212px;overflow:auto}
+  .contest-review :is(input,select,textarea){font-size:16px}
+  .contest-review .cr-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .contest-review button{padding-inline:9px}
+}
+@media(max-width:500px){.contest-review fieldset{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ .contest-review header{position:relative}
+ .contest-review header>button{position:absolute;top:0;right:0;min-height:38px;padding:0 9px}
+ .contest-review header h1{padding-right:82px;font-size:24px!important;line-height:38px}
+ .contest-review header p{margin-bottom:0}
+ .contest-review .cr-tabs{margin:14px 0 12px}
+ .contest-review .cr-queue>button{padding:9px 11px}
+}

@@ -32,11 +32,16 @@ function identity(row){
   return title;
 }
 function sameEdition(a,b){
-  if(!a.start || !b.start || (a.country && b.country && a.country!==b.country) || a.region!==b.region)return false;
+  if((a.country && b.country && a.country!==b.country) || a.region!==b.region)return false;
+  if(!a.start || !b.start)return !!a.deadline && a.deadline===b.deadline && (!a.end||!b.end||a.end===b.end);
   if(a.start===b.start)return true;
   // Some online calendars shift midnight into the previous day. Require a matching end as well.
   return a.mode==='online' && b.mode==='online' && !!a.end && a.end===b.end &&
     Math.abs(Date.parse(a.start)-Date.parse(b.start))===86400000;
+}
+export function sameCompetition(a,b){
+  const key=identity(a);
+  return !!key && key===identity(b) && sameEdition(a,b);
 }
 function richness(item){
   return (item.deadline?4:0)+(item.entry?2:0)+(item.teamMin?1:0);

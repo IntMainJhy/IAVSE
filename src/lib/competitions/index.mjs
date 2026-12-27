@@ -1,6 +1,9 @@
 import {db,transaction} from '../db.mjs';
+import {approvedSubmissions,submissionSource} from './submission-store.mjs';
 import {chinaSources} from './china.mjs';
 import {globalSources} from './global.mjs';
+import {domesticSources,domesticHosts} from './domestic.mjs';
+import {hackathonSources,hackathonHosts} from './hackathons.mjs';
 import {extraSources,extraHosts} from './extra.mjs';
 import extraSeeds from './extra-seed.json' with {type:'json'};
 import china from './china-seed.json' with {type:'json'};
@@ -9,10 +12,10 @@ import {combineSource,mergeRecords, normalizeRecord} from './records.mjs';
 import {todayInChina} from './model.mjs';
 import {ensureTable,refreshHours,createFeedReader,syncFeeds} from './sync.mjs';
 
-export const sources=[...chinaSources,...globalSources,...extraSources];
+export const sources=[...chinaSources,...globalSources,...extraSources,...domesticSources,...hackathonSources];
 const seeds=[...china,...globalEvents,...extraSeeds].map(record=>normalizeRecord(record,record.sourceId)).filter(Boolean);
 const feeds=createFeedReader([
-  ...extraHosts,'aieventnow.com','hackalendar.com','hackathons.hackclub.com','codeforces.com','atcoder.jp',
+  ...domesticHosts,...hackathonHosts,...extraHosts,'aieventnow.com','hackalendar.com','hackathons.hackclub.com','codeforces.com','atcoder.jp',
   'rss.csdn.net','www.mcm.edu.cn','iccpc.cn','www.ccf.org.cn','ac.nowcoder.com',
 ]);
 export async function syncCompetitions(options={}) {
@@ -58,6 +61,11 @@ export function readCompetitions() {
     batches.push(current);
     return {id,name,url,auto:!!load,updated:row?.updated||0,failed:row?.failed===1,count:0};
   });
+  const submissions=approvedSubmissions(connection);
+  if(submissions.length){
+    directory.push({...submissionSource,auto:false,updated:0,failed:false,count:0});
+    batches.push(submissions);
+  }
   const items=resolveAliases(connection,mergeRecords(batches,today));
   for(const source of directory)source.count=items.filter(row=>row.sourceId===source.id||row.alsoVia?.includes(source.id)).length;
   return {today,hours:process.env.COMPETITION_SYNC==='off'?0:refreshHours(),sources:directory,items};

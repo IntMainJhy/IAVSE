@@ -46,9 +46,13 @@ async function catalogResponse(req) {
 async function body(req,max=2200000){try{requireValue((req.headers.get('content-type')||'').split(';')[0].trim()==='application/json','请使用JSON请求',415);const value=JSON.parse((await readLimited(req,max)).toString());requireValue(value&&typeof value==='object'&&!Array.isArray(value),'请求格式无效');return value}catch(error){if(error instanceof HttpError)throw error;throw new HttpError(400,'请求格式无效')}}
 export async function handle(req){try{const url=new URL(req.url),p=url.pathname.split('/').filter(Boolean).slice(1),method=req.method,apiPath='/api/'+p.join('/');requireValue(apiAllowed(apiPath),'接口不存在',404);requireValue(registrationEnabled()||apiPath!=='/api/community/register','注册暂未开放',403);if(!registrationEnabled()&&p[0]==='auth'&&p[1]==='email'&&method==='POST'){const preview=req.clone();const input=await body(preview,8192);requireValue(input.purpose!=='register','注册暂未开放',403);}const principal=currentUser(req);if(principal?.experience)requireValue(!/^\/api\/(?:auth\/email\/(?:request|bind|reset)|community\/account|spaces\/keys)(?:\/|$)/.test(apiPath),'体验账号暂不支持此操作',403);if(p[0]==='connect'){requireValue(method==='POST','请使用POST调用工具接口',405);return json(await connectApi(req,await body(req,2200000)))}if(method!=='GET')origin(req);
  if(p[0]==='competitions'){
-  requireValue(p.length===2&&['subscriptions','teams'].includes(p[1]),'接口不存在',404);
+  requireValue(p.length===2&&['subscriptions','teams','submissions'].includes(p[1]),'接口不存在',404);
   requireValue(method==='GET'||method==='POST','请求方式无效',405);
   const input=method==='POST'?await body(req,8192):{};
+  if(p[1]==='submissions'){
+    const {submissionApi}=await import('./competitions/submissions.mjs');
+    return json(await submissionApi(req,method,input));
+  }
   const api=p[1]==='teams'?(await import('./competitions/teams.mjs')).teamApi:(await import('./competitions/subscriptions.mjs')).subscriptionApi;
   return json(api(req,method,input,url));
  }
@@ -75,6 +79,12 @@ export async function handle(req){try{const url=new URL(req.url),p=url.pathname.
  if(p[0]==='analytics'&&method==='POST'){const result=track(req,await body(req));return json({ok:true},200,result.cookie?{'Set-Cookie':result.cookie}:{})}
  admin(req);
  const actor=currentUser(req);
+ if(apiPath==='/api/admin/competitions'){
+  const {reviewQueue,reviewSubmission}=await import('./competitions/submissions.mjs');
+  if(method==='GET')return json(reviewQueue(url.searchParams));
+  if(method==='POST')return json(reviewSubmission(actor,await body(req,8192)));
+  throw new HttpError(405,'请使用 GET 或 POST');
+ }
  if(p.length===2&&p[0]==='admin'&&p[1]==='discovery'){if(method==='GET')return json(discoveryQueue(url.searchParams));if(method==='POST')return json(await discoveryAction(actor,await body(req,240000)));throw new HttpError(405,'请使用 GET 或 POST')}
 
  if(p.length===3&&p[0]==='admin'&&p[1]==='resume'&&method==='POST'){const input=await body(req,650000);if(p[2]==='import')return json(await importResumeFile(input.fileId,actor));if(p[2]==='parse')return json(parseResume(input.text));throw new HttpError(404,'接口不存在')}

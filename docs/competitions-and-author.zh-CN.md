@@ -25,6 +25,15 @@
 - 每次只由一个进程认领同一来源。自动任务使用固定 HTTPS 域名、超时、体积及并发限制。临时连接中断最多重试一次，失败时保留上次成功快照。合法的空公告订阅可清空上次公告，异常空结果不会覆盖可用数据。
 - 访客请求只读取 SQLite 中的快照及随站点提供的精选数据。点击标题下的来源按钮可核对来源入口、最近更新时间和失败状态。新快照在下一次加载时可见。
 
+### 赛事投稿与审核
+
+1. 进入 `/competitions?view=submit`，粘贴主办方的公开 HTTPS 赛事详情链接即可。投稿沿用站点的公开功能开关和社区暂停设置。访客无需注册，已登录的投稿人可看最近 20 条记录并收到处理结果。
+2. 系统先比对原始链接，再根据页面的结构化数据、标题、正文、明确标注的日期和活动地点提取字段。重定向后的地址、赛事别名和同名同地同赛期的活动会再次查重。已收录的项目可直接打开，待审的项目不会重复入队。能安全读取但无法解析的动态页面会送人工补全。受限、非网页或访问失败的链接不会入队。
+3. 管理员进入「更多管理 → 赛事投稿审核」或 `/admin/competitions`。核对主办方公告，可修正标题、赛事分类、地点、形式、赛期、报名时间和简介，原链接不可替换。至少需核实开赛日或报名截止日。点击「通过并收录」后，下次加载公开日历即可看到，来源可筛选「用户投稿」。无需等待每日采集。
+4. 审核时若自动采集已收录同一比赛，系统会提示冲突并阻止重复通过。拒绝和下架须填写原因。下架只移除这条投稿，其他来源仍可能独立收录此赛事。审核记录保存在管理日志中。未通过审核的内容不会进入订阅提醒、组队或公共目录。
+
+投稿提取仅访问公开 HTTPS 页面，限制请求频率，逐跳校验域名和实际目标 IP，限制请求时间、页面类型和大小。默认 `COMPETITION_DNS=system` 使用系统解析。如果本机代理仅返回保留地址，可在公开站进程显式设置 `COMPETITION_DNS=cloudflare`，使用 [Cloudflare DNS over HTTPS](https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/make-api-requests/dns-json/) 解析投稿域名。该服务会收到域名，不会收到投稿路径、参数或账号信息。切换解析器不会放宽公网地址限制。
+
 ### 账号订阅和组队
 
 登录后在「我的订阅」选择地区、城市、比赛类型、参赛形式，或为一场赛事设置提醒。订阅筛选条件时仅保存这些字段，搜索词、日历日期、来源和收藏状态不参与匹配。新收录的符合条件的赛事也会被检查。可以编辑、暂停或删除规则。
@@ -40,5 +49,7 @@
 [AtomGit 代码君](https://blog.csdn.net/csdn_codechina)使用其[公开 RSS](https://rss.csdn.net/csdn_codechina/rss/map)中可识别的赛事公告。订阅有条目上限，不能覆盖所有活动。[AtomGit 大赛](https://competitions.atomgit.com/competition)保留官网直达和人工核实的精选条目，不直接采集受限站点。蓝桥杯和部分 Luma 活动使用人工核实的条目。
 
 [雨凝算法竞赛信息站](https://www.rainng.com/alg-contest-info/)补充洛谷和力扣赛程（数据来源http://algcontest.rainng.com/）。[黑客松.com](https://xn--ubtw9y6z8b.com/llms.txt)、[湾区 AI 日历](https://wqai.ltd/kb/)和 [Find Events](https://findevents.here/zh/subscribe) 补充国内、线上和国际赛事。不同来源的同场活动按链接、名称、地点与赛期合并，并保留已有链接标识。各来源的单独数量可能重叠。来源有收录范围和时效限制，不保证全网覆盖。
+
+[Contest DDL](https://nemoyuzx-byte.github.io/contest-ddl/) 补充高校工科竞赛，报名提醒仅采用独立的报名截止字段。[全球校园人工智能算法精英大赛](https://www.aicomp.cn/)和 [NSCSCC 龙芯杯](https://www.nscscc.com/)使用官方通知。黑客松新增 [FindHackathon 找黑客松](https://hackathon.thenight-watch.com/hackathons) 的公开样本、[GTM Hackathons](https://gtmhackathons.com/) 线上活动和 [hackathonmaxxing.com](https://www.hackathonmaxxing.com/) 的中国、新加坡地区公开赛历。未提供明确报名截止的活动不会以作品提交日期触发提醒。
 
 适配器、精选数据和规范化逻辑在 `src/lib/competitions/`。新增来源时请核对其使用要求和署名，添加来源定义、读取域名和解析样例，执行 `node --test test/competition*.test.mjs`。请勿提交本地数据库或抓取的完整原文。
