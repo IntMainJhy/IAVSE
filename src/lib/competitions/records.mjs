@@ -46,23 +46,31 @@ export function sameCompetition(a,b){
 function richness(item){
   return (item.deadline?4:0)+(item.entry?2:0)+(item.teamMin?1:0);
 }
+function platformEventKey(link){
+  const match=/^(https:\/\/(?:modelscope\.cn\/events|tianchi\.aliyun\.com\/competition\/entrance)\/\d+)(?:\/introduction)?\/?$/.exec(link||'');
+  return match?.[1];
+}
 export function mergeRecords(groups,today) {
-  const seen=new Map(),byTitle=new Map(),out=[];
+  const seen=new Map(),byTitle=new Map(),byPlatform=new Map(),out=[];
   for (const row of groups.flat()) {
     const key=identity(row)||row.id;
     const matches=byTitle.get(key)||[];
     const existing=seen.get(row.id);
     if(existing && existing.sourceId===row.sourceId)continue;
-    const match=existing || matches.find(item=>sameEdition(item,row));
+    const platformKeys=[platformEventKey(row.url),platformEventKey(row.entry)].filter(Boolean);
+    const platformMatch=platformKeys.map(key=>byPlatform.get(key)).find(Boolean);
+    const match=existing || platformMatch || matches.find(item=>sameEdition(item,row));
     if(!match){
       const item={...row};
       matches.push(item);
       byTitle.set(key,matches);
       seen.set(row.id,item);
+      for(const p of platformKeys)byPlatform.set(p,item);
       out.push(item);
       continue;
     }
     seen.set(row.id,match);
+    for(const p of platformKeys)byPlatform.set(p,match);
     const previous={...match};
     if(richness(row)>richness(match))Object.assign(match,row);
     // Improve the listing without changing the id used by existing reminders, bookmarks and teams.

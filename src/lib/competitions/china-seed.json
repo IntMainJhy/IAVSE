@@ -24,6 +24,22 @@
     "summary": "昇腾社区与 AtomGit 发起的大模型推理优化赛，在统一算力和负载下比较吞吐率。最终提交于 2026 年 12 月 18 日截止。"
   },
   {
+    "sourceId": "atomgit",
+    "title": "魔擎社区「激励需求」UCM 模型周挑战赛",
+    "url": "https://competitions.atomgit.com/competition/2130637388415569922/intro",
+    "kind": "platform", "country": "中国", "region": "", "mode": "online",
+    "start": "", "end": "2026-12-20", "deadline": "", "isArchive": true,
+    "summary": "魔擎社区和 AtomGit 联合发起，围绕主流模型的 KV Cache 外存卸载设立开源赛题。"
+  },
+  {
+    "sourceId": "atomgit",
+    "title": "2026 开源鸿蒙大学生创新大赛",
+    "url": "https://competitions.atomgit.com/competition/2074791206352715777/intro",
+    "kind": "national", "country": "中国", "region": "南京", "mode": "hybrid",
+    "start": "2026-11-27", "end": "2026-11-27", "deadline": "", "isArchive": true,
+    "summary": "开源鸿蒙项目群技术指导委员会主办，AtomGit 承办。全国总决赛在南京举行。"
+  },
+  {
     "sourceId": "lanqiao",
     "title": "第十八届蓝桥杯全国大学生软件和信息技术大赛·视觉艺术设计赛",
     "url": "https://design.lanqiao.cn/news-detail/3090",

@@ -2,7 +2,7 @@ import {test,beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
 import {Readable} from 'node:stream';
 import {EventEmitter} from 'node:events';
-import {createCompetitionExtractor,parseCompetitionPage,submissionUrl} from '../src/lib/competitions/extract.mjs';
+import {createCompetitionExtractor,createDeadlineExtractor,parseCompetitionPage,parseRegistrationDeadline,submissionUrl} from '../src/lib/competitions/extract.mjs';
 import {HttpError} from '../src/lib/content.mjs';
 
 const url='https://events.example.org/contest/';
@@ -139,5 +139,67 @@ test('opt-in DNS only sends the hostname, validates every A record and never fol
     if(mode==='ok')assert.equal((await extract(url+'?event=42')).kind,'programming');
     else await assert.rejects(extract(url),status(mode==='redirect'?502:400));
     assert.equal(calls,mode==='ok'?2:1);
+  }
+});
+
+const edition={title:'Aurora Hackathon 2027',start:'2027-01-11',end:'2027-01-17'};
+const official=(text,title=edition.title)=>'<h1>'+title+'</h1><main>'+text+'</main>';
+const proof=text=>parseRegistrationDeadline(official(text),url,edition);
+
+test('automatic deadlines keep the explicit registration evidence, not a later submission date',()=>{
+  const samples=[
+    ['报名截止时间：2027年1月4日 24:00','2027-01-04'],
+    ['報名截止日期：2027-01-04','2027-01-04'],
+    ['2027 年 1 月 4 日 报名截止','2027-01-04'],
+    ['报名时间：即日起至2027年1月4日','2027-01-04'],
+    ['报名 2026.12.12 – 2027.01.04','2027-01-04'],
+    ['报名时间 2026年12月28日至1月4日','2027-01-04'],
+    ['Registration closes on January 4th, 2027','2027-01-04'],
+    ['Application deadline: 4 Jan 2027','2027-01-04'],
+    ['Register by 2027-01-06','2027-01-06'],
+    ['Registration period: December 9, 2026 to January 5, 2027','2027-01-05']
+  ];
+  for(const [evidence,deadline] of samples)assert.deepEqual(proof('<p>'+evidence+'</p><p>比赛时间 2027-01-11 – 01-17</p><p>提交截止 2027-01-15</p>'),
+    {deadline,evidence,url},evidence);
+  const page=official('<dl><dt>报名</dt><dd>2026.12.12 – 2027.01.04</dd><dt>比赛</dt><dd>2027.01.11 – 01.17</dd></dl>','Aurora 线上黑客松');
+  assert.equal(parseRegistrationDeadline(page,url,{...edition,title:'Aurora'}).deadline,'2027-01-04');
+});
+
+test('registration auto-fill abstains on unrelated, hidden, rolling, ambiguous and historical information',()=>{
+  for(const text of [
+    '作品提交截止：2027-01-04','2027年1月4日 建立團隊及提交方案截止日期','Submission deadline: January 4, 2027',
+    '报名开放 2027-01-04','报名截止 2027-02-29','报名截止 2026-01-01','报名截止 2027-01-18',
+    '报名截止 1 月 4 日','Rolling applications. Register by 2027-01-06','报名截止 2027-01-04，额满即止',
+    '志愿者报名截止 2027-01-04','报名截止 2027-01-04；报名截止 2027-01-05','上届报名截止 2027-01-04',
+    '<p hidden>报名截止 2027-01-04</p>','<script>报名截止 2027-01-04</script>','<aside>报名截止 2027-01-04</aside>',
+    '比赛时间 2027-02-11 报名截止 2027-01-04'
+  ])assert.equal(proof(text),null,text);
+  for(const heading of ['Aurora Hackathon 2026','Different 2027','Aurora Hackathon 2027 赛事列表','Aurora Hackathon 2027 Winners']){
+    assert.equal(parseRegistrationDeadline(official('报名截止 2027-01-04',heading),url,edition),null);
+  }
+  assert.equal(parseRegistrationDeadline(official('报名截止 2026-10-04','Aurora'),url,{...edition,title:'Aurora'}),null);
+  assert.equal(parseRegistrationDeadline(official('报名截止 2027-01-04','Aurora'),url,{...edition,title:'Aurora'}).deadline,'2027-01-04');
+  assert.equal(proof('<article>2027-01-10</article><article>2027-01-11 报名截止 2027-01-04</article>'),null);
+  const twoEvents=JSON.stringify([{'@type':'Event',name:edition.title},{'@type':'Event',name:'Other'}]);
+  assert.equal(proof('<script type="application/ld+json">'+twoEvents+'</script>报名截止 2027-01-04'),null);
+});
+
+test('one same-origin schedule subpage is allowed with independently checked DNS, title and dates',async()=>{
+  for(const mode of ['ok','private','redirect','other','nested','offsite']){
+    const requests=[];
+    let resolutions=0;
+    const inspect=createDeadlineExtractor({
+      resolve:async()=>[{address:++resolutions===2&&mode==='private'?'127.0.0.1':'1.1.1.1'}],
+      request:transport(options=>{
+        requests.push(options.path);
+        if(requests.length===1)return response(official('<nav><a href="'+(mode==='offsite'?'https://other.example.org':'')+'/keydates">重要日期</a></nav>'));
+        if(mode==='redirect')return response('',{location:'https://other.example.org/redirect'},302);
+        return response(official(mode==='nested'?'<a href="/dates-2">Key dates</a>':'报名截止 2027-01-04',mode==='other'?'Other 2027':edition.title));
+      })
+    });
+    if(['private','redirect'].includes(mode))await assert.rejects(inspect(url,edition),status(400));
+    else if(mode==='ok')assert.deepEqual(await inspect(url,edition),{deadline:'2027-01-04',evidence:'报名截止 2027-01-04',url:'https://events.example.org/keydates'});
+    else assert.equal(await inspect(url,edition),null);
+    assert.equal(requests.length,['offsite','private'].includes(mode)?1:2);
   }
 });

@@ -9,7 +9,7 @@ import type {readCompetitions} from '@/lib/competitions/index.mjs';
 
 type Section='calendar'|'teams'|'subscriptions'|'submit';
 type Snapshot=ReturnType<typeof readCompetitions>;
-type Entry={id:string;title:string;kind:string;sourceId:string;url:string;country:string;region:string;mode:string;start:string;end:string;deadline:string;summary:string;entry?:string;aliases?:string[];alsoVia?:string[];keywords?:string;teamMin?:number;teamMax?:number;isArchive?:boolean};
+type Entry={id:string;title:string;kind:string;sourceId:string;url:string;country:string;region:string;mode:string;start:string;end:string;deadline:string;summary:string;deadlineUrl?:string;entry?:string;aliases?:string[];alsoVia?:string[];keywords?:string;teamMin?:number;teamMax?:number;isArchive?:boolean};
 type Say=(zh:string,en:string,ja:string)=>string;
 const defaults={kind:'',area:'',country:'',city:'',mode:'',source:'',status:'',q:'',day:'',saved:''};
 const bookmarkKey='iavse.competitions.v1';
@@ -292,6 +292,7 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
           {selected.summary&&<p>{selected.summary}</p>}
           <dl>
             {[ [say('比赛日期','Dates','開催日'),schedule(selected)], [say('报名截止','Apply by','応募締切'),selected.deadline?dayLabel(selected.deadline):''], [say('地区与形式','Where','地域・形式'),[place(selected),modes[selected.mode]].filter(Boolean).join(' · ')] ].map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value||say('以赛事公告为准','Check the event page','公式情報を確認')}</dd></div>)}
+            {selected.deadlineUrl&&<div><dt>{say('报名日期依据','Deadline source','締切日の出典')}</dt><dd><a href={selected.deadlineUrl} target="_blank" rel="noopener noreferrer">{say('查看官方说明','Official notice','公式案内')}<ArrowUpRight size={15}/></a></dd></div>}
             {selected.teamMin&&<div><dt>{say('每队人数','Team size','チーム人数')}</dt><dd>{selected.teamMin}–{selected.teamMax}</dd></div>}
             <div><dt>{say('收录来源','Via','出典')}</dt><dd><a href={detailsSource.id==='community'?selected.url:detailsSource.url} target="_blank" rel="noopener noreferrer">{detailsSource.name}<ArrowUpRight size={15}/></a></dd></div>
           </dl>

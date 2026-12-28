@@ -2,6 +2,9 @@ import {db,transaction} from '../db.mjs';
 import {approvedSubmissions,submissionSource} from './submission-store.mjs';
 import {chinaSources} from './china.mjs';
 import {globalSources} from './global.mjs';
+import {applyCheckedDeadlines,syncDeadlines} from './deadlines.mjs';
+import {chinaHackathonSources,chinaHackathonHosts} from './china-hackathons.mjs';
+import {campusSources,campusHosts} from './campus.mjs';
 import {domesticSources,domesticHosts} from './domestic.mjs';
 import {hackathonSources,hackathonHosts} from './hackathons.mjs';
 import {extraSources,extraHosts} from './extra.mjs';
@@ -12,10 +15,10 @@ import {combineSource,mergeRecords, normalizeRecord} from './records.mjs';
 import {todayInChina} from './model.mjs';
 import {ensureTable,refreshHours,createFeedReader,syncFeeds} from './sync.mjs';
 
-export const sources=[...chinaSources,...globalSources,...extraSources,...domesticSources,...hackathonSources];
+export const sources=[...chinaSources,...globalSources,...extraSources,...domesticSources,...hackathonSources,...campusSources,...chinaHackathonSources];
 const seeds=[...china,...globalEvents,...extraSeeds].map(record=>normalizeRecord(record,record.sourceId)).filter(Boolean);
 const feeds=createFeedReader([
-  ...domesticHosts,...hackathonHosts,...extraHosts,'aieventnow.com','hackalendar.com','hackathons.hackclub.com','codeforces.com','atcoder.jp',
+  ...chinaHackathonHosts,...campusHosts,...domesticHosts,...hackathonHosts,...extraHosts,'aieventnow.com','hackalendar.com','hackathons.hackclub.com','codeforces.com','atcoder.jp',
   'rss.csdn.net','www.mcm.edu.cn','iccpc.cn','www.ccf.org.cn','ac.nowcoder.com',
 ]);
 export async function syncCompetitions(options={}) {
@@ -49,7 +52,7 @@ export function resolveAliases(connection,items){
   return items;
 }
 
-export function readCompetitions() {
+export function readCompetitions({officialDeadlines=true}={}) {
   const connection=db();
   ensureTable(connection);
   const cache=new Map(connection.prepare('SELECT * FROM competition_cache').all().map(row=>[row.source,row]));
@@ -66,9 +69,16 @@ export function readCompetitions() {
     directory.push({...submissionSource,auto:false,updated:0,failed:false,count:0});
     batches.push(submissions);
   }
-  const items=resolveAliases(connection,mergeRecords(batches,today));
+  const merged=resolveAliases(connection,mergeRecords(batches,today));
+  const items=officialDeadlines?applyCheckedDeadlines(connection,merged):merged;
   for(const source of directory)source.count=items.filter(row=>row.sourceId===source.id||row.alsoVia?.includes(source.id)).length;
   return {today,hours:process.env.COMPETITION_SYNC==='off'?0:refreshHours(),sources:directory,items};
+}
+
+export async function checkOfficialDeadlines(){
+  if(process.env.COMPETITION_SYNC==='off'||process.env.COMPETITION_DEADLINE_CHECK==='off')return null;
+  const {extractRegistrationDeadline}=await import('./extract.mjs');
+  return syncDeadlines(db(),readCompetitions({officialDeadlines:false}).items,extractRegistrationDeadline);
 }
 
 export async function checkReminders(now=new Date()){
@@ -82,6 +92,10 @@ export function startCompetitionClock(){
       const results=process.env.COMPETITION_SYNC==='off'?[]:await syncCompetitions();
       if(results.length)console.info('[competitions]',JSON.stringify(results));
     }catch{console.warn('[competitions] Unable to update the competition cache')}
+    try {
+      const checked=await checkOfficialDeadlines();
+      if(checked?.checked)console.info('[competition-deadlines]',JSON.stringify(checked));
+    }catch{console.warn('[competitions] Unable to refresh official registration deadlines')}
     // A skipped refresh or an unavailable upstream must not suppress due notifications.
     try {
       const sent=await checkReminders();

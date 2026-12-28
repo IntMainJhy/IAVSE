@@ -25,6 +25,12 @@
 - 每次只由一个进程认领同一来源。自动任务使用固定 HTTPS 域名、超时、体积及并发限制。临时连接中断最多重试一次，失败时保留上次成功快照。合法的空公告订阅可清空上次公告，异常空结果不会覆盖可用数据。
 - 访客请求只读取 SQLite 中的快照及随站点提供的精选数据。点击标题下的来源按钮可核对来源入口、最近更新时间和失败状态。新快照在下一次加载时可见。
 
+### 从官网补全报名截止
+
+生产公开站和手动同步命令会检查缺少报名日期、尚未归档的赛事，优先处理国内黑客松、高校和平台竞赛。每轮最多检查 32 场，同一域名同时只处理一场。详情页的「报名日期依据」可打开用于核实的页面。补出的日期进入日历筛选、日历导出和报名提醒。
+
+系统需要在同一届赛事的公开详情中找到明确的报名截止或报名区间。若详情只有一条明确的同站日程链接，可再核对这一页。存在冲突、仅公告投稿日期、滚动报名、页面不可读或缺少同届证据时，日期保持为空。已有源日期优先。成功的结果一天后复查。短时网络失败可继续使用近期核实结果，超过三天的活跃赛事结果会过期。官网读取沿用下文的公网校验和 `COMPETITION_DNS` 配置。可用 `COMPETITION_DEADLINE_CHECK=off` 暂停新检查。
+
 ### 赛事投稿与审核
 
 1. 进入 `/competitions?view=submit`，粘贴主办方的公开 HTTPS 赛事详情链接即可。投稿沿用站点的公开功能开关和社区暂停设置。访客无需注册，已登录的投稿人可看最近 20 条记录并收到处理结果。
@@ -51,5 +57,7 @@
 [雨凝算法竞赛信息站](https://www.rainng.com/alg-contest-info/)补充洛谷和力扣赛程（数据来源http://algcontest.rainng.com/）。[黑客松.com](https://xn--ubtw9y6z8b.com/llms.txt)、[湾区 AI 日历](https://wqai.ltd/kb/)和 [Find Events](https://findevents.here/zh/subscribe) 补充国内、线上和国际赛事。不同来源的同场活动按链接、名称、地点与赛期合并，并保留已有链接标识。各来源的单独数量可能重叠。来源有收录范围和时效限制，不保证全网覆盖。
 
 [Contest DDL](https://nemoyuzx-byte.github.io/contest-ddl/) 补充高校工科竞赛，报名提醒仅采用独立的报名截止字段。[全球校园人工智能算法精英大赛](https://www.aicomp.cn/)和 [NSCSCC 龙芯杯](https://www.nscscc.com/)使用官方通知。黑客松新增 [FindHackathon 找黑客松](https://hackathon.thenight-watch.com/hackathons) 的公开样本、[GTM Hackathons](https://gtmhackathons.com/) 线上活动和 [hackathonmaxxing.com](https://www.hackathonmaxxing.com/) 的中国、新加坡地区公开赛历。未提供明确报名截止的活动不会以作品提交日期触发提醒。
+
+高校通知补充自[大连理工大学软件学院](https://ss.dlut.edu.cn/rcpy/cxsj/hdtz.htm)、[中国药科大学](https://vr.cpu.edu.cn/xkjs/list.htm)、[中北大学创新创业学院](https://cxcy.nuc.edu.cn/jstz.htm)与[黄山学院创新创业教育学院](https://cxcy.hsu.edu.cn/tzgg/list.htm)。校内截止日期只用于对应学校的条目。[魔搭社区](https://modelscope.cn/events)公布平台报名日期，[MakeDot AI 赛事雷达](https://makedot.aicreatehome.com/aicompradar/)补充国内黑客松与 AI 赛事。
 
 适配器、精选数据和规范化逻辑在 `src/lib/competitions/`。新增来源时请核对其使用要求和署名，添加来源定义、读取域名和解析样例，执行 `node --test test/competition*.test.mjs`。请勿提交本地数据库或抓取的完整原文。

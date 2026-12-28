@@ -37,3 +37,17 @@ test('do not merge different cities, editions or country tracks, and ignore untr
  assert.ok(rows.every(row=>!row.entry));
  assert.equal(mergeRecords([[detailed],rows],'2026-12-26').length,5);
 });
+
+test('direct registration and organizer pages for the same platform event merge',()=>{
+  const thirdParty=normalizeRecord({title:'某大学生黑客松',url:'https://events.example.org/final',
+    entry:'https://modelscope.cn/events/451',kind:'hackathon',deadline:'2027-01-04'},'aggregator');
+  const official=normalizeRecord({title:'不同格式标题',url:'https://modelscope.cn/events/451/',
+    kind:'platform'},'modelscope');
+  const other=normalizeRecord({title:'另一场活动',url:'https://modelscope.cn/events/452',
+    kind:'platform'},'modelscope');
+  const rows=mergeRecords([[thirdParty],[official,other]],'2027-01-01');
+  assert.equal(rows.length,2);
+  const merged=rows.find(row=>row.id===thirdParty.id);
+  assert.equal(merged.deadline,'2027-01-04');
+  assert.deepEqual(merged.alsoVia,['modelscope']);
+});

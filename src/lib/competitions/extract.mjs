@@ -99,14 +99,15 @@ async function cloudflare(host,request,signal){
   return rows.map(row=>({address:row.data}));
 }
 
-export function createCompetitionExtractor({resolve=lookup,request=get,timeout=15000}={}) {
-  return async input=>{
-    let current=submissionUrl(input);
+function createPageReader({resolve=lookup,request=get,timeout=15000}={}) {
+  return async (input,visit)=>{
     const signal=AbortSignal.timeout(timeout);
     const abort=new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}));
-    try {
+    async function read(link,origin=''){
+      let current=submissionUrl(link);
       for(let redirects=0;redirects<=3;redirects++) {
         const url=new URL(current);
+        requireValue(!origin||url.origin===origin,badLink);
         const answers=await Promise.race([abort,process.env.COMPETITION_DNS==='cloudflare'?
           cloudflare(url.hostname,request,signal):resolve(url.hostname,{all:true})]);
         requireValue(answers.length,inaccessible,502);
@@ -127,15 +128,23 @@ export function createCompetitionExtractor({resolve=lookup,request=get,timeout=1
         }
         if(res.statusCode!==200){res.destroy();throw new HttpError(502,inaccessible)}
         const html=await readBody(res,maxBytes,/^(?:text\/html|application\/xhtml\+xml)\s*(?:;|$)/i);
-        return parseCompetitionPage(html,current);
+        return {html,url:current};
       }
       throw new HttpError(502,'页面跳转次数过多，请直接提交赛事详情链接。');
+    }
+    try {
+      const page=await read(input);
+      return await visit(page,link=>read(link,new URL(page.url).origin));
     }catch(error){
       if(signal.aborted)throw new HttpError(504,'访问赛事页面超时，请稍后重试。');
       if(error instanceof HttpError)throw error;
       throw new HttpError(502,inaccessible);
     }
   };
+}
+export function createCompetitionExtractor(options) {
+  const read=createPageReader(options);
+  return input=>read(input,({html,url})=>parseCompetitionPage(html,url));
 }
 export const extractCompetition=createCompetitionExtractor();
 
@@ -178,6 +187,7 @@ function dates(text) {
 }
 
 function structured(scripts){
+  const events=[];
   for(const script of scripts){
     const raw=DomUtils.textContent(script);
     if(raw.length>256000)continue;
@@ -187,12 +197,15 @@ function structured(scripts){
     for(let i=0;i<queue.length&&i<300;i++){
       const item=queue[i];
       if(!item||typeof item!=='object')continue;
-      if([item['@type']].flat().some(type=>typeof type==='string'&&/(?:Event|Hackathon|Competition)$/i.test(type)))return item;
+      if([item['@type']].flat().some(type=>typeof type==='string'&&/(?:Event|Hackathon|Competition)$/i.test(type))){
+        events.push(item);
+        if(events.length>1)return events;
+      }
       for(const key of ['@graph','mainEntity','itemListElement','item'])if(item[key])queue.push(item[key]);
       if(Array.isArray(item))queue.push(...item.slice(0,100));
     }
   }
-  return {};
+  return events;
 }
 
 function locationInfo(event,meta,text) {
@@ -219,7 +232,7 @@ function locationInfo(event,meta,text) {
   return {country,region,mode};
 }
 
-export function parseCompetitionPage(html,input) {
+function pageInfo(html,input,strict=false) {
   const url=submissionUrl(input);
   requireValue(html.length<=maxBytes&&(html.match(/</g)||[]).length<=60000,unsupported,422);
   const doc=parseDocument(html);
@@ -229,21 +242,38 @@ export function parseCompetitionPage(html,input) {
     const key=clean(a.property||a.name||a.itemprop).toLowerCase();
     if(key&&a.content)meta.set(key,clean(a.content));
   }
-  const event=structured(tags('script').filter(node=>/^application\/ld\+json/i.test(node.attribs.type)));
+  const events=structured(tags('script').filter(node=>/^application\/ld\+json/i.test(node.attribs.type)));
+  const event=events[0]||{};
+  const scheduleLink=strict?keyDatesLink(tags('a'),url):'';
+  const articles=strict?tags('article'):[];
+  // Detail pages often use one article per track. Only multiple independently
+  // dated article cards are evidence of a list.
+  const list=articles.length>1&&articles.filter(node=>
+    /20\d\d\s*[-./年]\s*\d/.test(DomUtils.textContent(node))).length>1;
   for(const name of ['script','style','noscript','template','nav','footer','svg'])for(const el of tags(name))DomUtils.removeElement(el);
   const textOf=name=>{const node=tags(name)[0];return node?clean(DomUtils.textContent(node)):''};
-  const title=(clean(event.name)||meta.get('og:title')||textOf('h1')||meta.get('twitter:title')||textOf('title')).slice(0,175);
+  const titles=[clean(event.name),meta.get('og:title'),textOf('h1'),meta.get('twitter:title'),textOf('title')].filter(Boolean).map(s=>s.slice(0,175));
+  const title=titles[0]||'';
   const summary=plain(event.description||meta.get('og:description')||meta.get('description')||meta.get('twitter:description'));
   // Separate visual blocks without joining unrelated labels to dates or locations.
   const chunks=[];
   const stack=[tags('main')[0]||tags('body')[0]||doc];
   while(stack.length){
     const node=stack.pop();
+    if(strict&&node.attribs&&('hidden' in node.attribs||node.attribs['aria-hidden']==='true'||
+      /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test(node.attribs.style)||node.name==='aside'))continue;
+    if(['script','style','noscript','template','nav','footer','svg'].includes(node.name))continue;
     if(node.type==='text')chunks.push(node.data);
     if(/^(?:p|br|div|li|dt|dd|tr|th|td|section|h[1-6])$/.test(node.name))chunks.push('\n');
     if(node.children)for(let i=node.children.length-1;i>=0;i--)stack.push(node.children[i]);
   }
-  const text=[title,chunks.join(' ').slice(0,100000),summary].join('\n').normalize('NFKC');
+  const body=chunks.join(' ').slice(0,100000);
+  const text=[title,body,summary].join('\n').normalize('NFKC');
+  return {url,meta,event,events,titles,title,summary,body,text,scheduleLink,list};
+}
+
+export function parseCompetitionPage(html,input) {
+  const {url,meta,event,title,summary,text}=pageInfo(html,input);
   const schedule=dates(clean(text));
   const start=date(event.startDate)||date(meta.get('event:start_time'))||date(meta.get('startdate'))||schedule.start;
   const end=date(event.endDate)||date(meta.get('event:end_time'))||date(meta.get('enddate'))||schedule.end;
@@ -260,4 +290,145 @@ export function parseCompetitionPage(html,input) {
   const item=normalizeRecord({title,summary,url,kind,start,end:end>=start?end:'',deadline,...locationInfo(event,meta,text)},'submission');
   requireValue(item,'无法识别有效的赛事信息。',422);
   return Object.fromEntries(['title','url','kind','mode','country','region','start','end','deadline','summary'].map(key=>[key,item[key]]));
+}
+
+// Automated reminders need stronger proof than a draft going to a human reviewer.
+// Only visible registration text on a single edition's page qualifies.
+function keyDatesLink(anchors,url){
+  const links=new Set();
+  for(const node of anchors){
+    if(!/^(?:赛程(?:安排)?|賽程(?:安排)?|重要日期|活动日程|活動日程|比赛日程|赛事日程|关键日期|日程安排|key dates|important dates|(?:event |competition )?schedule|timeline)$/i.test(clean(DomUtils.textContent(node))))continue;
+    const href=node.attribs.href;
+    if(!href||href.startsWith('#')||!URL.canParse(href,url))continue;
+    const page=new URL(href,url);
+    if(page.origin!==new URL(url).origin)continue;
+    try{
+      const key=submissionUrl(page.href);
+      if(key!==url)links.add(key);
+    }catch{/* Ignore invalid links, never request them. */}
+  }
+  return links.size===1?[...links][0]:'';
+}
+
+const months=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const monthNumber=value=>months.indexOf(value.toLowerCase().slice(0,3))+1;
+const month='(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?';
+const monthFirst=new RegExp('^'+month+' (\\d{1,2})(?:st|nd|rd|th)?,? (20\\d\\d)(?!\\d)','i');
+const dayFirst=new RegExp('^(\\d{1,2})(?:st|nd|rd|th)? '+month+',? (20\\d\\d)(?!\\d)','i');
+const clock=/^(?:[ T](?:at )?\d{1,2}:\d\d(?::\d\d)?(?: ?[ap]m)?)/i;
+function literalDate(text){
+  const iso=/^(20\d\d) ?[年./-] ?(\d{1,2}) ?[月./-] ?(\d{1,2})(?!\d)(?: ?[日号])?/.exec(text);
+  const md=monthFirst.exec(text);
+  const dm=dayFirst.exec(text);
+  const match=iso||md||dm;
+  if(!match)return null;
+  const day=iso?makeDay(iso[1],iso[2],iso[3]):md?makeDay(md[3],monthNumber(md[1]),md[2]):makeDay(dm[3],monthNumber(dm[2]),dm[1]);
+  const time=clock.exec(text.slice(match[0].length))?.[0]||'';
+  return day?{day,length:match[0].length+time.length}:null;
+}
+
+function registrationDate(text,closing){
+  const first=literalDate(text);
+  if(!first)return null;
+  const between=/^ ?(?:至|到|through|to|[-–—~～]) ?/i.exec(text.slice(first.length));
+  if(!between)return closing?first:null;
+  const offset=first.length+between[0].length;
+  const tail=text.slice(offset);
+  let last=literalDate(tail);
+  if(!last){
+    const short=/^(?:(\d{1,2}) ?[月./-] ?)?(\d{1,2})(?![\d:])(?: ?日)?/.exec(tail);
+    if(!short)return null;
+    const [year,month]=first.day.split('-').map(Number);
+    const next=Number(short[1]||month);
+    const day=makeDay(year+Number(next<month),next,short[2]);
+    last={day,length:short[0].length+(clock.exec(tail.slice(short[0].length))?.[0].length||0)};
+  }
+  return last.day>=first.day?{day:last.day,length:offset+last.length}:null;
+}
+
+const signups=/(?:报名|報名|注册|註冊)(?:时间|時間|日期|阶段|階段|期间|期間|期限|起止时间)?(?:截止|截至|结束|結束)?(?:时间|時間|日期|日)?|截止(?:报名|報名)|\b(?:registrations?|applications?|sign[ -]?ups?)(?: (?:deadline|closes?|end(?:s)?|period|window|dates?|open(?:s)?))?\b|\b(?:apply|register|sign up) by\b/gi;
+const closingLabel=/截止|截至|结束|結束|deadline|close|ends?| by$/i;
+const wrongTarget=/提交|作品|投稿|收件|志愿者|志願者|观众|觀眾|早鸟|早鳥|候补|教练|上届|上屆|往届|往屆|去年|历年|歷年|往年|历史|歷史|withdraw|past |prior |previous |last year|early bird|volunteer|mentor|spectator|workshop|submissions?|waitlist/i;
+function registrationProof(body){
+  if(/滚动(?:开放|报名|申请)|滾動(?:開放|報名|申請)|长期开放|随到随报|[额額][满滿]|招满为止|rolling (?:admission|application|registration|basis)|until (?:full|capacity)|first come[, -]+first served/i.test(body))return false;
+  const lines=body.split(/[\n。；;]+/).map(clean).filter(Boolean);
+  const facts=new Map();
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+    for(const match of line.matchAll(signups)){
+      const before=line.slice(Math.max(0,match.index-55),match.index);
+      if(wrongTarget.test(before))continue;
+      const sample=(line.slice(match.index,match.index+120)+' '+(lines[i+1]||'').slice(0,100)).slice(0,120);
+      const tail=sample.slice(match[0].length);
+      const prefix=/^ ?[:：]? ?(?:(?:为|為|是|于|於|将于|將於|on|is|from|by|until|through|即日起至|即日起到|自|从|至) ?)?/i.exec(tail)[0];
+      const offset=match[0].length+prefix.length;
+      const closing=closingLabel.test(match[0])||/至|即日起到|by|until|through/i.test(prefix);
+      const stamp=registrationDate(sample.slice(offset),closing);
+      if(stamp){
+        const stop=offset+stamp.length;
+        const after=line.slice(match.index+stop);
+        if(/^(?: ?(?:公布|发布|公佈|公告|开放|開放|开始|開始|投稿|作品|提交|is announced|opens?))/i.test(after))continue;
+        facts.set(stamp.day,sample.slice(0,stop));
+      }else if(closing){
+        const previous=before.trim()||lines[i-1]||'';
+        const reverse=literalDate(previous);
+        if(reverse&&previous.length===reverse.length)facts.set(reverse.day,previous+' '+match[0]);
+      }
+    }
+  }
+  if(facts.size>1)return false;
+  if(!facts.size)return null;
+  const [[deadline,evidence]]=facts;
+  return {deadline,evidence};
+}
+
+const identity=text=>clean(text).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+  .replace(/(?:线上|线下|online|offline)?(?:黑客松|hackathon)$/,'');
+const unrelated=/归档|歷史|历史|往届|往屆|历届|歷屆|赛事列表|活动一览|活動一覽|活动列表|赛事汇总|回顾|回顧|获奖|獲獎|入选名单|入選名單|结果公示|結果公布|比赛结果|\b(?:past events|archive[sd]?|event list|winners?|results?|recap|calendar)\b/i;
+function inspectDeadline({html,url},event){
+  const page=pageInfo(html,url,true);
+  const key=identity(event?.title);
+  if(key.length<3||event.isArchive||page.list||page.events.length>1||page.titles.some(s=>unrelated.test(s))||unrelated.test(new URL(url).pathname))return {};
+  const year=(event.start||event.end||'').slice(0,4);
+  const matching=page.titles.filter(title=>[title,...title.split(/[｜|·]| [—-] /)].some(part=>{
+    const actual=identity(part);
+    return actual===key||actual===key+year||actual===year+key||
+      actual.replace(/^第[一二三四五六七八九十百\d]+[届屆]/,'')===key;
+  }));
+  if(!matching.length)return {};
+  const labels=dates(clean(page.body.normalize('NFKC')));
+  const starts=[date(page.event.startDate),date(page.meta.get('event:start_time')),labels.start].filter(Boolean);
+  const ends=[date(page.event.endDate),date(page.meta.get('event:end_time')),labels.end].filter(Boolean);
+  if(event.start&&starts.some(day=>day!==event.start)||event.end&&ends.some(day=>day!==event.end))return {};
+  const proof=registrationProof(page.body);
+  if(proof===false)return {};
+  if(!proof)return {link:page.scheduleLink};
+  const heading=page.titles.filter(title=>identity(title).includes(key)).join(' ');
+  const years=heading.match(/20\d\d/g)||[];
+  if(year&&years.length&&!years.includes(year))return {};
+  const dated=event.start&&starts.includes(event.start);
+  const edition=clean(event.title).match(/第[一二三四五六七八九十百\d]+[届屆]|#\d+/)?.[0];
+  const exact=key.length>=5&&matching.some(title=>identity(title)===key);
+  const nearby=event.start&&exact&&Math.abs(Date.parse(event.start)-Date.parse(proof.deadline))<=45*86400000;
+  if(!dated&&!nearby&&!(year&&years.includes(year))&&!(edition&&heading.includes(edition)))return {};
+  const reference=event.start||event.end||starts[0];
+  if(!validDay(reference)||proof.deadline>(event.end||reference)||Date.parse(reference)-Date.parse(proof.deadline)>366*86400000)return {};
+  return {proof:{...proof,url:page.url}};
+}
+
+export function parseRegistrationDeadline(html,url,event){
+  return inspectDeadline({html,url},event).proof||null;
+}
+export function createDeadlineExtractor(options){
+  const read=createPageReader(options);
+  return (url,event)=>read(url,async(page,follow)=>{
+    const result=inspectDeadline(page,event);
+    if(result.proof||!result.link)return result.proof||null;
+    const child=await follow(result.link);
+    return parseRegistrationDeadline(child.html,child.url,event);
+  });
+}
+const readRegistration=createDeadlineExtractor();
+export async function extractRegistrationDeadline(url,event){
+  return readRegistration(url,event);
 }
