@@ -238,7 +238,15 @@ components:
     rounded: '{rounded.pill}'
 ---
 
-## Current direction · 2026-11-19 · Lime directory and Sea breeze About
+## Public website · 2026-12-29
+
+The public directory and calendar share a white canvas, navy text (#222844), indigo actions (#494fb7), pale blue selection states and thin borders. Use the [platform tokens](src/app/platform-refresh.css) and the shared 1240px content width for public sections. Member sites, template previews, administration and the editor keep their own layouts and colors.
+
+Keep the IAVSE wordmark visible on phones. The header underlines the active section. The More menu groups desktop downloads, Vibe SSH and the project repositories. The announcement strip shows one still headline and expands on request. The mobile dock keeps resources, competitions, community, blogs, About and account access within reach.
+
+Calendar entries use individual date blocks. Keep the desktop search, six selectors and month panel visible. Phones expose filters and dates on demand. The illustrated spotlight opens event details and prioritizes confirmed recent registration openings, recent additions, then approaching deadlines. It supports swipes, keyboard arrows, a pause control and reduced motion.
+
+## Previous direction · 2026-11-19 · Lime directory and Sea breeze About
 
 This direction follows the user's supplied screenshot and supersedes earlier appearance notes below. The public platform has one white, ink and lime appearance: `#ffffff`, `#191919`, `#686868`, `#e7e7e7`, with `#e3fa68` sampled from the reference. Lime carries the top announcement strip, selected quick filters and small interaction feedback; text on lime stays dark. Keep IAVSE's existing mark and wordmark, real accounts, locale controls and repositories. Use rounded search fields and navigation pills, readable source metadata and four-column desktop covers. The directory remains the Home route; query, favorites, pagination and preview permissions stay shared with `/resources`.
 

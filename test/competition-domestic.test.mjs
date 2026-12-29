@@ -27,6 +27,7 @@ test('Contest DDL selects current domestic competitions and keeps registration d
   assert.equal(rows.length,2);
   assert.deepEqual([rows[0].title,rows[0].kind,rows[0].country],['算法编程能力大赛','programming','中国']);
   assert.deepEqual([rows[0].start,rows[0].end,rows[0].deadline],['2027-02-06','2027-02-07','2027-02-05']);
+  assert.equal(rows[0].registrationStart,'2027-01-10');
   assert.equal(rows[1].deadline,'');
   await assert.rejects(parse('contest-ddl',{items:[]}));
 });

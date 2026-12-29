@@ -1,6 +1,6 @@
 import '@/app/resource-frame.css';
 import Link from 'next/link';
-import {BookOpen,Globe,PanelsTopLeft,Scale,Sparkles} from 'lucide-react';
+import {BookOpen,Globe,PanelsTopLeft,Scale,Blocks} from 'lucide-react';
 import {serverI18n} from '@/lib/server-i18n';
 import {LEGAL_CONSULTATION_PATH} from '@/lib/legal-consultation.mjs';
 import type {CatalogQuery} from './SharedCatalog';
@@ -13,7 +13,7 @@ export async function ResourceTabs({active='designs',query={}}:{active?:string;q
  const selected=active==='all'?'designs':active;
  const items=[
   {id:'designs',label:'UI 设计',icon:PanelsTopLeft},
-  {id:'skills',label:'AI Skills',icon:Sparkles},
+  {id:'skills',label:'AI Skills',icon:Blocks},
   {id:'docs',label:'文档',icon:BookOpen},
   {id:'resources',label:'网站与工具',icon:Globe},
   {id:'legal',label:'法律咨询',icon:Scale},

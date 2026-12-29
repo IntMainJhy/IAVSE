@@ -56,20 +56,18 @@ try{
   assert.ok(nodes.some(n=>n.name==='a'&&n.attribs.href===href&&n.attribs['aria-current']==='page'),href);
   assert.ok(nodes.some(n=>n.name==='h1'&&text(n).trim()),href+' needs a visible heading');
   if(href==='/competitions'){
-   const rows=nodes.filter(n=>hasClass(n,'contest-result')),groups=nodes.filter(n=>hasClass(n,'ct-agenda'));
+   const rows=nodes.filter(n=>hasClass(n,'contest-result'));
    assert.ok(rows.length,'offline seeds render without a fetch');
-   const dates=groups.map(group=>{
-    const heading=elements(group).filter(n=>n.name==='h2'&&hasClass(n,'ct-date'));
-    assert.equal(heading.length,1,'each day has one heading');
-    assert.ok(text(heading[0]).trim());
-    assert.ok(elements(group).some(n=>hasClass(n,'contest-result')),'no empty days');
-    return elements(heading[0]).find(n=>n.name==='time')?.attribs.datetime||'pending';
-   });
-   assert.equal(new Set(dates).size,dates.length,'same-day events share a heading');
-   assert.equal(groups.flatMap(elements).filter(n=>hasClass(n,'contest-result')).length,rows.length);
+   for(const row of rows){
+    const dates=elements(row).filter(n=>hasClass(n,'ct-date'));
+    assert.equal(dates.length,1,'each event has its own date block');
+    assert.ok(text(dates[0]).trim());
+    assert.ok(elements(row).some(n=>n.name==='button'&&n.attribs['aria-haspopup']==='dialog'));
+   }
    const toggle=nodes.find(n=>hasClass(n,'ct-filter'));
    assert.equal(toggle.attribs['aria-expanded'],'false');
-   assert.ok(nodes.some(n=>n.attribs?.id===toggle.attribs['aria-controls']&&Object.hasOwn(n.attribs,'hidden')));
+   assert.ok(nodes.some(n=>n.attribs?.id===toggle.attribs['aria-controls']&&n.attribs['data-open']==='false'&&!Object.hasOwn(n.attribs,'hidden')),'desktop filters remain visible');
+   assert.ok(nodes.some(n=>hasClass(n,'ct-month')));
   }
   else assert.ok(!nodes.some(n=>n.attribs?.href==='/workspace/blog#author-experiences'),'guests do not see edit controls');
  }

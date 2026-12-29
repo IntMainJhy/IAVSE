@@ -132,7 +132,9 @@ function registrationDates(e) {
   const signup = ranges.some(m => m[1] === e.start) || text.includes(e.start + '启动报名');
   const deadline = validDay(e.deadline) && (ranges.some(m => m[2] === e.deadline) ||
     text.includes(e.deadline + '截止报名') || text.includes('报名截止' + e.deadline));
-  return {start:!signup && validDay(e.start) ? e.start : '', deadline:deadline ? e.deadline : ''};
+  const matching=ranges.filter(m=>m[2]===e.deadline);
+  const registrationStart=matching.length===1?matching[0][1]:'';
+  return {start:!signup && validDay(e.start) ? e.start : '', deadline:deadline ? e.deadline : '', registrationStart};
 }
 
 async function bay(get) {
@@ -145,14 +147,14 @@ async function bay(get) {
     const online = /^(线上|在线|online)$/i.test(e.city) && !/线下|混合|线上\s*[+＋]/.test(e.place);
     const url = eventUrl(e.link);
     if ((!region && !online) || !url) continue;
-    const {start,deadline} = registrationDates(e);
+    const {start,deadline,registrationStart} = registrationDates(e);
     const end = validDay(e.end) ? e.end : '';
     // An open submission period can establish recency without supplying a signup deadline.
     const recent = end || (e.status === 'open' && validDay(e.deadline) && e.deadline) || deadline || start;
     if (recent < cutoff || (!start && !deadline) || (end && (start > end || deadline > end))) continue;
     rows.push({
       title:e.title, url, kind:hackathon.test(e.title) ? 'hackathon' : 'innovation',
-      country:region ? '中国' : '', region, mode:online ? 'online' : 'unknown', start, end, deadline,
+      country:region ? '中国' : '', region, mode:online ? 'online' : 'unknown', start, end, deadline, registrationStart,
       ...contestDetails(e.org, e.team, '报名、作品提交和评审安排见主办方公告。')
     });
   }

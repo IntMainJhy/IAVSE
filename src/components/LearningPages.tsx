@@ -28,8 +28,9 @@ export async function DocsPage({path,query={}}:{path:string[];query?:Record<stri
  const all=[...iavseDesignGuides.map(item=>({...item,id:item.slug,category:'设计方法',sectionCount:designHeadings(item.body.replace(/^# [^\r\n]+/,'')).length,url:'/docs/'+item.slug})),...guides.map(item=>({...item,id:item.slug,sectionCount:item.sections.length,title:t(item.title),summary:t(item.summary),category:item.slug==='desktop'?'客户端指南':'使用指南',url:'/docs/'+item.slug})),{id:'connect',title:'Connect API & MCP',summary:t('让 AI 直接发布文档、Skill 和其他资源。'),category:'AI 工作流',url:'/docs/connect'},...members,...articles];
  const categories=[...new Set(all.map(item=>item.category))];const items=all.filter(item=>(!category||item.category===category)&&(!q||[item.title,item.summary].join(' ').toLowerCase().includes(q.toLowerCase())));
  return <div className="catalog-library-page">
-  <CatalogHeading title={t('文档')} description={t('把经验写成教程，把方法分享给更多人。')} action={t('发布文档')} href="/docs?compose=1"/>
+  <CatalogHeading kind="docs" title={t('文档')} action={t('发布文档')} query={query} categoryCount={categories.length}/>
   <CatalogFilter kind="docs" q={q} category={category} categories={categories}/>
+  {(q||category)&&<div className="catalog-result-info"><p role="status">{items.length} {t('项资源')}</p><Link prefetch={false} href="/docs">{t('清除筛选')}</Link></div>}
   {categories.filter(value=>!category||category===value).map(value=>{const group=items.filter(item=>item.category===value);return group.length?<section className="collection-group" key={value}><div className="collection-group-title"><h2>{t(value)}</h2><span>{group.length}</span></div><CatalogCards items={group} kind="docs"/></section>:null})}{!items.length&&<p className="catalog-empty">{t('没有匹配的文档。')}</p>}</div>
  }
  if(designGuide){
@@ -45,7 +46,6 @@ export async function DocsPage({path,query={}}:{path:string[];query?:Record<stri
 export async function SkillsPage({baseUrl,query={}}:{baseUrl:string,query?:Record<string,string|string[]|undefined>}){
  const {t}=await serverI18n();
  return <div className="catalog-library-page">
-  <CatalogHeading title={t('Skill 目录')} description={t('按任务浏览 Skill，核对上游定义、收录来源与许可。')} action={t('分享 Skill')} href="/skills?compose=1"/>
   <SkillCatalog query={query}><MemberCatalog kind="skills" query={query}/></SkillCatalog>
   <div className="skill-platform-heading"><h2>{t('连接 IAVSE')}</h2><p>{t('把重复的整理，交给熟悉你工作流的工具。')}</p></div>
   <article className="skill-feature"><div className="skill-feature-copy"><h2>iavse-post</h2><p>{t('让 AI 直接发布文档、Skill 和其他资源。')}</p><p className="learning-muted">{t('可保存草稿，或在你的明确授权下提交发布。审核通过后自动分享到社区。')}</p><div className="space-actions"><a className="space-btn primary" href="/skills/iavse-post.tar.gz" download>{t('下载 Skill')}</a><Link className="space-link" href="/docs/connect">{t('阅读接入文档')}</Link></div></div>

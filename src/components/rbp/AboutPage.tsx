@@ -1,13 +1,12 @@
 // The original Sea breeze scene and RBP interactions stay on the site introduction.
 // See docs/licenses/RBP-Portfolio.txt for the experience, stack and contact controls.
 import Link from 'next/link';
-import {ArrowRight, ArrowUpRight, BookOpen, Globe, PanelsTopLeft, Sparkles} from 'lucide-react';
+import {ArrowRight, ArrowUpRight, Blocks, BookOpen, Globe, PanelsTopLeft} from 'lucide-react';
 import {AboutSeaBreeze} from '../AboutSeaBreeze';
 import {SiteTools} from '../SiteTools';
 import {Experience} from './about/experience';
 import {Stack} from './about/stack';
 import {ContactButton} from './contact/contact-button';
-import '@/app/resource-frame.css';
 import '@/app/about-sea-breeze.css';
 
 export function AboutPage({locale = 'zh'}: {locale?: string}) {
@@ -18,7 +17,7 @@ export function AboutPage({locale = 'zh'}: {locale?: string}) {
    text: say('预览模板，查阅设计规范、源码和许可。', 'Preview templates and check design guidelines, code and licenses.', 'サイトのテンプレートを見て、設計指針やソース、ライセンスを確認できます。'),
   },
   {
-   type: 'skills', icon: Sparkles, title: 'AI Skills',
+   type: 'skills', icon: Blocks, title: 'AI Skills',
    text: say('按任务挑选 Skill，查看安装步骤和适用软件。', 'Find a Skill for your task, check compatible tools and learn how to install it.', '作業に合う Skill を探し、対応する AI ツールと導入手順を確認できます。'),
   },
   {
@@ -34,16 +33,16 @@ export function AboutPage({locale = 'zh'}: {locale?: string}) {
  return <div className="about-page" data-iavse-about>
   <header className="about-intro" id="about-letter">
    <div>
-    <h1 id="about-letter-title">{say('关于 ', 'About ', '')}<em>IAVSE</em>{locale === 'ja' && ' について'}</h1>
+    <h1 id="about-letter-title">{say('关于 IAVSE','About IAVSE','IAVSE について')}</h1>
     <p className="about-lead" data-iavse-about-intro>{say(
-     'IAVSE 是设计师和开发者查找设计资源、交流创作经验的社区。',
+     'IAVSE 是设计师和开发者共建的资源库与社区。',
      'IAVSE is a design resource directory and creative community for designers and developers.',
      'IAVSE はデザイナーや開発者のためのデザイン資料集であり、クリエイターの交流の場です。',
     )}</p>
     <p>{say(
-     '我们按用途整理网站模板、设计规范和实用工具。你可以先挑一份设计，和大家讨论实现方法，再把作品和制作过程写进自己的博客。',
-     'We organize templates, design systems and tools by task. Find a reference for your project, discuss how to build it and share the results on your blog.',
-     'テンプレートやデザインシステム、ツールを用途別にまとめています。制作の参考を探し、実装方法を相談したり、作品や制作の過程をブログで紹介したりできます。',
+     '你可以打开完整的网站示例，对照源码研究交互细节。在竞赛日历里找比赛、约队友，再把项目和参赛经历写进自己的博客。',
+     'Explore working sites alongside their source code. Use the competition calendar to find events and teammates, then share your projects and experiences on your blog.',
+     'サイトの実例とコードを見比べながら、動きの仕組みを学べます。大会カレンダーで参加したい大会や仲間を探し、作品や参加記録をブログにまとめることもできます。',
     )}</p>
     <div className="about-actions">
      <Link href="/resources" className="platform-primary">{say('浏览资源目录', 'Browse resources', 'リソースを探す')}<ArrowRight size={17} aria-hidden="true"/></Link>
@@ -57,10 +56,10 @@ export function AboutPage({locale = 'zh'}: {locale?: string}) {
    <h2 id="about-resources-title">{say('资源目录', 'Resource directory', 'リソース一覧')}</h2>
    <div className="about-channel-grid">
     {channels.map(({type, icon: Glyph, title, text}) =>
-     <Link key={type} href={'/resources?type=' + type} prefetch={false} className="about-channel collection-file" data-kind={type}>
-      <h3 className="collection-tab"><Glyph size={18} aria-hidden="true"/>{title}</h3>
-      <p className="about-sheet">{text}</p>
-      <ArrowRight size={18} aria-hidden="true"/>
+     <Link key={type} href={'/resources?type=' + type} prefetch={false} className="about-channel" data-kind={type}>
+      <span className="about-channel-icon"><Glyph size={22} aria-hidden="true"/></span>
+      <div><h3>{title}</h3><p>{text}</p></div>
+      <ArrowRight size={17} aria-hidden="true"/>
      </Link>
     )}
    </div>

@@ -39,7 +39,7 @@ export function SiteAnnouncementsProvider({initial,children}:{initial:SiteAnnoun
 
 export function SiteAnnouncement(){
  const {value,visible,dismiss}=useContext(Context),{locale}=useLocale();
- const [paused,setPaused]=useState(false);
+ const [expanded,setExpanded]=useState(false);
  if(!visible)return null;
  const label=locale==='zh'?'更新动态':locale==='ja'?'お知らせ':'Site updates';
  const closeLabel=locale==='zh'?'关闭公告':locale==='ja'?'お知らせを閉じる':'Dismiss announcement';
@@ -60,16 +60,29 @@ export function SiteAnnouncement(){
   dismiss();
   next?.focus({preventScroll:true});
  };
- const pauseLabel=locale==='zh'?(paused?'继续滚动':'暂停滚动'):locale==='ja'?(paused?'スクロールを再開':'スクロールを一時停止'):(paused?'Resume scrolling':'Pause scrolling');
- const group=(copy:boolean)=><ul className="notice-edition" aria-hidden={copy||undefined}>{value.items.map((item,index)=><li key={index}>
-  <span className="notice-star" aria-hidden="true">{['🔥','🧩','💌'][index%3]}</span>
-  {item.url?(item.url.startsWith('/')?<Link prefetch={false} href={item.url} tabIndex={copy?-1:undefined}>{title(item.title)}<Icon name="arrow"/></Link>:<a href={item.url} target="_blank" rel="noopener noreferrer" tabIndex={copy?-1:undefined}>{title(item.title)}<Icon name="arrow"/></a>):<span>{title(item.title)}</span>}
- </li>)}</ul>;
- return <aside className="site-announcement" aria-label={label} data-paused={paused}>
-  <div className="site-announcement-viewport" role="region" aria-label={label} tabIndex={0}><div className="notice-track">{group(false)}{group(true)}</div></div>
+ const toggleLabel=locale==='zh'?(expanded?'收起公告':'全部公告'):locale==='ja'?(expanded?'閉じる':'すべて'):(expanded?'Show less':'All updates');
+ return <aside className="site-announcement" aria-label={label} data-expanded={expanded}
+  onKeyDown={event=>{
+   if(event.key==='Escape'&&expanded){
+    setExpanded(false);
+    event.currentTarget.querySelector<HTMLButtonElement>('.notice-toggle')?.focus();
+   }
+  }}>
+  <div className="site-announcement-viewport" role="region" aria-label={label} tabIndex={0}>
+   <ul className="notice-edition">{value.items.map((item,index)=>{
+    const text=title(item.title);
+    const body=<><span>{text}</span><Icon name="arrow"/></>;
+    return <li key={index} hidden={index!==0&&!expanded}>
+     {item.url?(item.url.startsWith('/')?<Link prefetch={false} href={item.url} onClick={()=>setExpanded(false)}>{body}</Link>:
+       <a href={item.url} target="_blank" rel="noopener noreferrer">{body}</a>):<span>{text}</span>}
+    </li>;
+   })}</ul>
+  </div>
   <button type="button" className="site-announcement-close" onClick={close} aria-label={closeLabel}><Icon name="close"/></button>
   <span className="site-announcement-label"><Icon name="megaphone"/><span>{label}</span></span>
-  <button type="button" className="notice-motion" onClick={()=>setPaused(!paused)} aria-label={pauseLabel}><Icon name={paused?'play':'pause'}/></button>
+  <button type="button" className="notice-toggle" aria-label={toggleLabel} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+   <span>{toggleLabel}</span><b>{value.items.length}</b><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" fill="none"/></svg>
+  </button>
  </aside>;
 }
 export function SiteAnnouncementOffset(){const {visible}=useContext(Context);return visible?<div className="site-announcement-offset" aria-hidden="true"/>:null;}

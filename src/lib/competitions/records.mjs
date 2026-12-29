@@ -16,6 +16,8 @@ export function normalizeRecord(raw,sourceId) {
   if (!['national','hackathon','platform','programming','innovation'].includes(kind)||!['offline','online','hybrid','unknown'].includes(mode)) return null;
   const id=createHash('sha256').update(url.href).digest('hex').slice(0,20);
   const details={};
+  if(validDay(raw.registrationStart)&&raw.deadline&&raw.registrationStart<=raw.deadline)
+    details.registrationStart=raw.registrationStart;
   if(typeof raw.entry==='string' && raw.entry!==url.href &&
       /^https:\/\/(?:modelscope\.cn\/events\/\d+|tianchi\.aliyun\.com\/competition\/entrance\/\d+(?:\/introduction)?)\/?$/.test(raw.entry))
     details.entry=raw.entry;
@@ -86,6 +88,13 @@ export function mergeRecords(groups,today) {
     for(const p of platformKeys)byPlatform.set(p,match);
     const previous={...match};
     if(richness(row)>richness(match))Object.assign(match,row);
+    // A second feed discovering an existing event does not make it new.
+    if(!previous.listedDay||!row.listedDay)delete match.listedDay;
+    else match.listedDay=previous.listedDay<row.listedDay?previous.listedDay:row.listedDay;
+    // A feed's registration period is only evidence for its own deadline.
+    const starts=new Set([previous,row].filter(r=>r.deadline===match.deadline && r.registrationStart).map(r=>r.registrationStart));
+    if(starts.size===1)match.registrationStart=[...starts][0];
+    else delete match.registrationStart;
     // Improve the listing without changing the id used by existing reminders, bookmarks and teams.
     match.id=previous.id;
     const others=[previous,row];

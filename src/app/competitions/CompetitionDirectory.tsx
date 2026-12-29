@@ -3,13 +3,14 @@ import {useState,useRef,useEffect,useMemo} from 'react';
 import {SubmitCompetition} from './SubmitCompetition';
 import {TeamBoard} from './TeamBoard';
 import {SubscriptionPanel} from './SubscriptionPanel';
-import {ArrowUpRight,BellRing,UsersRound,Plus,Bookmark,CalendarDays,CalendarPlus,Check,ChevronDown,ChevronRight,ChevronLeft,Search,SlidersHorizontal,X} from 'lucide-react';
+import {ArrowUpRight,BellRing,UsersRound,Clock3,Plus,Bookmark,CalendarDays,CalendarPlus,Check,ChevronDown,ChevronRight,ChevronLeft,Database,MapPin,Search,SlidersHorizontal,Trophy,X,BadgeCheck} from 'lucide-react';
+import {CompetitionSpotlight} from './CompetitionSpotlight';
 import {canRecruit,todayInChina,eventDays,calendarMilestone,daysUntilDeadline,isDeadlineFilter,makeCalendar,phaseOf,regionOf,matchesCompetition,matchesStatus,validDay} from '@/lib/competitions/model.mjs';
 import type {readCompetitions} from '@/lib/competitions/index.mjs';
 
 type Section='calendar'|'teams'|'subscriptions'|'submit';
 type Snapshot=ReturnType<typeof readCompetitions>;
-type Entry={id:string;title:string;kind:string;sourceId:string;url:string;country:string;region:string;mode:string;start:string;end:string;deadline:string;summary:string;deadlineUrl?:string;deadlineChecked?:string;entry?:string;aliases?:string[];alsoVia?:string[];keywords?:string;teamMin?:number;teamMax?:number;isArchive?:boolean};
+export type Entry={registrationStart?:string;listedDay?:string;id:string;title:string;kind:string;sourceId:string;url:string;country:string;region:string;mode:string;start:string;end:string;deadline:string;summary:string;deadlineUrl?:string;deadlineChecked?:string;entry?:string;aliases?:string[];alsoVia?:string[];keywords?:string;teamMin?:number;teamMax?:number;isArchive?:boolean};
 type Say=(zh:string,en:string,ja:string)=>string;
 const defaults={kind:'',area:'',country:'',city:'',mode:'',source:'',status:'',q:'',day:'',saved:''};
 const bookmarkKey='iavse.competitions.v1';
@@ -31,15 +32,6 @@ function Picker({label,value,values,onChange}:{label:string;value:string;values:
   return <label className="ct-pick" data-applied={!!value}><select aria-label={label} value={value} onChange={e=>onChange(e.target.value)}>
     <option value="">{label}</option>{values.map(([id,text])=><option key={id} value={id}>{text}</option>)}
   </select><ChevronDown size={15}/></label>;
-}
-function DateHeading({date,today,locale,say}:{date:string;today:string;locale:string;say:Say}){
-  if(!date)return <h2 className="ct-date">{say('日期待定','Date pending','日程未定')}</h2>;
-  const weekday=new Date(date).toLocaleDateString(locale,{timeZone:'UTC',weekday:'short'});
-  const year=date.slice(0,4);
-  return <h2 className="ct-date" data-today={date===today}>
-    <time dateTime={date}>{date.slice(5,7)}.{date.slice(8)}</time>
-    <span>{date===today&&<strong>{say('今天','Today','今日')}</strong>}{year!==today.slice(0,4)&&year+' '}{weekday}</span>
-  </h2>
 }
 function Month({records,today,locale,say,day,status,onDay}:{records:Entry[];today:string;locale:string;say:Say;day:string;status:string;onDay:(s:string)=>void}){
   const [month,setMonth]=useState((day||today).slice(0,7));
@@ -125,9 +117,6 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
   const refreshed=sources.filter(s=>s.auto&&s.updated&&todayInChina(s.updated)===today).length;
   const syncStatus=say('今日已更新 '+refreshed+' / '+autoCount+' 个自动来源',refreshed+' of '+autoCount+' feeds updated today','本日 '+refreshed+' / '+autoCount+' 件更新');
   const displayTime=(at:number)=>new Date(at).toLocaleString(locale,{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Shanghai'});
-  const lastUpdate=updated&&todayInChina(updated)===today?
-    new Date(updated).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Shanghai'}):
-    new Date(updated).toLocaleDateString(locale,{month:'2-digit',day:'2-digit',timeZone:'Asia/Shanghai'});
   useEffect(()=>{
     const restore=()=>{
       const params=new URLSearchParams(location.search);
@@ -228,35 +217,30 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
     if ((first<today)!==(second<today)) return first<today?1:-1;
     return first<today?second.localeCompare(first):first.localeCompare(second);
   });
-  // Paginate events first, so a long day has its own date heading on both pages.
-  const groups=new Map<string,typeof results>();
-  for(const result of results.slice((page-1)*pageSize,page*pageSize)){
-    const date=result.milestone?.date||'';
-    const group=groups.get(date);
-    if(group)group.push(result);
-    else groups.set(date,[result]);
-  }
+  const current=results.slice((page-1)*pageSize,page*pageSize);
   const tabs=[
-    ['calendar',say('发现赛事','Explore','大会を探す')],
-    ['teams',say('组队大厅','Teams','チーム')],
-    ['subscriptions',say('我的订阅','Alerts','通知設定')]
+    ['calendar',CalendarDays,say('发现赛事','Explore','大会を探す')],
+    ['teams',UsersRound,say('组队大厅','Teams','チーム')],
+    ['subscriptions',BellRing,say('我的订阅','Alerts','通知設定')]
   ] as const;
   const saveButton=(row:Entry)=><button className="ct-star" title={say('保存在这台设备','Save on device','この端末に保存')} aria-label={(saved.includes(row.id)?say('取消收藏','Unsave','保存を解除'):say('收藏','Save','保存'))+' '+row.title} aria-pressed={saved.includes(row.id)} onClick={()=>star(row.id)}><Bookmark size={19}/></button>;
   return <div className="ct" lang={locale}>
     <header className="contest-heading">
-      <h1>{say('竞赛日历','Competition calendar','大会カレンダー')}</h1>
-      <button className="ct-update" aria-haspopup="dialog" aria-label={say('收录来源与更新时间','Sources and updates','情報源と更新日時')+(updated?' · '+displayTime(updated)+' UTC+8':'')} title={say('收录来源与更新时间','Sources and updates','情報源と更新日時')+' · UTC+8'} onClick={()=>open(null)}>
-        {updated?say(lastUpdate+' 更新','Updated '+lastUpdate,lastUpdate+' 更新'):say('收录来源','Sources','情報源')}<ChevronDown size={14}/>
-      </button>
-      <nav className="ct-sections" aria-label={say('竞赛功能','Competition tools','大会メニュー')}>{tabs.map(([key,label])=>
-        <a key={key} href={key==='calendar'?'/competitions':'/competitions?view='+key} aria-current={section===key?'page':undefined}
-          onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(key!==section)navigate(key)}}>{label}</a>
-      )}</nav>
+      <div className="ct-mark"><Trophy size={31} strokeWidth={1.7}/></div>
+      <div><h1>{say('竞赛日历','Competition calendar','大会カレンダー')}</h1>
+        <button className="ct-update" aria-haspopup="dialog" title={say('来源及更新时间','Sources and updates','情報源と更新日時')+' · UTC+8'} onClick={()=>open(null)}><Database size={14}/>{updated?(daily?say('每日收录','Daily','毎日更新'):say('收录来源','Sources','情報源'))+' · '+displayTime(updated):say('查看收录来源','View sources','情報源を見る')}<ChevronRight size={14}/></button>
+      </div>
       <div className="ct-actions">
-        {section==='calendar'&&<button className="ct-mobile" ref={dateToggle} onClick={()=>{setShowDates(!showDates);setExpanded(false)}} aria-controls="ct-calendar" aria-expanded={showDates} aria-label={say('按日期筛选','Filter dates','日付で絞る')}><CalendarDays size={19}/></button>}
-        <button className="ct-saved" aria-label={say('收藏','Saved','保存')+' '+countSaved} aria-pressed={section==='calendar'&&!!filters.saved} onClick={()=>{if(section!=='calendar')navigate('calendar');change({saved:filters.saved&&section==='calendar'?'':'1'})}}><Bookmark size={17}/><span>{say('收藏','Saved','保存')}{countSaved>0?' '+countSaved:''}</span></button>
+        <button className="ct-mobile" ref={dateToggle} aria-controls="ct-calendar" hidden={section!=='calendar'} onClick={()=>{setShowDates(!showDates);setExpanded(false)}} aria-expanded={showDates} aria-label={say('按日期筛选','Filter dates','日付で絞る')}><CalendarDays size={19}/></button>
+        <button className="ct-saved" aria-label={say('收藏','Saved','保存')+' '+countSaved} aria-pressed={section==='calendar'&&!!filters.saved} onClick={()=>{if(section!=='calendar')navigate('calendar');change({saved:filters.saved&&section==='calendar'?'':'1'})}}><Bookmark size={17}/><span>{say('收藏','Saved','保存')} {countSaved}</span></button>
         <button className="ct-add" aria-pressed={section==='submit'} onClick={()=>navigate('submit')}><Plus size={17}/>{say('投稿','Submit','投稿')}</button>
       </div>
+      <nav className="ct-sections" aria-label={say('竞赛功能','Competition tools','大会メニュー')}>{tabs.map(([key,Icon,label])=>
+        <a key={key} href={key==='calendar'?'/competitions':'/competitions?view='+key} aria-current={section===key?'page':undefined}
+          onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(key!==section)navigate(key)}}>
+          <Icon size={17}/>{label}
+        </a>
+      )}</nav>
     </header>
     {missing&&<p role="status">{say('原赛事已下架，暂时无法查看。','This event is no longer listed.','現在この大会は掲載されていません。')}</p>}
     {section==='submit'?<SubmitCompetition locale={locale} onBack={()=>navigate('calendar')}/>:
@@ -264,15 +248,13 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
      section==='subscriptions'?<SubscriptionPanel key={eventId} items={items} locale={locale} initialId={eventId} preset={preset?{area,country,city,kind,mode}:undefined}/>:
     <div className="ct-work">
       <div className="ct-list">
+        <CompetitionSpotlight items={items} today={today} locale={locale} kinds={kinds} onOpen={open}/>
         <div className="ct-tools">
-          <div className="ct-kinds" role="group" aria-label={say('竞赛分类','Type','種別')}>{Object.entries(kinds).filter(([key])=>!key||items.some(i=>i.kind===key)).map(([key,value])=>
-            <button key={key} aria-label={value} aria-pressed={filters.kind===key} onClick={()=>change({kind:key})}>{categoryNames[key]}</button>
-          )}</div>
           <div className="ct-line">
-            <label className="ct-search"><Search size={17}/><input type="search" maxLength={100} value={filters.q} aria-label={say('搜索竞赛、城市或平台','Search event, city or platform','大会・都市・主催者を検索')} placeholder={say('搜赛事、城市或平台','Search events','大会・都市を検索')} onChange={e=>change({q:e.target.value})}/></label>
+            <label className="ct-search"><Search size={19}/><input type="search" maxLength={100} value={filters.q} aria-label={say('搜索竞赛、城市或平台','Search event, city or platform','大会・都市・主催者を検索')} placeholder={say('搜索赛事、城市或平台','Search events','大会・都市を検索')} onChange={e=>change({q:e.target.value})}/></label>
             <button className="ct-filter" aria-controls="ct-filters" aria-expanded={expanded} onClick={()=>{setExpanded(!expanded);setShowDates(false)}}><SlidersHorizontal size={16}/>{say('筛选','Filters','絞り込み')}{controls>0?' '+controls:''}</button>
           </div>
-          <div id="ct-filters" className="ct-picks" hidden={!expanded}>
+          <div id="ct-filters" className="ct-picks" data-open={expanded}>
             <Picker label={say('全部地区','All regions','全地域')} value={filters.area} onChange={area=>change({area,country:'',city:''})} values={Object.entries(areasById)}/>
             {filters.area!=='cn'&&<Picker label={say('国家或地区','Country / region','国・地域')} value={filters.country} values={countries.map(c=>[c,c])} onChange={country=>change({country,city:''})}/>}
             {!!cities.length&&<Picker label={say('省份 / 城市','State / city','地域・都市')} value={filters.city} values={cities.map(c=>[c,c])} onChange={city=>change({city})}/>}
@@ -281,12 +263,15 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
             <Picker label={say('全部状态','Status','状態')} value={filters.status} onChange={status=>change({status})} values={Object.entries(statuses).filter(([k])=>k!=='past'||archives)}/>
           </div>
         </div>
+          <div className="ct-kinds" role="group" aria-label={say('竞赛分类','Type','種別')}>{Object.entries(kinds).filter(([key])=>!key||items.some(i=>i.kind===key)).map(([key,value])=>
+            <button key={key} aria-label={value} aria-pressed={filters.kind===key} onClick={()=>change({kind:key})}>{categoryNames[key]}</button>
+          )}</div>
         <div className="ct-summary">
           <span role="status">{results.length}{say(' 场赛事',' events',' 件')}</span>
           {['','deadline','week'].includes(status)?
             <div className="ct-shortcuts">
               {(deadlines.length>0||status==='deadline')&&<button className="ct-open" aria-pressed={status==='deadline'} onClick={()=>change({status:status==='deadline'?'':'deadline'})}>{statuses.deadline} <b>{deadlines.length}</b></button>}
-              {(closing>0||status==='week')&&<button className="ct-due" aria-pressed={status==='week'} onClick={()=>change({status:status==='week'?'':'week'})}>{statuses.week} <b>{closing}</b></button>}
+              {(closing>0||status==='week')&&<button className="ct-due" aria-pressed={status==='week'} onClick={()=>change({status:status==='week'?'':'week'})}><Clock3 size={14}/>{statuses.week} <b>{closing}</b></button>}
             </div>:
             <button className="ct-chip" onClick={()=>change({status:''})}>{statuses[status]}<X size={14}/></button>}
           {filters.day&&<button className="ct-chip" onClick={()=>change({day:''})}>{filters.day}<X size={14}/></button>}
@@ -300,60 +285,39 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
         </div>
         {localOnly&&<p>{say('浏览器存储不可用，收藏仅在本页有效。','Storage is unavailable. Saves last for this page only.','このページでのみ保存できます。')}</p>}
         <div className="ct-results" aria-busy={!ready}>
-          {[...groups].map(([date,events])=><section className="ct-agenda" key={date}>
-            <DateHeading date={date} today={today} locale={locale} say={say}/>
-            <div className="ct-events">
-            {events.map(({row,milestone})=>{
-              const phase=phaseOf(row,today);
-              const source=byId.get(row.sourceId);
-              const code=row.title.match(/^【([\w.\-]+)】\s*(?=\S)/);
-              const daysLeft=daysUntilDeadline(row,today);
-              const cutoff=row.deadline.startsWith(today.slice(0,4))?row.deadline.slice(5):row.deadline;
-              const dueSoon=daysLeft!==null&&daysLeft<=7;
-              const deadlineLabel=daysLeft===0?say('今日截止','Due today','本日締切'):
-                dueSoon?say(daysLeft+' 天后截止',daysLeft+'d left','残り '+daysLeft+' 日'):
-                milestone?.type==='deadline'?say('报名截止','Apply by','応募締切'):
-                say(cutoff.replaceAll('-','/')+' 报名截止','Apply by '+cutoff,cutoff+' 応募締切');
-              const closed=phase!=='past'&&row.deadline&&row.deadline<today;
-              const isToday=milestone?.date===today;
-              let label=statuses[phase];
-              if(milestone?.type==='deadline')label=closed?statuses.closed:deadlineLabel;
-              if(milestone?.type==='start')label=isToday?say('今日开赛','Starts today','本日開始'):say('开赛日','Start','開始日');
-              if(milestone?.type==='end'&&phase!=='past'){
-                label=isToday?say('今日结束','Ends today','本日終了'):say('结束日','End','終了日');
-              }
-              return <article key={row.id} className="contest-result" data-phase={phase} data-milestone={milestone?.type}>
-                <div className="ct-entry">
-                  <h3><button onClick={()=>open(row)} aria-label={row.title}>{code?row.title.slice(code[0].length):row.title}</button></h3>
-                  <div className="ct-meta">
-                    <span className="ct-point" data-due={milestone?.type==='deadline'&&dueSoon}>{label}</span>
-                    {milestone?.type!=='deadline'&&daysLeft!==null&&<span data-due={dueSoon}>{deadlineLabel}</span>}
-                    {closed&&milestone?.type!=='deadline'&&<span>{statuses.closed}</span>}
-                    {milestone&&phase==='past'&&milestone.type!=='end'&&<span>{statuses.past}</span>}
-                    {milestone&&!isToday&&phase==='live'&&<span>{statuses.live}</span>}
-                    <span>{kinds[row.kind]}</span>
-                    {code&&<span>{code[1]}</span>}
-                    {place(row)&&<span>{place(row)}</span>}
-                    {modes[row.mode]&&<span>{modes[row.mode]}</span>}
-                    {row.teamMin&&<span>{row.teamMin}–{row.teamMax}{say(' 人',' members',' 人')}</span>}
-                    {source&&<a href={source.id==='community'?row.url:source.url} target="_blank" rel="noopener noreferrer">{source.name}</a>}
-                    {row.deadlineUrl&&<a className="ct-proof" href={row.deadlineUrl} target="_blank" rel="noopener noreferrer" title={say('查看报名截止依据','View deadline source','締切日の出典を確認')}>{say('报名依据','Deadline source','締切の出典')}<ArrowUpRight size={13}/></a>}
-                  </div>
+          {current.map(({row,milestone})=>{
+            const focus=milestone?.date,phase=phaseOf(row,today);
+            const source=byId.get(row.sourceId);
+            const code=row.title.match(/^【([\w.\-]+)】\s*(?=\S)/);
+            const daysLeft=daysUntilDeadline(row,today);
+            const label=milestone?.type==='deadline'?say('报名截止','Apply by','応募締切'):milestone?.type==='start'?say('开赛','Start','開始日'):say('结束','End','終了日');
+            const cutoffLabel=row.deadline.startsWith(today.slice(0,4))?row.deadline.slice(5):row.deadline;
+            const stateLabel=daysLeft===0?say('今日截止','Due today','本日締切'):daysLeft&&daysLeft<=7?say(daysLeft+' 天后截止',daysLeft+'d left','残り '+daysLeft+' 日'):
+              daysLeft!==null&&milestone?.type!=='deadline'?say(cutoffLabel.replaceAll('-','/')+' 报名截止','Apply by '+cutoffLabel,cutoffLabel+' 応募締切'):statuses[phase];
+            const secondary=phase!==status&&['soon','live','closed'].includes(status)?status:phase==='live'&&row.deadline&&row.deadline<today?'closed':'';
+            return <article key={row.id} className="contest-result" data-phase={phase} data-milestone={milestone?.type}>
+              <div className="ct-date">{focus?<><time dateTime={focus}>{focus.slice(5,7)}<i>/</i>{focus.slice(-2)}</time><span>{label}{today.slice(0,4)!==focus.slice(0,4)?' '+focus.slice(0,4):''}</span></>:<><Trophy size={21}/><span>{say('见公告','Notice','告知')}</span></>}</div>
+              <div className="ct-entry">
+                <div className="ct-tags"><span>{kinds[row.kind]}</span><b>{stateLabel}</b>{secondary&&<small>{statuses[secondary]}</small>}</div>
+                <h2><button aria-haspopup="dialog" onClick={()=>open(row)} aria-label={row.title}>{code?row.title.slice(code[0].length):row.title}</button></h2>
+                <div className="ct-meta">
+                  {code&&<span>{code[1]}</span>}
+                  {place(row)&&<span><MapPin size={14}/>{place(row)}</span>}
+                  {modes[row.mode]&&<span>{modes[row.mode]}</span>}
+                  {row.teamMin&&<span><UsersRound size={14}/>{row.teamMin}–{row.teamMax}{say(' 人',' members',' 人')}</span>}
+                  {source&&<a href={source.id==='community'?row.url:source.url} target="_blank" rel="noopener noreferrer">{source.name}</a>}
+                  {row.deadlineUrl&&<a className="ct-proof" href={row.deadlineUrl} target="_blank" rel="noopener noreferrer" title={say('查看报名截止依据','View deadline source','締切日の出典を確認')}><BadgeCheck size={15}/>{say('报名依据','Deadline source','締切の出典')}</a>}
                 </div>
-                <div className="ct-controls">
-                  {phase==='deadline'&&<button className="ct-quick" title={say('报名提醒','Deadline alert','締切通知')} aria-label={say('提醒我','Remind me','通知する')+' · '+row.title} onClick={()=>navigate('subscriptions',row.id)}><BellRing size={18}/></button>}
-                  {canRecruit(row,today)&&row.kind!=='programming'&&<button className="ct-quick ct-team" title={say('找队友','Find teammates','仲間を探す')} aria-label={say('找队友','Find teammates','仲間を探す')+' · '+row.title} onClick={()=>navigate('teams',row.id)}><UsersRound size={18}/></button>}
-                  {saveButton(row)}
-                  <a aria-label={row.title+' · '+say('原始页面','Event link','大会サイト')} target="_blank" rel="noopener noreferrer" href={row.url}><ArrowUpRight size={19}/></a>
-                </div>
-              </article>;
-            })}
-            </div>
-          </section>)}
+              </div>
+              <div className="ct-controls">{phase==='deadline'&&<button className="ct-quick" title={say('报名提醒','Deadline alert','締切通知')} aria-label={say('提醒我','Remind me','通知する')+' · '+row.title} onClick={()=>navigate('subscriptions',row.id)}><BellRing size={18}/></button>}
+                {canRecruit(row,today)&&row.kind!=='programming'&&<button className="ct-quick ct-team" title={say('找队友','Find teammates','仲間を探す')} aria-label={say('找队友','Find teammates','仲間を探す')+' · '+row.title} onClick={()=>navigate('teams',row.id)}><UsersRound size={18}/></button>}
+                {saveButton(row)}<a aria-label={row.title+' · '+say('原始页面','Event link','大会サイト')} target="_blank" rel="noopener noreferrer" href={row.url}><ArrowUpRight size={19}/></a></div>
+            </article>;
+          })}
         </div>
         {!results.length&&<div className="ct-empty"><CalendarDays size={32}/><h2>{filters.saved&&!countSaved?say('还没有收藏的竞赛','No saved events yet','保存済みの大会はありません'):say('没有符合条件的竞赛','No matching events','該当する大会はありません')}</h2><button onClick={reset}>{say('查看全部竞赛','Browse all events','すべて表示')}</button><button onClick={()=>navigate('submit')}>{say('投稿新赛事','Suggest an event','大会を投稿')}</button></div>}
         {results.length>pageSize&&<div className="ct-pages">
-          {[-1,1].map(delta=><button key={delta} disabled={delta<0?page===1:page*pageSize>=results.length} onClick={()=>{setView(page+delta);document.querySelector('.ct-work')?.scrollIntoView({block:'start',behavior:'instant'})}}>{delta<0?say('上一页','Previous','前へ'):say('下一页','Next','次へ')}</button>)}
+          {[-1,1].map(delta=><button key={delta} disabled={delta<0?page===1:page*pageSize>=results.length} onClick={()=>{setView(page+delta);document.querySelector('.ct-tools')?.scrollIntoView({block:'start',behavior:'instant'})}}>{delta<0?say('上一页','Previous','前へ'):say('下一页','Next','次へ')}</button>)}
           <b>{page} / {Math.ceil(results.length/pageSize)}</b></div>}
       </div>
       <aside className="ct-rail" id="ct-calendar" ref={calendar} aria-label={say('日历与来源','Calendar and sources','日程・情報源')} data-open={showDates}
@@ -375,6 +339,7 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
           {saveButton(selected)}<h2 id="ct-title">{selected.title}</h2>
           {selected.summary&&<p>{selected.summary}</p>}
           <dl>
+            {selected.registrationStart&&selected.registrationStart<=selected.deadline&&<div><dt>{say('开放报名','Registration opens','応募開始')}</dt><dd>{dayLabel(selected.registrationStart)}</dd></div>}
             <div><dt>{say('报名截止','Apply by','応募締切')}</dt><dd>
               {selected.deadline?<time dateTime={selected.deadline}>{dayLabel(selected.deadline)}</time>:say('日期待确认','Date unconfirmed','日付未確認')}
               {selected.deadlineUrl&&<a className="ct-proof" href={selected.deadlineUrl} target="_blank" rel="noopener noreferrer">{say('报名日期依据','Deadline source','締切日の出典')}<ArrowUpRight size={14}/></a>}

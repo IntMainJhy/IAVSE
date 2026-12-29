@@ -90,6 +90,7 @@ test('Bay Area schedule notes distinguish registration periods from contest date
   assert.deepEqual(rows.map(row => [row.region,row.start,row.deadline]),[
     ['香港','','2090-01-12'],['深圳','2090-01-01',''],['广州','2090-01-01','2090-01-12']
   ]);
+  assert.deepEqual(rows.map(row=>row.registrationStart),['2090-01-01','','']);
 });
 
 test('Online races have no inferred home country and can describe team sizes and organizers', async () => {

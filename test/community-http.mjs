@@ -35,11 +35,29 @@ try{
  r=await call('/api/admin/community/reviews/'+row.id,{action:'approve',version:row.version,revision:row.pending_revision,checked:true,reason:'已核查来源页面、许可和所有链接',rule:'来源与许可'},owner);assert.equal(r.status,200);row=r.data;
  const publicHtml=await(await fetch(base+'/community')).text();assert.ok(publicHtml.includes('class="feed-post"'));assert.ok(publicHtml.includes(doc.title));assert.ok(!publicHtml.includes('class="skeleton"'));
  const memberHtml=await(await fetch(base+'/workspace',{headers:{Cookie:member}})).text();assert.ok(memberHtml.includes('<h1>My posts</h1>'));assert.ok(!memberHtml.includes('class="skeleton"'));
- // Personal homepages have a top-level entry and an independent management shell.
- const communityNav=publicHtml.match(/<nav aria-label="Community navigation"[\s\S]*?<\/nav>/)?.[0];
- assert.ok(communityNav);
- assert.deepEqual([...communityNav.matchAll(/data-nav-key="([^"]+)"/g)].map(match=>match[1]),['feed','members','following','bookmarks','posts','notifications','account']);
- for(const route of ['/workspace/blog','/workspace/library','/workspace/files'])assert.ok(!communityNav.includes(route),'Community navigation excludes '+route);
+ // The public feed splits discovery and personal shortcuts. The workspace
+ // retains a single rail. Neither should expose the separate blog studio.
+ function navigation(page,label){
+  const nav=DomUtils.findOne(node=>node.name==='nav'&&node.attribs['aria-label']===label,page.children);
+  assert.ok(nav,'Server-rendered navigation: '+label);
+  for(const link of DomUtils.getElementsByTagName('a',nav)){
+   const url=new URL(link.attribs.href,base);
+   for(const destination of [url.pathname,url.searchParams.get('next')||'']){
+    assert.doesNotMatch(destination,/^\/workspace\/(blog|profile|library|files)(?:[/?#]|$)/,label+' excludes studio routes');
+   }
+  }
+  return nav.children.filter(node=>node.name==='a');
+ }
+ const signedFeed=await(await fetch(base+'/community',{headers:{Cookie:member}})).text();
+ for(const [html,signedIn] of [[publicHtml,false],[signedFeed,true]]){
+  const page=parseDocument(html),scopes=navigation(page,'Feed scope'),personal=navigation(page,'Manage posts and your account');
+  const destination=href=>signedIn?href:'/login?next='+encodeURIComponent(href);
+  assert.deepEqual(scopes.map(link=>link.attribs.href),['/community',destination('/community?feed=following'),'/community/members']);
+  assert.equal(scopes[0].attribs['aria-current'],'page');
+  assert.deepEqual(personal.map(link=>link.attribs.href),['/workspace/bookmarks','/workspace','/workspace/notifications','/workspace/account'].map(destination));
+ }
+ const rail=navigation(parseDocument(memberHtml),'Community navigation');
+ assert.deepEqual(rail.map(link=>link.attribs['data-nav-key']),['feed','members','following','bookmarks','posts','notifications','account']);
  for(const [locale,heading] of [['en','Space canvas'],['zh','空间画布']]){
   const headers={Cookie:member+'; site-locale='+locale};
   const directory=await(await fetch(base+'/blogs',{headers})).text();

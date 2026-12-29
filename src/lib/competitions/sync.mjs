@@ -50,7 +50,11 @@ export function ensureTable(db) {
   );
   CREATE TABLE IF NOT EXISTS competition_aliases (
     alias TEXT PRIMARY KEY, stable_id TEXT NOT NULL
-  )`);
+  );
+  CREATE TABLE IF NOT EXISTS competition_first_seen (
+    source TEXT NOT NULL, event_id TEXT NOT NULL, listed_day TEXT,
+    PRIMARY KEY(source,event_id)
+  ) WITHOUT ROWID`);
   initialized.add(db);
 }
 // A single conditional write claims a source across workers. No DB transaction spans a fetch.
@@ -69,6 +73,14 @@ export async function syncFeeds(db,sources,read,{force=false,at=Date.now(),hours
       AND (attempted=updated OR failed=1 OR attempted<=?)
       AND (?=1 OR (attempted<=? AND (updated IS NULL OR updated<=?)))`);
   const success=db.prepare('UPDATE competition_cache SET records=?,updated=?,failed=0 WHERE source=? AND attempted=?');
+  // Index only committed snapshots, including the baseline from older versions.
+  // A feed may drop an event temporarily or rotate a short first page.
+  const remember=db.prepare(`INSERT OR IGNORE INTO competition_first_seen(source,event_id,listed_day)
+    SELECT source,json_extract(item.value,'$.id'),json_extract(item.value,'$.listedDay')
+    FROM competition_cache,json_each(records) item WHERE source=? AND updated IS NOT NULL`);
+  const previous=db.prepare(`SELECT event_id,listed_day FROM competition_first_seen
+    WHERE source=? AND event_id IN (SELECT value FROM json_each(?))`);
+  const hasSnapshot=db.prepare('SELECT 1 FROM competition_cache WHERE source=? AND updated IS NOT NULL');
   const failure=db.prepare('UPDATE competition_cache SET failed=1 WHERE source=? AND attempted=?');
   const queue=sources.filter(source=>typeof source.load==='function');
   const results=[];
@@ -81,6 +93,15 @@ export async function syncFeeds(db,sources,read,{force=false,at=Date.now(),hours
         if(!Array.isArray(raw))throw Error('Invalid records');
         const rows=raw.map(value=>normalizeRecord(value,id)).filter(Boolean).slice(0,350);
         if(!rows.length && (raw.length || !source.allowEmpty))throw Error('No verified records');
+        // A first import is a baseline. Do not mark an entire back catalogue as new.
+        if(hasSnapshot.get(id)){
+          remember.run(id);
+          const prior=new Map(previous.all(id,JSON.stringify(rows.map(row=>row.id))).map(r=>[r.event_id,r.listed_day]));
+          for(const item of rows){
+            const day=prior.has(item.id)?prior.get(item.id):todayInChina(at);
+            if(day)item.listedDay=day;
+          }
+        }
         if(success.run(JSON.stringify(rows),at,id,at).changes)results.push({id,count:rows.length});
       }catch(error){
         if(failure.run(id,at).changes)results.push({id,error:error?.cause?.code || error?.name || 'Error'});

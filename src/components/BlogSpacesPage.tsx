@@ -73,7 +73,7 @@ export async function BlogSpacesPage({req,query={}}:{req:Request;query?:Director
  const visibleGallery=gallerySpaces.slice(0,galleryLimit);
  const gallery=<section className="blog-discovery-gallery" aria-label={galleryLabels.directory}>
   <div className="blog-discovery-caption">
-   <h2><Icon name="layers"/>{galleryLabels.directory}</h2>
+   <h2>{galleryLabels.directory}</h2>
    {visibleGallery.some(space=>space.showcase)&&<span>{say('含虚构人物示例','Includes fictional profiles','架空の人物の作例を含む')}</span>}
   </div>
   <BlogSpaceGallery spaces={visibleGallery} labels={galleryLabels} browseHref="#blog-public-directory"/>
@@ -86,13 +86,19 @@ export async function BlogSpacesPage({req,query={}}:{req:Request;query?:Director
     <p>{search?say('换个关键词，或查看全部公开空间。','Try another keyword or view all public spaces.','キーワードを変えるか、すべての公開スペースをご覧ください。'):say('创建博客，记录和分享你的内容。','Create a blog to write and share your work.','ブログを作って、記録や作品を共有しましょう。')}</p></div>
    </div>}
  </section>;
- const searchLabel=say('搜索作者、空间或介绍','Search authors, spaces or introductions','作者・スペース・紹介文を検索');
+ const searchLabel=say('搜索作者、空间或介绍','Search public spaces','作者・スペースを検索');
  return <div className="blog-spaces-page blog-directory-page" data-blog-spaces data-spaces-surface="directory">
   <header className="blog-directory-heading">
-   <div><h1>{t('博客空间')}</h1><p>{say('浏览个人主页、作品集和写作笔记。','Discover homepages, portfolios and journals.','個人サイト、作品集、日記を探す。')}</p></div>
+   <div className="blog-directory-brand">
+    <div className="blog-directory-mark"><Icon name="layers"/></div>
+    <div>
+     <h1>{t('博客空间')}</h1>
+     <a href="#blog-public-directory">{search?say('搜索结果','Search results','検索結果'):say('公开空间','Public spaces','公開スペース')} {number(matches.length)}<Icon name="chevron-down"/></a>
+    </div>
+   </div>
    <form key={search} className="blog-directory-search" action="/blogs" method="get" role="search" aria-label={say('搜索公开博客空间','Search public blog spaces','公開ブログを検索')}>
     <label className="blog-directory-search-field" htmlFor="blog-directory-query"><Icon name="search"/><input id="blog-directory-query" type="search" name="q" defaultValue={search} maxLength={120} placeholder={searchLabel} aria-label={searchLabel} enterKeyHint="search"/></label>
-    <button type="submit">{say('搜索','Search','検索')}</button>
+    <button type="submit" aria-label={say('搜索','Search','検索')}><Icon name="arrow"/></button>
    </form>
    <Link className="blog-directory-create" href="/workspace/blog"><Icon name="plus"/>{t('创建我的空间')}</Link>
   </header>

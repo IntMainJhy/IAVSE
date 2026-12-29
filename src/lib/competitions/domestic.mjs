@@ -36,7 +36,8 @@ async function contestDdl(get) {
     const organizer = typeof e.organizer === 'string' ? e.organizer.trim().slice(0,100) : '';
     rows.push({...base,title,url:e.official_url,kind:/黑客松|hackathon/i.test(title)?'hackathon':
       /程序设计|算法编程/.test(title)?'programming':/全国|中国大学生/.test(title)?'national':'platform',
-      start,end,deadline,summary:(organizer ? organizer + '。' : '') + '赛程来自 Contest DDL，具体场次和报名要求见赛事公告。'});
+      start,end,deadline,registrationStart:civilDay(e.registration_start),
+      summary:(organizer ? organizer + '。' : '') + '赛程来自 Contest DDL，具体场次和报名要求见赛事公告。'});
   }
   return rows;
 }

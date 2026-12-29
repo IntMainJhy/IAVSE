@@ -1,3 +1,4 @@
+import {todayInChina} from './model.mjs';
 // Only the approved, normalized event may cross into the public calendar.
 const initialized=new WeakSet();
 export const submissionSource={id:'community',name:'用户投稿',url:'/competitions?source=community'};
@@ -17,5 +18,9 @@ export function ensureSubmissions(d){
 }
 export function approvedSubmissions(d){
   ensureSubmissions(d);
-  return d.prepare("SELECT event FROM competition_submissions WHERE status='approved'").all().map(row=>JSON.parse(row.event));
+  return d.prepare("SELECT event,reviewed FROM competition_submissions WHERE status='approved'").all().map(row=>{
+    const event=JSON.parse(row.event),at=Date.parse(row.reviewed);
+    if(Number.isFinite(at))event.listedDay=todayInChina(at);
+    return event;
+  });
 }

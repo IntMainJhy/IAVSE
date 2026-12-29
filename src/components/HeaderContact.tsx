@@ -14,7 +14,7 @@ const contacts=[
 ];
 
 export function HeaderContact(){
- const {t}=useLocale(),path=usePathname(),id=useId(),[selected,setSelected]=useState<number|null>(null),panel=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement|null>(null);
+ const {t,locale}=useLocale(),path=usePathname(),id=useId(),[selected,setSelected]=useState<number|null>(null),panel=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement|null>(null);
  const position=useCallback(()=>{
   const node=panel.current,source=trigger.current;if(!node||!source)return;
   const rect=source.getBoundingClientRect(),box=node.getBoundingClientRect();
@@ -37,8 +37,7 @@ export function HeaderContact(){
  const item=selected===null?null:contacts[selected];
  return <>
   <div className="header-contact" aria-label={t('联系与赞赏')}>
-   <div className="header-contact-wide">{contacts.map((item,index)=><button key={item.id} type="button" aria-label={t(item.title)} title={t(item.title)} aria-haspopup="dialog" aria-controls={id} aria-expanded={selected===index} onClick={event=>open(index,event.currentTarget)}><Icon name={item.icon}/><span>{t(item.short)}</span></button>)}</div>
-   <button type="button" className="header-contact-compact" aria-label={t('联系与赞赏')} title={t('联系与赞赏')} aria-haspopup="dialog" aria-controls={id} aria-expanded={selected!==null} onClick={event=>open(selected??0,event.currentTarget)}><Icon name="comment"/></button>
+   <button type="button" className="header-contact-compact" aria-label={t('联系与赞赏')} title={t('联系与赞赏')} aria-haspopup="dialog" aria-controls={id} aria-expanded={selected!==null} onClick={event=>open(selected??0,event.currentTarget)}><Icon name="comment"/><span>{locale==='zh'?'联系':locale==='ja'?'連絡':'Contact'}</span></button>
   </div>
   {item&&createPortal(<div id={id} ref={panel} className="contact-popover" popover="auto" role="dialog" tabIndex={-1} aria-labelledby={id+'-title'} onToggle={event=>{
    const node=event.currentTarget;if(node.matches(':popover-open'))return;

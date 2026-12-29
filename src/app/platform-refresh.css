@@ -21,6 +21,12 @@
 /* PortfolioRuntime places the public shell beside the route content. */
 body:has(> .iavse-platform-shell:is([data-iavse-platform=public],[data-iavse-platform=home])){
  --platform-ink:#222844;
+ --platform-title-font:var(--platform-font);
+ --platform-gutter:40px;
+ --platform-content-width:min(1240px,calc(100% - var(--platform-gutter) * 2));
+ --platform-inset:max(var(--platform-gutter),calc((100% - 1240px)/2));
+ --platform-rule:var(--platform-line);
+ --platform-secondary:var(--platform-muted);
  --platform-muted:#545c79;
  --platform-accent:#494fb7;
  --platform-selected:#cdd6ff;
@@ -44,14 +50,6 @@ body:has(> .iavse-platform-shell:is([data-iavse-platform=public],[data-iavse-pla
 }
 html,body{overflow-x:clip}
 ::selection{background:var(--platform-lime);color:var(--platform-ink)}
-html:root[data-home-style] body .iavse-header.iavse-header--plain[data-iavse-header]{padding-inline:max(32px,calc((100% - 1600px)/2));gap:48px;font-family:var(--platform-font)}
-html:root[data-home-style] body .iavse-header.iavse-header--plain .iavse-header__brand>.site-brand-mark{width:34px;height:34px;flex-basis:34px;padding:8px;border-radius:11px;background:var(--platform-selected);transition:transform var(--motion-short) var(--motion-ease)}
-html:root[data-home-style] body .iavse-header.iavse-header--plain .iavse-header__brand:hover>.site-brand-mark{transform:rotate(-8deg)}
-html:root[data-home-style] body .iavse-header.iavse-header--plain :is(.iavse-header__link,.organic-login-nav){min-height:44px;border-radius:999px;padding-inline:20px;font-size:14px;transition:background-color var(--motion-short) ease,color var(--motion-short) ease,transform var(--motion-fast) ease}
-html:root[data-home-style] body .iavse-header.iavse-header--plain :is(.iavse-header__link,.organic-login-nav):active{transform:scale(.97)}
-html:root[data-home-style] body .iavse-header.iavse-header--plain .organic-login-nav:hover{background:var(--platform-selected);border-color:var(--platform-selected)}
-html:root[data-home-style] body .iavse-header.iavse-header--plain :is(.iavse-repository-links a,.language-trigger){border-radius:999px}
-html:root[data-home-style] body .iavse-header.iavse-header--plain .iavse-header__brand>span{font-family:var(--platform-wordmark);font-size:35px}
 .rbp-surface .platform-primary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;width:max-content;max-width:100%;padding:12px 24px;border:1px solid var(--platform-ink);border-radius:999px;background:var(--platform-ink);color:var(--platform-paper);font:500 15px/1.5 var(--platform-font);text-decoration:none;transition:background-color var(--motion-short) ease,color var(--motion-short) ease,transform var(--motion-fast) ease}
 .rbp-surface .platform-primary:hover{background:var(--platform-lime);color:var(--platform-ink);border-color:var(--platform-lime)}
 .rbp-surface .platform-primary:active{transform:translateY(1px)}
@@ -61,16 +59,12 @@ html:root[data-home-style] body .iavse-header.iavse-header--plain .iavse-header_
 html:root[data-ui][data-color-mode] body #design-directory :is(a,button,select):focus-visible{outline:2px solid var(--platform-accent);outline-offset:3px}
 
 /* Motion is local to the control; authored previews and document bodies are excluded. */
-@media(max-width:1100px){
- html:root[data-home-style] body .iavse-header.iavse-header--plain[data-iavse-header]{gap:20px;padding-inline:24px}
- html:root[data-home-style] body .iavse-header.iavse-header--plain .iavse-header__link{padding-inline:12px}
-}
-@media(max-width:767px){
- html:root[data-home-style] body .iavse-header.iavse-header--plain[data-iavse-header]{gap:12px;padding-inline:20px}
- html:root[data-home-style] body .iavse-header.iavse-header--plain .iavse-header__brand>span{font-size:30px}
-}
 @media(prefers-reduced-motion:reduce){
- html:root[data-home-style] body .iavse-header.iavse-header--plain :is(a,button,.site-brand-mark),
  .rbp-surface .platform-primary,
  html:root[data-ui][data-color-mode] body #design-directory :is(a,button,img,select,.design-card-preview,.resource-tab-link::after){transition:none;animation:none}
 }
+
+@media(max-width:1199px){body:has(> .iavse-platform-shell[data-iavse-platform]){--platform-gutter:32px}}
+@media(max-width:1019px){body:has(> .iavse-platform-shell[data-iavse-platform]){--platform-gutter:24px}}
+@media(max-width:759px){body:has(> .iavse-platform-shell[data-iavse-platform]){--platform-gutter:18px}}
+@media(max-width:374px){body:has(> .iavse-platform-shell[data-iavse-platform]){--platform-gutter:14px}}
