@@ -2,7 +2,7 @@
 
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {ArrowRight, ChevronLeft, ChevronRight, Pause, Play} from 'lucide-react';
-import {competitionHighlights} from '@/lib/competitions/highlights.mjs';
+import {competitionHighlights,reviewedBanner} from '@/lib/competitions/highlights.mjs';
 import type {Entry} from './CompetitionDirectory';
 import './spotlight.css';
 
@@ -11,7 +11,7 @@ type Props={
   today:string;
   locale:string;
   kinds:Record<string,string>;
-  onOpen:(row:Entry)=>void;
+  onOpen:(row:Entry,poster?:string)=>void;
 };
 
 function artwork(item:Entry){
@@ -29,12 +29,29 @@ export function CompetitionSpotlight({items,today,locale,kinds,onOpen}:Props){
   const [hover,setHover]=useState(false);
   const [holding,setHolding]=useState(false);
   const [visible,setVisible]=useState(false);
+  const [media,setMedia]=useState<Record<string,'poster'|'illustration'>>({});
   const root=useRef<HTMLElement>(null);
+  const image=useRef<HTMLImageElement>(null);
   const touch=useRef<{x:number;y:number}|null>(null);
   const dragged=useRef(false);
   const count=slides.length;
   const index=count?position%count:0;
+  const activeId=slides[index]?.item.id;
   const playing=count>1&&visible&&!hover&&!holding&&!paused;
+
+  useEffect(()=>{
+    const element=image.current;
+    if(!element||!activeId)return;
+    // The browser can finish a cached request before React hydrates the page.
+    const update=()=>setMedia(m=>({...m,[activeId]:element.naturalWidth?'poster':'illustration'}));
+    if(element.complete){update();return;}
+    element.addEventListener('load',update);
+    element.addEventListener('error',update);
+    return ()=>{
+      element.removeEventListener('load',update);
+      element.removeEventListener('error',update);
+    };
+  },[activeId]);
 
   useEffect(()=>{
     if(!root.current||count<2)return;
@@ -61,6 +78,10 @@ export function CompetitionSpotlight({items,today,locale,kinds,onOpen}:Props){
 
   if(!count)return null;
   const {item,reason}=slides[index];
+  const posterUrl=(id:string)=>'/competitions/posters/'+id;
+  const nextItem=slides[(index+1)%count].item;
+  const state=media[item.id]||'loading';
+  const checkDate=!!reviewedBanner(item);
   const change=(next:number)=>{
     setPaused(true);
     setPosition((next+count)%count);
@@ -73,7 +94,7 @@ export function CompetitionSpotlight({items,today,locale,kinds,onOpen}:Props){
   const date=new Date(item.deadline+'T00:00:00Z').toLocaleDateString(locale,{
     month:'short',day:'numeric',year:today.slice(0,4)===item.deadline.slice(0,4)?undefined:'numeric',timeZone:'UTC'
   });
-  return <section className="ct-feature" ref={root} data-scene={artwork(item)} aria-label={label}
+  return <section className="ct-feature" ref={root} data-scene={artwork(item)} data-media={state} aria-label={label}
     aria-roledescription={say('轮播图','carousel','カルーセル')}
     onPointerEnter={e=>{if(e.pointerType==='mouse')setHover(true)}} onPointerLeave={()=>setHover(false)}
     onFocus={event=>{if(event.target.matches(':focus-visible'))setPaused(true)}}
@@ -107,14 +128,19 @@ export function CompetitionSpotlight({items,today,locale,kinds,onOpen}:Props){
       onClick={e=>{
         if(dragged.current&&e.detail){dragged.current=false;return;}
         setPaused(true);
-        onOpen(item);
+        onOpen(item,state==='poster'?posterUrl(item.id):undefined);
       }}>
+      <span className="ct-feature-art" aria-hidden="true">
+        <img ref={image} key={item.id} src={posterUrl(item.id)} alt="" draggable={false} decoding="async"/>
+      </span>
       <span className="ct-feature-content" key={item.id} aria-live={paused?'polite':'off'} aria-atomic="true">
         <span className="ct-feature-topic">{topic}<i/>{kinds[item.kind]}</span>
-        <strong>{item.title}</strong>
-        <span className="ct-feature-date">{locale==='en'&&'Apply by '}<time dateTime={item.deadline}>{date}</time> {say('报名截止','','応募締切')}<ArrowRight size={17}/></span>
+        <strong data-long={item.title.length>31} data-spaced={/\s/.test(item.title)}>{item.title}</strong>
+        <span className="ct-feature-date">{checkDate?say('截止时间以报名页为准','See entry page for date','応募ページで締切を確認'):
+          <>{locale==='en'&&'Apply by '}<time dateTime={item.deadline}>{date}</time> {say('报名截止','','応募締切')}</>}<ArrowRight size={16}/></span>
       </span>
     </button>
+    {visible&&count>1&&<img hidden alt="" fetchPriority="low" src={posterUrl(nextItem.id)}/>}
     {count>1&&<div className="ct-feature-controls">
       <button type="button" aria-label={prev} onClick={()=>change(index-1)}><ChevronLeft size={17}/></button>
       <span>{index+1} / {count}</span>

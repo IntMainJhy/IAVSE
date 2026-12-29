@@ -22,3 +22,13 @@ export function competitionHighlights(items,today){
   }
   return picks;
 }
+
+// The Saikr event page renders its banner only after client-side navigation.
+// This reviewed source is bound to one edition. The dated text in the banner
+// differs from the live entry panel, so display only its right-hand artwork.
+export function reviewedBanner(item){
+  if(item.url==='https://new.saikr.com/vse/apmcmlz26'&&item.start==='2026-12-24'&&
+     item.title==='2026年第十六届亚太地区大学生数学建模竞赛之五岳杯量子计算数学建模挑战赛'){
+    return 'https://publicqn.saikr.com/saikr/contest/1794371023146/1794371023146uhr9mmakhdj.png';
+  }
+}

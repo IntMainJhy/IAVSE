@@ -106,6 +106,7 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
     dateToggle.current?.focus({preventScroll:true});
   }
   const [selected,setSelected]=useState<Entry|null>(null);
+  const [selectedPoster,setSelectedPoster]=useState<string>();
   const {today,sources}=data;
   const items:Entry[]=data.items;
   const byId=new Map(sources.map(s=>[s.id,s]));
@@ -171,7 +172,8 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
     setSaved(next);
     try{localStorage.setItem(bookmarkKey,JSON.stringify(next))}catch{setLocalOnly(true)}
   }
-  function open(item:Entry|null){
+  function open(item:Entry|null,poster?:string){
+    setSelectedPoster(poster);
     if(item){
       const url=new URL(location.href);
       url.searchParams.set('event',item.id);
@@ -182,6 +184,7 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
     modal.current?.scrollTo(0,0);
   }
   function dismiss(){
+    setSelectedPoster(undefined);
     const url=new URL(location.href);
     if(url.searchParams.has('event')&&!url.searchParams.has('view')){
       url.searchParams.delete('event');history.replaceState(null,'',url);
@@ -337,6 +340,7 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
         <button className="ct-close" aria-label={say('关闭','Close','閉じる')} onClick={()=>modal.current?.close()}><X size={19}/></button>
         {selected&&detailsSource?<><div className="ct-tags"><span>{kinds[selected.kind]}</span><b>{statuses[phaseOf(selected,today)]}</b></div>
           {saveButton(selected)}<h2 id="ct-title">{selected.title}</h2>
+          {selectedPoster&&<img className="ct-event-poster" src={selectedPoster} alt={selected.title} onError={()=>setSelectedPoster(undefined)}/>}
           {selected.summary&&<p>{selected.summary}</p>}
           <dl>
             {selected.registrationStart&&selected.registrationStart<=selected.deadline&&<div><dt>{say('开放报名','Registration opens','応募開始')}</dt><dd>{dayLabel(selected.registrationStart)}</dd></div>}

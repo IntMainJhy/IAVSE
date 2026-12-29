@@ -86,7 +86,7 @@ function pageTooLarge(){
   return new PageAccessError(422,tooBig,'body_too_large');
 }
 
-async function readBody(res,limit,expected) {
+async function readBody(res,limit,expected,binary=false) {
   try {
     const type=res.headers['content-type']||'';
     const encoding=String(res.headers['content-encoding']||'identity').trim().toLowerCase();
@@ -114,6 +114,7 @@ async function readBody(res,limit,expected) {
         throw new PageAccessError(422,unsupported,'invalid_encoding');
       }
     }
+    if(binary)return bytes;
     const declared=type.match(/charset\s*=\s*["']?([a-zA-Z0-9_-]+)/i)?.[1];
     const head=bytes.subarray(0,2048).toString('latin1');
     const charset=declared||head.match(/<meta\b[^>]*\bcharset\s*=\s*["']?([a-zA-Z0-9_-]+)/i)?.[1]||'utf-8';
@@ -164,7 +165,18 @@ function httpAccessError(res) {
 const transientConnection=new Set(['ECONNRESET','ECONNREFUSED','EHOSTUNREACH','ENETUNREACH','ETIMEDOUT','EPIPE']);
 const transientResponse=new Set([502,504,520,521,522,523,524]);
 
-export function createPageReader({resolve=lookup,request=get,timeout=15000}={}) {
+export function createPageReader(options){
+  return createReader(options,false);
+}
+
+// Posters must pass the same public DNS, pinned TLS and redirect checks as event pages.
+export function createPosterReader(options){
+  const read=createReader(options,true);
+  return url=>read(url,bytes=>bytes);
+}
+
+function createReader({resolve=lookup,request=get,timeout=15000}={},poster) {
+  const accept=poster?'image/webp, image/png, image/jpeg, image/avif':'text/html, application/xhtml+xml';
   return async (input,visit)=>{
     const expires=Date.now()+timeout;
     const signal=AbortSignal.timeout(timeout);
@@ -205,7 +217,7 @@ export function createPageReader({resolve=lookup,request=get,timeout=15000}={}) 
         const requestSignal=attempt?AbortSignal.any([signal,attempt.signal]):signal;
         const options={
           hostname:address,servername:url.hostname,path:url.pathname+url.search,
-          headers:{host:url.hostname,accept:'text/html, application/xhtml+xml','accept-encoding':'gzip, br, deflate','user-agent':'IAVSE-Competition/1.0'}
+          headers:{host:url.hostname,accept,'accept-encoding':'gzip, br, deflate','user-agent':'IAVSE-Competition/1.0'}
         };
         let res;
         try{
@@ -255,6 +267,7 @@ export function createPageReader({resolve=lookup,request=get,timeout=15000}={}) 
           res.destroy();
           throw error;
         }
+        if(poster)return readBody(res,6*1024*1024,/^image\/(?:png|jpeg|webp|avif)\s*(?:;|$)/i,true);
         const html=await readBody(res,maxBytes,/^(?:text\/html|application\/xhtml\+xml)\s*(?:;|$)/i);
         return {html,url:current};
       }
@@ -363,7 +376,7 @@ function locationInfo(event,meta,text) {
   return {country,region,mode};
 }
 
-function pageInfo(html,input,strict=false) {
+export function pageInfo(html,input,strict=false) {
   const url=submissionUrl(input);
   requireValue(html.length<=maxBytes&&(html.match(/</g)||[]).length<=60000,unsupported,422);
   const doc=parseDocument(html);
@@ -400,7 +413,7 @@ function pageInfo(html,input,strict=false) {
   }
   const body=chunks.join(' ').slice(0,100000);
   const text=[title,body,summary].join('\n').normalize('NFKC');
-  return {url,meta,event,events,titles,title,summary,body,text,scheduleLink,list};
+  return {url,meta,event,events,titles,title,summary,body,text,scheduleLink,list,doc};
 }
 
 export function parseCompetitionPage(html,input) {
