@@ -16,7 +16,7 @@ import {legalConsultationResource} from '@/lib/legal-consultation.mjs';
 import {SkillCopyBlock} from './SkillInstallation';
 import {CatalogHeading,CatalogResults} from './CatalogLayout';
 import {CatalogNavigation} from './CatalogNavigation';
-import {ArrowRight,ArrowUpRight} from 'lucide-react';
+import {ArrowRight,ArrowUpRight,Globe,BookOpen,Sparkles} from 'lucide-react';
 import {websitePicks} from '@/lib/creator-picks.mjs';
 import {DirectoryFacet} from './DirectoryFacet';
 import {CatalogArtwork} from './CatalogArtwork';
@@ -37,18 +37,19 @@ export async function CatalogFilter({kind,q,category,categories}:{kind:'docs'|'r
 }
 export async function CatalogCards({items,kind='docs'}:{items:any[];kind?:string}){
  const {t}=await serverI18n();
- return <div className={'catalog-shelf catalog-shelf--'+kind}>{items.map(item=>{
+ const Glyph=kind==='docs'?BookOpen:kind==='skills'?Sparkles:Globe;
+ return <div className={'catalog-shelf catalog-shelf--'+kind}>{items.map((item,index)=>{
   const identity=catalogCardIdentity(item),reference=kind==='resources'&&referenceIds.has(item.id);
   const Arrow=identity.external?ArrowUpRight:ArrowRight;
   return <article className="catalog-resource-card" key={item.id||item.url} data-catalog-kind={kind} data-category={item.category}>
    <Link className="collection-file" prefetch={false} href={item.url} target={identity.external?'_blank':undefined} rel={identity.external?'noopener noreferrer':undefined}>
+    <span className="collection-tab"><Glyph size={16} aria-hidden="true"/>{kind==='docs'?String(index+1).padStart(2,'0'):t(catalogCategoryLabel(item.category||catalogNames[kind]))}</span>
     <div className="collection-sheet">
      <div className="library-card-heading">
       <CatalogArtwork id={item.id} category={item.category} mark={kind==='resources'?identity.mark:undefined} coverId={item.coverId}/>
       <div className="library-card-identity">
        <h3>{reference?t(item.title):item.title}</h3>
        <div className="library-card-source"><span>{identity.hostname||item.authorName||'IAVSE'}</span>
-        {kind!=='docs'&&<span className="library-sections">{t(catalogCategoryLabel(item.category||catalogNames[kind]))}</span>}
         {kind==='docs'&&item.sectionCount>0&&<span className="library-sections">{t('{0} 节',[item.sectionCount])}</span>}
         <SiteOwnerBadge siteOwner={item.authorSiteOwner} compact/></div>
       </div>
@@ -64,7 +65,7 @@ export async function CatalogCards({items,kind='docs'}:{items:any[];kind?:string
 export async function MemberCatalog({kind,query={}}:{kind:string;query?:CatalogQuery}){const {t}=await serverI18n();const filters=skillFilters(query);const {items}=publicCatalog({summary:true,kind,q:String(query.q||''),category:kind==='skills'&&filters.category!=='all'?filters.category:String(query.category||''),tool:kind==='skills'&&filters.tool!=='all'?skillAiTools.find((item:any)=>item.id===filters.tool)?.label||'':''},await catalogRequest());return <section className="member-catalog"><div className="learning-section-heading"><h2>{t('成员分享')}</h2><Link className="space-link" href={'/'+kind+'?compose=1'}>{t('分享到这里')}</Link></div>{items.length?<CatalogCards items={items} kind={kind}/>:<div className="catalog-empty"><p>{t('这里等待你的第一份分享。')}</p><p>{t('发布后会同时出现在这个栏目和社区。')}</p></div>}</section>}
 export async function ResourcesPage({query={}}:{query?:CatalogQuery}){const {t,locale}=await serverI18n(),q=String(query.q||''),category=String(query.category||'');const legacy=publicContent('resources').map((row:any)=>({...localizeContent(row,locale),url:'/resources/'+encodeURIComponent(row.slug),authorName:'IAVSE'}));const members=publicCatalog({summary:true,kind:'resources'},await catalogRequest()).items;const all=[...resourceWebsites,legalConsultationResource(locale),...members,...legacy];const categories=[...new Set(all.map((x:any)=>x.category).filter(Boolean))] as string[];const items=all.filter((x:any)=>(!category||x.category===category)&&(!q||[x.title,x.summary,x.category].join(' ').toLowerCase().includes(q.toLowerCase())));
  return <div className="catalog-library-page">
-  <CatalogHeading kind="resources" title={t('网站与工具')} action={t('分享资源')} query={query} categoryCount={categories.length}/>
+  <CatalogHeading title={t('网站与工具')} description={t('值得收藏的网站、工具与灵感，由每个人一起发现。')} action={t('分享资源')} href="/resources?compose=1"/>
   <CatalogFilter kind="resources" q={q} category={category} categories={categories}/>
   <CatalogResults title={t('常逛的网站')} items={!q&&!category?websitePicks([...legacy,...resourceWebsites]):[]}>
    <p role="status">{items.length} {t('项资源')}</p>

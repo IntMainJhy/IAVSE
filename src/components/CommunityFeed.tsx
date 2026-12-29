@@ -38,20 +38,13 @@ function AccountIdentity({user}:{user:Doc|null}){const {t:tr}=useLocale();
  </div>;
 }
 
-export function CommunityNavigation({user,active='feed',compose=true,personalOnly=false}:{user:Doc|null,active?:string,compose?:boolean,personalOnly?:boolean}){const {t:tr}=useLocale();
+export function CommunityNavigation({user,active='feed',compose=true}:{user:Doc|null,active?:string,compose?:boolean}){const {t:tr}=useLocale();
  const seed=usePageSeed('/api/community/notification-count'),[unread,setUnread]=useState(seed?.data?.unread||0);
  useEffect(()=>{if(!user){setUnread(0);return;}let live=true;const refresh=()=>{if(!document.hidden)api('/api/community/notification-count').then(result=>{if(live)setUnread(result.unread);}).catch(()=>{});};refresh();const timer=window.setInterval(refresh,60000);window.addEventListener('community-social-change',refresh);return()=>{live=false;window.clearInterval(timer);window.removeEventListener('community-social-change',refresh);};},[user?.id]);
  const login=(next:string)=>user?next:'/login?next='+encodeURIComponent(next);
  const items=[['feed','社区动态','home','/community'],['members','发现成员','search','/community/members'],['following','关注动态','user',login('/community?feed=following')],['bookmarks','我的收藏','bookmark',login('/workspace/bookmarks')],['posts','我的投稿','file',login('/workspace')],['notifications','消息通知','bell',login('/workspace/notifications')],['account','个人账号','user',login('/workspace/account')]];
  const rail=useCommunityRail(),nav=useRef<HTMLElement>(null);
  useCommunitySidebarMotion(nav,active);
- if(personalOnly)return <nav className="community-personal" aria-label={tr('管理分享与个人账号')}>
-  <AccountIdentity user={user}/>
-  {items.filter(([key])=>['bookmarks','posts','notifications','account'].includes(key)).map(([key,label,icon,href])=>
-   <Link key={key} href={href}><Icon name={icon}/>{tr(label)}
-    {key==='notifications'&&unread>0&&<span aria-label={tr('{0} 条未读消息',[unread])}>{unread>99?'99+':unread}</span>}
-   </Link>)}
- </nav>;
  return <>
   <aside className="feed-navigation" ref={rail}>
    <nav ref={nav} aria-label={tr("社区导航")} className="feed-nav-links">

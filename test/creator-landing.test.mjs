@@ -23,18 +23,13 @@ function components(locale='zh',{user=null,pathname='/',style='brand',publicUrl}
  // Keep the real home, hub and tabs; replace only the database-backed directory boundary.
  const directory=kind=>async props=>{
   reads.push({kind,...props});
-  const title={designs:'UI 设计',skills:'AI Skills',docs:'文档',resources:'网站与工具'}[kind];
-  const heading=kind==='designs'?React.createElement(React.Fragment,null,React.createElement('h1',null,title),props.navigation):
-    React.createElement(load(path.join(sourceRoot,'components/CatalogLayout.tsx')).CatalogHeading,{kind,title,query:props.query,categoryCount:0,action:'投稿'});
-  return React.createElement('section',{'data-resource-directory':kind},await serverTree(heading));
+  return React.createElement('section',{'data-resource-directory':kind},React.createElement('h1',null,{designs:'UI 设计',skills:'AI Skills',docs:'文档',resources:'网站与工具'}[kind]),await serverTree(props.navigation));
  };
  const modules={
   react:React,'react/jsx-runtime':runtime,
   'react-dom':{createPortal:()=>null},
   'next/link':{useLinkStatus:()=>({pending:false}),default:({prefetch,scroll,children,...props})=>{linkProps.push({href:props.href,prefetch,scroll});return React.createElement('a',props,children);}},
   'next/image':{default:image},
-  'next/form':{default:({prefetch,...props})=>React.createElement('form',props)},
-  './FeaturedPicks':{FeaturedPicks:()=>null},
   'next/navigation':{usePathname:()=>pathname,useRouter:()=>({refresh:()=>{}})},
   'lucide-react':new Proxy({},{get:()=>()=>null}),
   'motion/react':{useReducedMotion:()=>true,motion:new Proxy({},{get:(_,tag)=>motionTag(tag)}),LayoutGroup:({children})=>children,AnimatePresence:({children})=>children},
@@ -220,11 +215,7 @@ test('the plain header keeps brand, account and language controls without glass 
   const brand=find(header,n=>n.name==='a'&&n.attribs.class==='iavse-header__brand')[0];
   assert.equal(brand.attribs.href,'/');assert.equal(find(brand,n=>n.name==='svg'&&n.attribs.class==='site-brand-mark').length,1,'the original IAVSE mark stays visible');
   const identity=find(header,n=>n.attribs.class==='iavse-header__identity')[0],children=(identity.children||[]).filter(n=>n.type==='tag');
-  assert.equal(children.filter(n=>Object.hasOwn(n.attribs,'data-language-switcher')).length,1,'language stays on the account side');
-  const projectMenu=children.find(n=>n.name==='details'&&n.attribs.class==='iavse-projects');
-  assert.ok(projectMenu);
-  assert.deepEqual(find(projectMenu,n=>n.name==='a').map(a=>a.attribs.href),
-   ['/downloads','https://vibe-ssh.intmainjhy.cn/','https://github.com/IntMainJhy/IAVSE','https://atomgit.com/InMainJhy/IAVSE']);
+  assert.ok(Object.hasOwn(children.at(-1).attribs,'data-language-switcher'),'language stays on the account side');
   assert.equal(find(identity,n=>Object.hasOwn(n.attribs,user?'data-auth-account':'data-auth-login')).length,1);
   assert.equal(find(find(document,n=>n.name==='footer')[0],n=>Object.hasOwn(n.attribs,'data-language-switcher')).length,0);
   for(const link of find(nav[0],n=>n.name==='a')){

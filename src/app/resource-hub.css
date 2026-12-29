@@ -1,11 +1,6 @@
-/* The root and /resources aliases have their own frame. /docs and /skills
-   use PublicFrame's organic-main, with the same measurements. */
-html:root[data-ui][data-color-mode] body .rbp-surface .content-resource-hub{
- width:var(--platform-content-width);max-width:none;margin-inline:auto;min-height:70svh;
- padding:clamp(26px,3vw,42px) 0 56px!important;
- background:var(--platform-paper)!important;color:var(--platform-ink);
-}
+/* One content frame for the real resource categories on Home and /resources. */
+html:root[data-ui][data-color-mode] body .rbp-surface .content-resource-hub{width:min(1600px,calc(100% - 80px));max-width:none;margin:0 auto;padding:var(--resource-top,28px) 0 56px!important;min-height:70svh;background:#fff!important;color:#1d1d1f;--resource-frame-canvas:#fff;--resource-frame-surface:#fff;--resource-frame-soft:#f5f5f7;--resource-frame-ink:#1d1d1f;--resource-frame-muted:#6e6e73;--resource-frame-line:#e5e5e7;--resource-frame-accent:#1d1d1f}
 .content-resource-hub>[data-resource-panel]{min-width:0}
-@media(max-width:759px){
- html:root[data-ui][data-color-mode] body .rbp-surface .content-resource-hub{padding:18px 0 42px!important}
-}
+@media(max-width:767px){html:root[data-ui][data-color-mode] body .rbp-surface .content-resource-hub{width:calc(100% - 36px);padding:var(--resource-top,18px) 0 38px!important}}
+
+.content-resource-hub[data-resource-kind="designs"]{--resource-top:0px}

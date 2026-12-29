@@ -5,9 +5,10 @@ import {templateCoverSrcSet} from '@/lib/template-cover.mjs';
 import {followChoices,reducedMotion,selectedIndex,showResults} from '@/lib/catalog-motion';
 import {memo,useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {useSearchParams} from 'next/navigation';
-import {ArrowDownUp,ArrowUpRight,ChevronDown,CodeXml,LibraryBig,PanelsTopLeft,Search,SlidersHorizontal,SwatchBook,BriefcaseBusiness} from 'lucide-react';
+import {ArrowDownUp,ArrowUpRight,ChevronDown,CodeXml,PanelsTopLeft,SlidersHorizontal,SwatchBook} from 'lucide-react';
 import {Icon} from './Icons';
 import {DirectoryFacet} from './DirectoryFacet';
+import {SearchOrbit} from './SearchOrbit';
 import {useLocale} from './LocaleProvider';
 import {DesignPreviewCard,DesignPreviewDialog,type DesignPreviewItem} from './DesignQuickPreview';
 import {SCENARIOS,REFERENCE_INDUSTRIES,VISUAL_STYLES} from '@/lib/design-taxonomy.mjs';
@@ -228,31 +229,41 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
   setPreview(entry);
  }, []);
  return <section className="design-studio design-directory design-explorer" id="design-directory">
-  <header className="resource-heading">
-   <span className="resource-mark" aria-hidden="true"><LibraryBig size={29}/></span>
-   <div className="resource-title">
-    <h1>{t('资源目录')}</h1>
-    <p className="design-result" role="status" aria-busy={switching&&!slow}>{waitingForFavorites?t('正在读取收藏…'):loading&&!items.length&&slow?t('加载中…'):<>{page.total} {t('项资源')}{page.nextCursor&&<span> · {t('已显示')} {page.items.length}</span>}</>}</p>
+  <header className="design-library-heading">
+   <div className="directory-title">
+    <h1>
+     <span className="directory-headline">{locale==='en'?<><em>Good design</em> starts here.</>:locale==='ja'?<><em>よいデザイン</em>は、ここから。</>:<><em>好设计</em>，从这里开始。</>}</span>
+     <span className="directory-mobile-title">{t('资源目录')}</span>
+    </h1>
+    <p>{t('网站模板、设计规范与源码。')}</p>
    </div>
-   <div className="resource-actions">
-    <button type="button" className="dir-action dir-favorites" aria-pressed={filters.favorites==='1'} aria-label={t('收藏')+' '+favoriteCount} onClick={()=>update({favorites:filters.favorites?'':'1'})}>
-     <Icon name="heart"/><span className="favorite-label">{t('收藏')}</span>{favoriteCount>0&&<small>{favoriteCount}</small>}
-    </button>
-    {recommendations&&<button type="button" className="directory-toolkit-toggle" aria-expanded={toolkitOpen} aria-controls="directory-toolkit" onClick={()=>setToolkitOpen(value=>!value)}>
-     <BriefcaseBusiness size={17} aria-hidden="true"/>{t('创作工具箱')}<ChevronDown size={14} aria-hidden="true"/>
-    </button>}
-   </div>
-   {navigation}
+   {recommendations&&<button type="button" className="directory-toolkit-toggle" aria-expanded={toolkitOpen} aria-controls="directory-toolkit" onClick={()=>setToolkitOpen(value=>!value)}>
+    <svg width="40" height="34" viewBox="0 0 40 34" aria-hidden="true" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
+     <rect x="5" y="6" width="21" height="23" rx="4" fill="#ddd7ff" transform="rotate(-12 15 18)"/>
+     <g transform="rotate(10 23 18)">
+      <rect x="12" y="5" width="22" height="25" rx="4" fill="var(--platform-lime)"/>
+      <path d="M23 9Q24 16 31 17Q24 18 23 26Q22 18 15 17Q22 16 23 9Z" fill="currentColor" stroke="none"/>
+     </g>
+    </svg>
+    {t('创作工具箱')}<ChevronDown size={15} aria-hidden="true"/>
+   </button>}
+   <SearchOrbit>
+    <form className="directory-search" role="search" onSubmit={event=>{event.preventDefault();update({q:searchQuery.trim()})}}>
+     <Icon name="search"/>
+     <label className="community-sr" htmlFor="design-directory-query">{t('搜索设计资源')}</label>
+     <input id="design-directory-query" type="search" name="q" maxLength={120} value={searchQuery} onChange={event=>setSearchQuery(event.target.value)} placeholder={t('搜索设计资源')} autoComplete="off"/>
+     {searchQuery&&<button className="directory-search-clear" type="button" aria-label={t('清空搜索')} onClick={()=>{setSearchQuery('');update({q:''})}}><Icon name="close"/></button>}
+     <button type="submit" className="directory-search-submit">{t('搜索')}</button>
+    </form>
+   </SearchOrbit>
   </header>
   {recommendations&&<div id="directory-toolkit" data-expanded={toolkitOpen}>{recommendations}</div>}
   <div className="design-browse">
-   <form className="directory-search resource-search" role="search" onSubmit={event=>{event.preventDefault();update({q:searchQuery.trim()})}}>
-    <button type="submit" className="directory-search-submit" aria-label={t('搜索')}><Search size={19} aria-hidden="true"/></button>
-    <input id="design-directory-query" type="search" name="q" maxLength={120} value={searchQuery} onChange={event=>setSearchQuery(event.target.value)} aria-label={t('搜索设计资源')} placeholder={t('搜索设计资源')} autoComplete="off"/>
-    {searchQuery&&<button className="directory-search-clear" type="button" aria-label={t('清空搜索')} onClick={()=>{setSearchQuery('');update({q:''})}}><Icon name="close"/></button>}
-   </form>
+   {navigation}
    <div className="design-actions">
-    {active&&<button className="dir-reset" type="button" onClick={()=>update({...empty,collection:filters.collection})}><Icon name="close"/><span>{t('清除筛选')}</span></button>}
+    <button type="button" className="dir-action dir-favorites" aria-pressed={filters.favorites==='1'} onClick={()=>update({favorites:filters.favorites?'':'1'})}>
+     <Icon name="heart"/><span className="favorite-label">{t('收藏')}</span> <small>{favoriteCount}</small>
+    </button>
     <label className="directory-sort" data-sorted={filters.sort==='name'}>
      <ArrowDownUp size={16} aria-hidden="true"/>
      <select aria-label={t('排序')} title={t(filters.sort==='name'?'名称 A–Z':'推荐顺序')} value={filters.sort} onChange={event=>update({sort:event.target.value})}>
@@ -273,6 +284,10 @@ export function DesignCatalogExplorer({initial,navigation,recommendations}:{init
      <span className="collection-count">{counts[id]}</span>
     </button>)}
    </DirectoryFacet>
+   <div className="design-directory-meta">
+    <p className="design-result" role="status" aria-busy={switching&&!slow}>{waitingForFavorites?t('正在读取收藏…'):loading&&!items.length&&slow?t('加载中…'):<>{page.total} {t('项资源')}{page.nextCursor&&<span> · {t('已显示')} {page.items.length}</span>}</>}</p>
+    {active&&<button className="dir-reset" type="button" onClick={()=>update({...empty,collection:filters.collection})}><Icon name="close"/><span>{t('清除筛选')}</span></button>}
+   </div>
    {!filtersOpen&&<div className="directory-quick-filters" role="group" aria-label={t('视觉风格')}>
     <button type="button" aria-pressed={!filters.visual} onClick={()=>update({visual:''})}>{t('全部风格')}</button>
     {quickStyles.map(({id,label})=><button type="button" key={id} aria-pressed={filters.visual===id} onClick={()=>update({visual:id})}>

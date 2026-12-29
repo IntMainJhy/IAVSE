@@ -25,20 +25,16 @@ function markup(value,locale='en'){
  return renderToStaticMarkup(React.createElement(SiteAnnouncementsProvider,{initial:value},React.createElement(React.Fragment,null,React.createElement(SiteAnnouncement),React.createElement(SiteAnnouncementOffset))));
 }
 
-test('show all notices without a duplicate marquee or a timer in each language',()=>{
- for(const [locale,more,less]of [['zh','全部公告','收起公告'],['en','All updates','Show less'],['ja','すべて','閉じる']]){
-  let expanded=false;
-  const value={enabled:true,items:[...seed('First').items,...seed('Second').items]};
-  const api=load({locale,react:{...React,useContext:()=>({visible:true,value}),useState:()=>[expanded,next=>{expanded=next}]}});
-  const control=tree=>tree.props.children.find(node=>node?.props?.className==='notice-toggle');
-  const hidden=tree=>tree.props.children[0].props.children.props.children.map(node=>node.props.hidden);
-  let tree=api.SiteAnnouncement();
-  assert.equal(control(tree).props['aria-label'],more);assert.equal(control(tree).props['aria-expanded'],false);
-  assert.deepEqual([...hidden(tree)],[false,true]);
-  control(tree).props.onClick();tree=api.SiteAnnouncement();
-  assert.equal(control(tree).props['aria-label'],less);assert.equal(control(tree).props['aria-expanded'],true);
-  assert.deepEqual([...hidden(tree)],[false,false]);
-  control(tree).props.onClick();assert.equal(control(api.SiteAnnouncement()).props['aria-expanded'],false);
+test('the marquee control names the next pause or resume action in every supported language',()=>{
+ for(const [locale,pause,resume]of [['zh','暂停滚动','继续滚动'],['en','Pause scrolling','Resume scrolling'],['ja','スクロールを一時停止','スクロールを再開']]){
+  let paused=false;
+  const api=load({locale,react:{...React,useContext:()=>({visible:true,value:seed()}),useState:()=>[paused,next=>{paused=next}]}});
+  const control=tree=>tree.props.children.find(node=>node?.props?.className==='notice-motion');
+  let tree=api.SiteAnnouncement(),button=control(tree);
+  assert.equal(button.props['aria-label'],pause);assert.equal(tree.props['data-paused'],false);assert.equal(button.props.children.props.name,'pause');
+  button.props.onClick();tree=api.SiteAnnouncement();button=control(tree);
+  assert.equal(tree.props['data-paused'],true);assert.equal(button.props['aria-label'],resume);assert.equal(button.props.children.props.name,'play');
+  button.props.onClick();tree=api.SiteAnnouncement();assert.equal(tree.props['data-paused'],false);assert.equal(control(tree).props['aria-label'],pause);
  }
 });
 

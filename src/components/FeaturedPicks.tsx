@@ -22,9 +22,9 @@ export function FeaturedPicks({groups,title}:{groups:Group[];title?:string}){
  const heading=title||say('我的创作工具箱','My toolkit','制作ツール');
  if(!active?.items.length)return null;
  return <section className="creator-picks" aria-label={heading}>
-  <div className="creator-picks-heading"><h2>{heading}</h2>{groups.length>1&&<div className="picks-tabs" role="group" aria-label={say('精选内容类型','Featured collection','おすすめの種類')}>{groups.map(group=><button type="button" key={group.id} aria-pressed={active.id===group.id} onClick={()=>setSelected(group.id)}>{t(group.label)}</button>)}</div>}</div>
+  <div className="creator-picks-heading"><h2><span className="picks-sticker" aria-hidden="true">✦</span>{heading}<span className="picks-selection-note">{say('亲自挑选，按需带走','Picked with care. Take what fits.','選んだ道具を、必要なときに。')}</span></h2>{groups.length>1&&<div className="picks-tabs" role="group" aria-label={say('精选内容类型','Featured collection','おすすめの種類')}>{groups.map(group=><button type="button" key={group.id} aria-pressed={active.id===group.id} onClick={()=>setSelected(group.id)}>{t(group.label)}</button>)}</div>}</div>
   <ul className="creator-picks-track" key={active.id}>{active.items.map(item=><li key={item.id}><Link className="creator-pick" href={item.href} prefetch={false} target={item.href.startsWith('https://')?'_blank':undefined} rel={item.href.startsWith('https://')?'noopener noreferrer':undefined}>
-   {item.artwork||<PickVisual kind={item.kind}/>}
+   {item.artwork||<PickVisual kind={item.kind}/>}<span className="pick-sticker" aria-hidden="true">{item.emoji}</span>
    <div className="creator-pick-copy"><h3>{item.title}</h3><p>{t(item.summary)}</p><div><span>{item.source}</span><Icon name="arrow"/></div></div>
   </Link></li>)}</ul>
  </section>;

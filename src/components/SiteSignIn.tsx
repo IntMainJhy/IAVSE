@@ -45,7 +45,13 @@ function SignInDialog({request,close,complete}:{request:Request;close:()=>void;c
   if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();
  }}>
   <div className="sign-in-dialog-body" ref={body}><button className="sign-in-close" type="button" aria-label={t('关闭账号窗口')} onClick={close}><Icon name="close"/></button>
-   <header><BrandMark/><h2 id={id+'-title'}>{t(mode==='join'?'加入 IAVSE':'登录 IAVSE')}</h2></header>
+   <div className="sign-in-art" aria-hidden="true">
+    <span className="sign-in-art-disc"/>
+    <span className="sign-in-art-page"><img src="/illustrations/resources/designs.webp" width="384" height="384" alt=""/></span>
+    <span className="sign-in-art-book"><img src="/illustrations/resources/docs.webp" width="384" height="384" alt=""/></span>
+    <span className="sign-in-brand"><BrandMark/></span>
+   </div>
+   <header><h2 id={id+'-title'}>{t(mode==='join'?'加入 IAVSE':'登录 IAVSE')}</h2><p>{t(mode==='join'?'从一个账号，开始收藏与分享。':'把喜欢的灵感，留在你的收藏里。')}</p></header>
    {registration&&<div className="sign-in-tabs" role="tablist" aria-label={t('登录与注册')}>
     <span className="sign-in-tab-indicator" aria-hidden="true" style={{transform:`translateX(${mode==='join'?'100%':'0'})`}}/>
     {(['login','join'] as const).map(value=><button key={value} type="button" role="tab" id={id+'-tab-'+value} aria-selected={mode===value} aria-controls={id+'-panel'} tabIndex={mode===value?0:-1} onClick={()=>switchMode(value)} onKeyDown={event=>{

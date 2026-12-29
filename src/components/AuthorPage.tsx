@@ -61,8 +61,8 @@ export function AuthorPage({locale,author,examples,editable}:{locale:string;auth
       ?<img className="author-avatar" src={'/media/'+encodeURIComponent(author.avatarId)} alt="" width={84} height={84}/>
       :<img className="author-sketch" src="/illustrations/resources/designs.webp" alt="" width={84} height={84}/>}
      <div>
-      <h1>{ownerName}</h1>
       <span className="author-role">{say('IAVSE 站长','Creator of IAVSE','IAVSE 運営者')}<SiteOwnerBadge compact siteOwner={author?.siteOwner}/></span>
+      <h1>{ownerName}</h1>
      </div>
     </div>
     {text(intro)}

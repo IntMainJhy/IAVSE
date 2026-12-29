@@ -1,7 +1,5 @@
 'use client';
 
-import {useEffect, useRef} from 'react';
-import {ChevronDown, Menu, ArrowUpRight, Download} from 'lucide-react';
 import Link, {useLinkStatus} from 'next/link';
 import {usePathname} from 'next/navigation';
 import {AuthNav} from '@/components/AuthNav';
@@ -51,9 +49,13 @@ export function IavseHeader({className = '', floating = false}: IavseHeaderProps
     </nav>
     <div className="iavse-header__identity">
       <HeaderContact/>
-      <LanguageSwitcher/>
-      <ProjectLinks/>
+      <a className="header-vibe-ssh" href="https://vibe-ssh.intmainjhy.cn/" target="_blank" rel="noopener noreferrer" aria-label="Vibe SSH" title="Vibe SSH"><Icon name="terminal"/><span>Vibe SSH</span></a>
+      <div className="iavse-repository-links">
+        <a href="https://github.com/IntMainJhy/IAVSE" target="_blank" rel="noopener noreferrer" aria-label="IAVSE · GitHub" title="GitHub"><img src="/brand/github.svg" alt="" width="19" height="19"/></a>
+        <a href="https://atomgit.com/InMainJhy/IAVSE" target="_blank" rel="noopener noreferrer" aria-label="IAVSE · AtomGit" title="AtomGit"><img src="/brand/atomgit.png" alt="" width="20" height="20"/></a>
+      </div>
       <div className="iavse-header__account"><AuthNav/></div>
+      <LanguageSwitcher/>
     </div>
   </header>;
 }
@@ -66,37 +68,4 @@ function HeaderLinkLabel({label, compactLabel}: {label: string; compactLabel: st
     <span className="iavse-header__full-label">{label}</span>
     <span className="iavse-header__compact-label" aria-hidden="true">{compactLabel}</span>
   </span>;
-}
-
-function ProjectLinks(){
-  const {locale}=useLocale();
-  const path=usePathname();
-  const links=useRef<HTMLDetailsElement>(null);
-  const label=locale==='zh'?'更多':locale==='ja'?'その他':'More';
-  useEffect(()=>{
-    const root=links.current;
-    if(!root)return;
-    root.open=false;
-    const outside=(e:PointerEvent)=>{if(!root.contains(e.target as Node))root.open=false;};
-    document.addEventListener('pointerdown',outside);
-    return ()=>document.removeEventListener('pointerdown',outside);
-  },[path]);
-  return <details ref={links} className="iavse-projects" onBlur={e=>{
-    if(!e.currentTarget.contains(e.relatedTarget as Node))e.currentTarget.open=false;
-  }} onKeyDown={e=>{
-    if(e.key==='Escape'&&links.current?.open){
-      links.current.open=false;
-      links.current.querySelector('summary')?.focus();
-    }
-  }}>
-    <summary aria-label={label}><span>{label}</span><ChevronDown size={13}/><Menu size={20}/></summary>
-    <div className="iavse-project-list" onClick={()=>{if(links.current)links.current.open=false;}}>
-      <Link href="/downloads" prefetch={false}><Download size={18}/>{locale==='zh'?'下载桌面端':locale==='ja'?'ダウンロード':'Desktop app'}</Link>
-      <a href="https://vibe-ssh.intmainjhy.cn/" target="_blank" rel="noopener noreferrer"><Icon name="terminal"/>Vibe SSH<ArrowUpRight size={15}/></a>
-      <div className="iavse-repository-links">
-        <a href="https://github.com/IntMainJhy/IAVSE" target="_blank" rel="noopener noreferrer" aria-label="IAVSE · GitHub"><img src="/brand/github.svg" alt="" width="18" height="18"/>GitHub<ArrowUpRight size={15}/></a>
-        <a href="https://atomgit.com/InMainJhy/IAVSE" target="_blank" rel="noopener noreferrer" aria-label="IAVSE · AtomGit"><img src="/brand/atomgit.png" alt="" width="18" height="18"/>AtomGit<ArrowUpRight size={15}/></a>
-      </div>
-    </div>
-  </details>;
 }

@@ -4,9 +4,14 @@
 .ct {
  --ink:var(--platform-ink);--muted:var(--platform-muted);--border:var(--platform-line);
  --blue:var(--platform-accent);--tint:var(--platform-accent-soft);--paper:var(--platform-paper);--faint:var(--platform-soft);
- width:var(--platform-content-width);margin-inline:auto;padding:clamp(22px,2.2vw,34px) 0 84px;
+ --ct-gutter:40px;
+ width:min(1240px,calc(100% - var(--ct-gutter) * 2));margin-inline:auto;padding:clamp(22px,2.2vw,34px) 0 84px;
  font:400 15px/1.55 var(--platform-font);color:var(--ink);scroll-margin-block:130px 84px;
 }
+@media(max-width:1199px){.ct{--ct-gutter:32px}}
+@media(max-width:1019px){.ct{--ct-gutter:24px}}
+@media(max-width:759px){.ct{--ct-gutter:18px}}
+@media(max-width:374px){.ct{--ct-gutter:14px}}
 .ct *{box-sizing:border-box}
 .ct :is(h1,h2,p,dd,dl){margin:0}
 .ct a{color:inherit;text-decoration:none}

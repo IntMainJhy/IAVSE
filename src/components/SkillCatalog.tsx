@@ -5,7 +5,7 @@ import {skillAiTools,skillCategories,skillFilters,skillFilterHref} from '@/lib/s
 import {filterPublicSkills} from '@/lib/catalog-public-skills.mjs';
 import {skillCollectionFilter,skillPage} from '@/lib/skill-import-directory.mjs';
 import {serverI18n} from '@/lib/server-i18n';
-import {CatalogHeading,CatalogResults} from './CatalogLayout';
+import {CatalogResults} from './CatalogLayout';
 import {skillPick} from '@/lib/creator-picks.mjs';
 import {DirectoryFacet} from './DirectoryFacet';
 import {CatalogNavigation} from './CatalogNavigation';
@@ -19,15 +19,13 @@ export async function SkillCatalog({query={},children}:{query?:Record<string,str
  const recommendations=results.filter(skill=>skill.featured&&skill.recommendation).sort((a,b)=>(a.featuredRank??100)-(b.featuredRank??100)).slice(0,4);
  const categoryScope=filterPublicSkills(catalog,{q,tool,collection},t),toolScope=filterPublicSkills(catalog,{category,q,collection},t);
  const toolOptions=[{id:'all',label:'全部 AI 工具',count:toolScope.length},...skillAiTools.map(item=>({...item,count:toolScope.filter(skill=>skill.tools.some(supported=>supported.id===item.id)).length}))];
- return <>
-  <CatalogHeading kind="skills" title="AI Skills" action={t('分享 Skill')} query={query} categoryCount={skillCategories.length}/>
-  <section className="skill-directory" aria-label={t('GitHub Skill 目录')}>
+ return <section className="skill-directory" aria-label={t('GitHub Skill 目录')}>
   <div className="catalog-filters">
    <DirectoryFacet label={t('按 AI 工具筛选')}>
-    <CatalogNavigation expandable active={tool} className="skill-filter-options" label={t('按 AI 工具筛选')}>{toolOptions.map(option=><Link prefetch={false} key={option.id} href={href(category,option.id)} scroll={false} aria-current={tool===option.id?'page':undefined}>{t(option.label)}{option.id!=='all'&&<span>{option.count}</span>}</Link>)}</CatalogNavigation>
+    <CatalogNavigation expandable active={tool} className="skill-filter-options" label={t('按 AI 工具筛选')}>{toolOptions.map(option=><Link prefetch={false} key={option.id} href={href(category,option.id)} scroll={false} aria-current={tool===option.id?'page':undefined}>{t(option.label)}<span>{option.count}</span></Link>)}</CatalogNavigation>
    </DirectoryFacet>
    <DirectoryFacet label={t('Skill 类型')}>
-    <CatalogNavigation expandable active={category} className="skill-filter-options" label={t('Skill 类型')}><Link prefetch={false} href={href('all')} scroll={false} aria-current={category==='all'?'page':undefined}>{t('全部类型')}</Link>
+    <CatalogNavigation expandable active={category} className="skill-filter-options" label={t('Skill 类型')}><Link prefetch={false} href={href('all')} scroll={false} aria-current={category==='all'?'page':undefined}>{t('全部类型')}<span>{categoryScope.length}</span></Link>
     {skillCategories.map(type=><Link prefetch={false} key={type.id} href={href(type.id)} scroll={false} aria-current={category===type.id?'page':undefined}>{t(type.label)}<span>{categoryScope.filter(item=>item.category===type.id).length}</span></Link>)}</CatalogNavigation>
    </DirectoryFacet>
   </div>
@@ -41,5 +39,5 @@ export async function SkillCatalog({query={},children}:{query?:Record<string,str
    {children}
    <div className="skill-catalog-note"><p>{t('工具标签对应本站已整理的安装方式；更多兼容性请查看详情或原项目。')}</p><p>{t('按具体 Skill 定义核对来源并合并重复收录；普通模板不计作独立 Skill。普通条目提供原创用途摘要和上游链接；站长精选的四个 Skill 另附保留原始许可的完整下载包。')}</p><p>{t('这里只做用途索引与安装指引。第三方 Skill 和其调用的软件、图片、模型服务分别适用原作者的许可。')}</p></div>
   </div>
- </section></>;
+ </section>;
 }

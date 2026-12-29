@@ -1,18 +1,21 @@
-/* About retains the interactive sea scene alongside the public directory. */
+/* The About route uses the directory's typography, paper tabs and action colors. */
 .about-page {
- --about-gap:clamp(28px,3vw,44px);
- width:var(--platform-content-width);
+ --about-gap:clamp(32px,4.4vw,64px);
+ width:min(1280px,calc(100% - 80px));
  margin-inline:auto;
- padding:clamp(26px,3vw,48px) 0 20px;
+ padding:clamp(24px,2.8vw,40px) 0 20px;
  color:var(--platform-ink);
  font:400 16px/1.75 var(--platform-font);
 }
 .about-page :is(h1,h2,h3,p,figure) { margin:0; }
 .about-page :is(h1,h2,h3) { color:var(--platform-ink); text-wrap:balance; letter-spacing:-.025em; }
-.about-page h1 { font:720 clamp(30px,2.7vw,38px)/1.25 var(--platform-title-font); }
-.about-page h2 { font:660 clamp(20px,1.7vw,24px)/1.4 var(--platform-font); }
-.about-actions .platform-primary { border:0; min-height:44px; padding:10px 18px; border-radius:12px; background:var(--platform-accent); color:var(--platform-paper); }
-.about-actions .platform-primary:hover { background:var(--platform-ink); color:var(--platform-paper); }
+.about-page h1 { font:700 clamp(32px,3vw,48px)/1.3 var(--platform-font); letter-spacing:-.04em; }
+.about-page h1 em { position:relative; isolation:isolate; font-style:normal; }
+.about-page h1 em::after {
+ content:""; position:absolute; z-index:-1; inset:65% -.05em 5%; transform:rotate(-2deg);
+ background:var(--platform-selected); clip-path:polygon(1% 4%,100% 0,98% 94%,0 100%);
+}
+.about-page h2 { font:650 clamp(22px,2vw,28px)/1.4 var(--platform-font); }
 .about-page p { color:var(--platform-muted); text-wrap:pretty; }
 .about-page :is(a,button,summary):focus-visible { outline:2px solid var(--platform-accent); outline-offset:4px; }
 .about-page :is(a,button,summary) { scroll-margin-block:150px 90px; }
@@ -32,13 +35,13 @@
 .about-intro { scroll-margin-top:150px; }
 .about-intro .about-lead {
  --iavse-shadow:none;
- margin:16px 0 8px; color:var(--platform-ink); font:580 18px/1.65 var(--platform-font);
+ margin:16px 0 10px; color:var(--platform-ink); font:550 clamp(17px,1.4vw,20px)/1.65 var(--platform-font);
  text-wrap:balance;
 }
 .about-intro .about-actions { margin-top:22px; }
 .about-sea-breeze {
  position:relative; isolation:isolate; align-self:stretch; min-height:clamp(230px,21vw,290px);
- overflow:clip; border-radius:15px; background:var(--platform-soft);
+ overflow:clip; border-radius:20px; background:var(--platform-soft);
 }
 .about-sea-breeze > .hs-scene { z-index:0; }
 .about-sea-breeze .hs-anime-art { inset:-6%; }
@@ -52,24 +55,33 @@
 .about-sea-breeze > button:focus-visible { outline-offset:-4px; }
 .about-sea-breeze .icon { width:18px; height:18px; }
 
-.about-resources { margin-block:var(--about-gap); }
-.about-channel-grid { display:grid; column-gap:var(--about-gap); grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:12px; }
+/* The folder outline comes from resource-frame.css, shared with the catalog. */
+.about-resources { margin:clamp(28px,3vw,44px) 0 var(--about-gap); }
+.about-channel-grid { display:grid; gap:20px; grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:18px; }
 .about-channel {
- display:grid; grid-template-columns:48px minmax(0,1fr) auto; gap:16px; align-items:center;
- padding:18px 0; border-top:1px solid var(--platform-line); text-decoration:none; color:var(--platform-ink);
+ --folder-paper:#e1e6ff;
+ position:relative; isolation:isolate; display:flex; flex-direction:column;
+ overflow:hidden; border-radius:16px; text-decoration:none; color:var(--platform-ink);
 }
-.about-channel-icon {
- display:grid; place-items:center; aspect-ratio:1; width:100%; border-radius:13px;
- color:var(--platform-accent); background:var(--platform-accent-soft);
+.about-channel[data-kind=skills] { --folder-paper:#e5dfff; }
+.about-channel[data-kind=docs] { --folder-paper:#dceafb; }
+.about-channel[data-kind=resources] { --folder-paper:#ffeadf; }
+.about-channel .collection-tab {
+ position:relative; display:flex; align-items:center; align-self:flex-start; gap:8px;
+ padding:6px 10px 6px 16px; min-height:44px; max-width:calc(100% - 48px);
+ background:var(--folder-surface,var(--folder-paper)); font:600 17px/1.4 var(--platform-font); letter-spacing:-.01em;
 }
-.about-channel svg { stroke-width:1.8; }
-.about-channel h3 { font:620 17px/1.5 var(--platform-font); }
-.about-channel p { margin-top:3px; font-size:14px; line-height:1.6; }
-.about-channel > svg { color:var(--platform-muted); }
-.about-channel:is(:hover,:focus-visible) :is(h3,svg) { color:var(--platform-accent); }
-.about-channel:is(:hover,:focus-visible) .about-channel-icon { background:var(--platform-selected); }
+.about-channel svg { flex:none; }
+.about-channel .about-sheet {
+ display:flex; align-items:center; flex:1; margin:0 9px 9px; padding:14px 44px 14px 15px;
+ font:400 15px/1.7 var(--platform-font);
+ background:var(--platform-paper); border-radius:10px; box-shadow:0 3px 12px rgb(36 39 84 / .06);
+}
+.about-channel > svg { position:absolute; right:22px; top:calc(50% + 8px); color:var(--platform-accent); }
+.about-channel:is(:hover,:focus-visible) .about-sheet { color:var(--platform-ink); }
+
 .about-creators > img {
- display:block; width:100%; height:100%; max-height:480px; object-fit:cover; object-position:42% center; border-radius:15px;
+ display:block; width:100%; height:100%; max-height:480px; object-fit:cover; object-position:42% center; border-radius:20px;
 }
 .about-creators section + section { margin-top:20px; padding-top:24px; border-top:1px solid var(--platform-line); }
 .about-creators p,.about-contact p { margin:10px 0 6px; }
@@ -135,27 +147,38 @@
  .about-sea-breeze > button { transition:background-color var(--motion-short); }
 }
 @media (max-width:1040px) {
+ .about-channel-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
  .about-intro { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
  .about-creators { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); }
  .about-sea-breeze .hs-anime-art img { object-position:85% center; }
 }
 @media (max-width:767px) {
- .about-page { padding-top:20px; font-size:15px; }
- .about-page h1 { font-size:27px; }
+ .about-page { width:calc(100% - 36px); padding-top:20px; font-size:15px; }
+ .about-page h1 { font-size:clamp(28px,7.5vw,32px); }
  .about-intro,.about-creators,.about-foundations { grid-template-columns:minmax(0,1fr); gap:20px; }
- .about-intro .about-lead { margin:10px 0 6px; text-wrap:pretty; font-size:16px; }
+ .about-intro .about-lead { margin:10px 0 6px; text-wrap:pretty; }
  .about-intro .about-actions { margin-top:14px; }
  .about-sea-breeze { height:clamp(136px,38vw,230px); min-height:0; border-radius:16px; }
  .about-sea-breeze .hs-anime-art { inset:-6% -10%; }
  .about-sea-breeze .hs-anime-art img { object-position:75% 42%; }
  .about-sea-breeze > button { right:8px; bottom:8px; }
- .about-channel-grid { grid-template-columns:minmax(0,1fr); }
- .about-channel { grid-template-columns:42px minmax(0,1fr) auto; gap:12px; padding:13px 0; }
- .about-channel h3 { font-size:16px; }
- .about-channel p { font-size:13px; }
- .about-channel-icon { border-radius:11px; }
+ .about-channel-grid { margin-top:14px; gap:12px; }
+ .about-channel .collection-tab { font-size:15px; min-height:40px; max-width:calc(100% - 44px); padding-inline:10px 3px; gap:6px; }
+ .about-channel .about-sheet { align-items:flex-start; margin:0 6px 6px; padding:10px 11px; font-size:14px; line-height:1.6; }
+ .about-channel > svg { top:3px; right:4px; width:16px; height:16px; }
  .about-creators > img { height:auto; border-radius:16px; }
  .about-foundations,.about-contact { padding-top:24px; }
  .about-actions,.about-footer { column-gap:16px; }
  .about-footer { margin-top:20px; }
+}
+@media (max-width:520px) {
+ .about-channel .collection-tab { font-size:14px; gap:5px; padding-inline:10px 0; }
+ .about-channel .collection-tab svg { width:16px; height:16px; }
+ .about-channel .collection-tab::after { transform-origin:left; transform:scaleX(.55); }
+ .about-channel:is(:lang(en),:lang(ja)) > svg { top:auto; bottom:10px; right:12px; }
+ .about-channel:is(:lang(en),:lang(ja)) .about-sheet { padding-bottom:22px; }
+ .about-channel:is(:lang(en),:lang(ja)) .collection-tab { max-width:calc(100% - 25px); }
+}
+@media (max-width:359px) {
+ .about-channel-grid { grid-template-columns:1fr; }
 }

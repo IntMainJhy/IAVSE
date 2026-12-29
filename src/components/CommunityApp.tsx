@@ -3,7 +3,8 @@ import {useLocale} from './LocaleProvider';
 import {BrandMark} from './BrandMark';
 import {Flag,ScrollText} from 'lucide-react';
 import {SiteOwnerBadge} from './SiteOwnerBadge';
-import {useId,useState} from 'react';
+import {useEffect,useId,useRef,useState} from 'react';
+import {GlassSwitch} from './ui/GlassSwitch';
 import {DirectoryFacet} from './DirectoryFacet';
 import Link from 'next/link';
 import Form from 'next/form';
@@ -65,65 +66,77 @@ function CommunityDiscovery({config,user,query,membersOnly=false}:{config:Doc;us
  </aside>;
 }
 function CommunityListing({config,user,query}:{config:Doc,user:Doc|null,query:Doc}){
- const {t:tr,locale}=useLocale();
- const say=(zh:string,en:string,ja:string)=>locale==='en'?en:locale==='ja'?ja:zh;
+ const {t:tr}=useLocale();
  const search=new URLSearchParams(Object.fromEntries(Object.entries(query).map(([k,v])=>[k,String(v||'')]))).toString();
  const r=useResource('/api/community/posts?'+search);
  const following=query.feed==='following';
  const filtered=Boolean(query.q||query.category);
  const clearHref=following?'/community?feed=following':'/community';
  const writeHref=user?'/workspace/submissions/new':'/login?next=/workspace/submissions/new';
- const loaded=!r.loading&&!r.error;
- const tabs=[
-  {id:'all',label:tr('全部动态'),icon:'grid',href:'/community'},
-  {id:'following',label:tr('正在关注'),icon:'heart',href:user?'/community?feed=following':'/login?next=%2Fcommunity%3Ffeed%3Dfollowing'},
-  {id:'members',label:tr('发现成员'),icon:'user',href:'/community/members'},
+ const toolsId=useId();
+ const trigger=useRef<HTMLButtonElement>(null);
+ const panel=useRef<HTMLDivElement>(null);
+ const focusOnOpen=useRef(false);
+ const [toolsOpen,setToolsOpen]=useState(filtered);
+ useEffect(()=>{setToolsOpen(filtered);},[filtered,query.q,query.category,following]);
+ useEffect(()=>{
+  if(toolsOpen && focusOnOpen.current) panel.current?.querySelector<HTMLInputElement>('input[type=search]')?.focus();
+  focusOnOpen.current=false;
+ },[toolsOpen]);
+ const items=[
+  {id:'all',label:tr("全部动态"),href:'/community',scroll:false},
+  {id:'following',label:tr("正在关注"),href:user?'/community?feed=following':'/login?next=%2Fcommunity%3Ffeed%3Dfollowing',scroll:false},
  ];
- return <div className="community-navigation-shell community-directory">
+ const loaded=!r.loading&&!r.error;
+ return <div className="feed-layout"><section className="feed-main community-timeline" aria-label={tr("社区资源")} aria-busy={r.refreshing}>
   <header className="community-timeline-header">
-   <div className="community-directory-mark"><Icon name="comment"/></div>
    <div className="community-title-row">
-    <h1 className="feed-title">{tr(following?'关注动态':'社区动态')}</h1>
-    <p role="status">{loaded&&<span>{r.data.total} {tr('份分享')}</span>}<Link href="/legal/community">{tr('社区规则')}<Icon name="arrow"/></Link></p>
+    <h1 className="feed-title">{tr(following?"关注动态":"社区动态")}</h1>
+    <Link className="community-members-link" href="/community/members" aria-label={tr("发现成员")}><Icon name="user"/><span>{tr("发现成员")}</span></Link>
+    <button ref={trigger} type="button" className="community-search-toggle" aria-label={tr("搜索社区分享")}
+      aria-expanded={toolsOpen} aria-controls={toolsId} onClick={event=>{
+       focusOnOpen.current=!toolsOpen && event.detail===0;
+       setToolsOpen(!toolsOpen);
+      }}>
+      <Icon name="search"/><span>{tr("搜索")}</span>
+    </button>
    </div>
-   <Link className="community-write" href={writeHref}><Icon name="plus"/>{tr('写一份分享')}</Link>
-   <nav className="community-scopes" aria-label={tr('动态范围')}>
-    {tabs.map(tab=><Link key={tab.id} href={tab.href} scroll={tab.id==='members'} aria-current={tab.id===(following?'following':'all')?'page':undefined}>
-     <Icon name={tab.icon}/>{tab.label}
-    </Link>)}
+   <nav className="community-glass-tabs" aria-label={tr("动态范围")}>
+    <GlassSwitch items={items} value={following?'following':'all'} ariaLabel={tr("动态范围")}/>
    </nav>
   </header>
-  <section className="feed-main community-timeline" aria-label={tr("社区资源")} aria-busy={r.refreshing}>
+  <div id={toolsId} ref={panel} className="community-timeline-tools" data-open={toolsOpen} onKeyDown={event=>{
+   if(event.key==='Escape' && !event.defaultPrevented && trigger.current?.offsetWidth){
+    event.preventDefault();
+    setToolsOpen(false);
+    trigger.current.focus();
+   }
+  }}>
    <CommunitySearch query={query}/>
-   <div className="community-category-filters"><DirectoryFacet label={tr('社区分类')}>
-    {['',...config.taxonomy.categories].map((category:string)=><Link key={category} prefetch={false} scroll={false} href={'/community?'+new URLSearchParams({...query,category,page:'1'})} aria-current={String(query.category||'')===category?'page':undefined}>{tr(category||'全部分类')}</Link>)}
-   </DirectoryFacet></div>
-   {filtered&&<div className="feed-results is-filtered">
-    <p>{query.q&&<span>“{String(query.q)}”</span>}{query.category&&<strong>{tr(query.category)}</strong>}</p>
-    <Link href={clearHref}>{tr("清空筛选")}</Link>
-   </div>}
-   {r.loading?<Loading/>:r.error?<Retry error={r.error} refresh={r.refresh}/>:<>
-    {r.data.items.length?r.data.items.map((item:Doc)=><FeedPost key={item.id} item={item} user={user}/>):<section className="community-feed-empty">
-     <h2>{filtered?tr("暂时没有找到这份分享"):following?say('关注的人还没有分享','No posts from people you follow yet','フォロー中の新着投稿はありません'):say('暂无公开分享','No public posts yet','公開された投稿はまだありません')}</h2>
-     <p>{filtered?tr("换一个关键词，或清空筛选再看看。"):following?
-       say('关注社区成员后，可以在这里阅读他们的动态。','Follow members to see their posts here.','メンバーをフォローすると、ここに投稿が表示されます。'):
-       say('你可以推荐常用的网站和工具，或写下项目中解决问题的经验。','Recommend a tool or website, or share how you solved a project problem.','愛用のサイトやツール、開発中に解決した課題について投稿できます。')}</p>
-     <Link href={filtered?clearHref:following?'/community/members':writeHref}>
-      <Icon name={filtered?'grid':following?'user':'edit'}/>{filtered?tr('查看全部分享'):following?tr('发现成员'):user?tr('分享一个新发现'):say('登录后发布','Sign in to post','ログインして投稿')}
-     </Link>
-    </section>}
-    {r.data.pages>1&&<nav className="organic-pagination" aria-label={tr("社区分页")}>
-     {r.data.page>1&&<Link className={secondary} href={'?'+new URLSearchParams({...query,page:String(r.data.page-1)})}>{tr("上一页")}</Link>}
-     <span>{r.data.page} / {r.data.pages}</span>
-     {r.data.page<r.data.pages&&<Link className={secondary} href={'?'+new URLSearchParams({...query,page:String(r.data.page+1)})}>{tr("下一页")}</Link>}
-    </nav>}
-   </>}
-  </section>
-  <div className="community-directory-aside">
-   <CommunityDiscovery config={config} user={user} query={query} membersOnly/>
-   <CommunityNavigation user={user} personalOnly/>
   </div>
- </div>;
+  <div className="community-category-filters"><DirectoryFacet label={tr('社区分类')}>
+   {['',...config.taxonomy.categories].map((category:string)=><Link key={category} prefetch={false} scroll={false} href={'/community?'+new URLSearchParams({...query,category,page:'1'})} aria-current={String(query.category||'')===category?'page':undefined}>{tr(category||'全部分类')}</Link>)}
+  </DirectoryFacet></div>
+  {(filtered||loaded)&&<div className={'feed-results'+(filtered?' is-filtered':'')}>
+   <p><strong>{tr(query.category||"全部分享")}</strong>{loaded&&<span>{r.data.total} {tr(" 份分享 · 最近更新")}</span>}</p>
+   {filtered&&<Link href={clearHref}>{tr("清空筛选")}</Link>}
+  </div>}
+  {r.loading?<Loading/>:r.error?<Retry error={r.error} refresh={r.refresh}/>:<>
+   {r.data.items.length?r.data.items.map((item:Doc)=><FeedPost key={item.id} item={item} user={user}/>):<section className="community-feed-empty">
+    <Empty title={tr(filtered?"暂时没有找到这份分享":"等你分享第一个好发现")}>
+     <p>{tr(filtered?"换一个关键词，或清空筛选再看看。":"公开的分享会显示在这里。")}</p>
+     {filtered
+      ? <Link className={secondary} href={clearHref}>{tr("查看全部分享")}</Link>
+      : <Link className={primary} href={writeHref}><Icon name="edit"/>{tr("整理第一份分享")}</Link>}
+    </Empty>
+   </section>}
+   {r.data.pages>1&&<nav className="organic-pagination" aria-label={tr("社区分页")}>
+    {r.data.page>1&&<Link className={secondary} href={'?'+new URLSearchParams({...query,page:String(r.data.page-1)})}>{tr("上一页")}</Link>}
+    <span>{r.data.page} / {r.data.pages}</span>
+    {r.data.page<r.data.pages&&<Link className={secondary} href={'?'+new URLSearchParams({...query,page:String(r.data.page+1)})}>{tr("下一页")}</Link>}
+   </nav>}
+  </>}
+ </section></div>;
 }
 
 function CommunityDetail({id,user,config}:{id:string;user:Doc|null;config:Doc}){const {t:tr,locale}=useLocale();
@@ -199,7 +212,7 @@ export function CommunityApp({path,query={}}:{path:string[],query?:Doc}){const {
  else if(section==='community'&&path.length===2)body=<CommunityDetail key={path[1]} id={path[1]} user={user} config={c}/>;
  else if(section==='community'&&path.length===1)body=<CommunityListing config={c} user={user} query={query}/>;
  else body=<Empty title={tr("没有找到这一页")}>{tr("可以")}<Link href="/community">{tr("回到社区")}</Link>{tr("继续浏览。")}</Empty>;
- const shell=(section==='workspace'||section==='community'&&path.length>1)&&['local','public'].includes(c.mode),detail=section==='community'&&path.length===2&&path[1]!=='members';
+ const shell=['community','workspace'].includes(section)&&['local','public'].includes(c.mode),discovery=section==='community'&&path.length===1,detail=section==='community'&&path.length===2&&path[1]!=='members';
  const active=section==='workspace'?(path[1]==='notifications'?'notifications':path[1]==='account'?'account':path[1]==='bookmarks'?'bookmarks':'posts'):path[1]==='members'?(path[2]?'profile':'members'):query.feed==='following'?'following':'feed';
- return <div className="community-surface organic-admin">{section!=='legal'&&c.paused&&<Notice>{tr("新投稿已暂停，已发布的分享仍可浏览。")}</Notice>}{shell?<div className={'community-navigation-shell '+(section==='workspace'||path[1]==='members'?'is-workspace':'')+(detail?' is-post':'')}><CommunityNavigation user={user} active={active} compose={!(section==='workspace'&&path[1]==='submissions')}/><div className="community-route-content">{body}</div><CommunityDiscovery config={c} user={user} query={{}} membersOnly={detail}/></div>:body}</div>;
+ return <div className="community-surface organic-admin">{section!=='legal'&&c.paused&&<Notice>{tr("新投稿已暂停，已发布的分享仍可浏览。")}</Notice>}{shell?<div className={'community-navigation-shell '+(section==='workspace'||path[1]==='members'?'is-workspace':'')+(discovery?' has-discovery':detail?' is-post':'')}><CommunityNavigation user={user} active={active} compose={!(section==='workspace'&&path[1]==='submissions')}/><div className="community-route-content">{body}</div><CommunityDiscovery config={c} user={user} query={discovery?query:{}} membersOnly={detail||discovery}/></div>:body}</div>;
 }

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {parseDocument,DomUtils} from 'htmlparser2';
 
 const base=process.env.THEME_TEST_URL||'http://127.0.0.1:3008';
-const routes=['/','/resources','/resources?type=skills','/community','/competitions','/author','/docs','/blogs','/login','/workspace/account','/workspace/blog','/admin','/admin/community','/about','/legal/privacy','/downloads','/blogs/showcase/lin-studio'];
+const routes=['/','/resources','/resources?type=skills','/community','/docs','/blogs','/login','/workspace/account','/workspace/blog','/admin','/admin/community','/about','/legal/privacy','/downloads','/blogs/showcase/lin-studio'];
 const find=(document,predicate)=>DomUtils.findAll(node=>node.type==='tag'&&predicate(node),document.children);
 const classes=node=>(node.attribs.class||'').split(/\s+/);
-const primaryHrefs=['/','/competitions','/community','/blogs','/author','/about'];
+const primaryHrefs=['/','/community','/blogs','/about'];
 const read=async(route,cookie)=>{
  const response=await fetch(base+route,{headers:{cookie}});
  assert.equal(response.status,200,route);
@@ -30,12 +30,12 @@ for(const preference of ['fly','brand','anime','classic'])for(const route of rou
  assert.equal(headers.length,owned?0:1,label+' keeps the route-owned chrome boundary');
  if(!owned){
   const header=headers[0],nav=find(header,node=>node.name==='nav')[0];
-  assert.deepEqual(find(nav,node=>node.name==='a').map(node=>node.attribs.href),primaryHrefs,label+' exposes consistent primary destinations');
+  assert.deepEqual(find(nav,node=>node.name==='a').map(node=>node.attribs.href),primaryHrefs,label+' exposes the same four functional destinations');
   assert.equal(find(header,node=>classes(node).some(name=>name.startsWith('glass-switch')||name==='iavse-header__more')).length,0,label+' has one plain header without glass or a second settings panel');
   assert.equal(find(header,node=>classes(node).includes('language-control')).length,1,label+' retains language selection');
   for(const href of ['https://github.com/IntMainJhy/IAVSE','https://atomgit.com/InMainJhy/IAVSE'])assert.equal(find(header,node=>node.name==='a'&&node.attribs.href===href).length,1,label+' retains '+href);
   const active=find(nav,node=>node.attribs['aria-current']==='page').map(node=>node.attribs.href);
-  const expected=/^\/(?:resources|docs|skills)(?:[/?]|$)/.test(route)?'/':primaryHrefs.includes(route)?route:null;
+  const expected=route==='/'||/^\/(?:resources|docs|skills)(?:[/?]|$)/.test(route)?'/':route==='/community'?'/community':route==='/blogs'?'/blogs':route==='/about'?'/about':null;
   assert.deepEqual(active,expected?[expected]:[],label+' marks only the current primary destination');
  }
  if(route==='/'||route==='/resources'||route==='/resources?type=skills'){

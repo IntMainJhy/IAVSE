@@ -10,32 +10,20 @@ export function PlatformMark({platform}:{platform:'macos'|'windows'}){
 
 export async function DesktopDownloadsPage(){
  const {t,locale}=await serverI18n(),downloads=getConfig('site').desktopDownloads||{};
- const ready=downloads.macos?.url||downloads.windows?.url;
- const pending=locale==='en'?'Use IAVSE in your browser while the desktop apps are in development.':
-  locale==='ja'?'デスクトップ版の公開までは、ブラウザで IAVSE をご利用ください。':'安装包发布前，可以直接在浏览器里使用 IAVSE。';
+ const title=t('在你的电脑上，继续创造。'),breakAt=locale==='zh'?title.indexOf('，')+1:0;
  return <div className="platform-page product-download-page" data-resource-detail="downloads">
   <section className="product-downloads" id="downloads" aria-labelledby="downloads-heading">
-   <header className="download-intro">
-    <div>
-     <h1 className="product-section-heading" id="downloads-heading">{t('桌面应用下载')}</h1>
-     <p>{ready?t('选择你的系统。网页版现在就可以使用。'):pending}</p>
-    </div>
-    <Link href="/community" className="download-action">{t('使用网页版')}<Icon name="arrow"/></Link>
-   </header>
+   <header className="product-section-heading"><div><h1 id="downloads-heading">{breakAt>0?<><span className="download-heading-phrase">{title.slice(0,breakAt)}</span><wbr/><span className="download-heading-phrase">{title.slice(breakAt)}</span></>:title}</h1><p>{t('选择你的系统。网页版现在就可以使用。')}</p></div><Link href="/community" className="space-link">{t('使用网页版')}<Icon name="arrow"/></Link></header>
    <div className="product-download-options">{(['macos','windows'] as const).map(platform=>{
     const item=downloads[platform]||{},label=platform==='macos'?'macOS':'Windows';
     return <article className="product-download-option" key={platform} aria-labelledby={'download-'+platform}>
-     <span className="download-logo"><PlatformMark platform={platform}/></span>
-     <div>
-      <h2 id={'download-'+platform}>{label}</h2>
-      {item.url&&<p>{item.version||t('桌面应用')}</p>}
+     <h2 id={'download-'+platform} className="download-folder-tab"><PlatformMark platform={platform}/>{label}</h2>
+     <div className="download-folder-content">
+      <p>{item.url?(item.version||t('桌面应用')):t('桌面版筹备中')}</p>
+     {item.url?<a className="space-btn primary" href={item.url} rel="noopener noreferrer">{t('下载 {0}',[label])}<Icon name="download"/></a>:<button type="button" className="space-btn" disabled aria-label={t('{0} 桌面版即将推出',[label])}>{t('即将推出')}<Icon name="download"/></button>}
      </div>
-     {item.url?<a className="download-action" href={item.url} rel="noopener noreferrer">{t('下载 {0}',[label])}<Icon name="download"/></a>:<span className="download-status">{t('桌面版筹备中')}</span>}
     </article>;
    })}</div>
-   <Link className="download-guide" href="/docs/desktop">
-    {locale==='en'?'Desktop app guide':locale==='ja'?'デスクトップ版の使い方':'桌面客户端使用指南'}<Icon name="arrow"/>
-   </Link>
   </section>
  </div>;
 }
