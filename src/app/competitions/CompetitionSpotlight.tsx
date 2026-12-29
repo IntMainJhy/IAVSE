@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {ArrowRight, ChevronLeft, ChevronRight, Pause, Play} from 'lucide-react';
+import {ArrowUpRight,CalendarDays} from 'lucide-react';
 import {competitionHighlights,reviewedBanner} from '@/lib/competitions/highlights.mjs';
 import type {Entry} from './CompetitionDirectory';
 import './spotlight.css';
@@ -21,11 +21,19 @@ function artwork(item:Entry){
   return 'summit';
 }
 
+// Two reviewed posters already have the event name in the artwork. Keep
+// their lettering clear and give unknown posters a readable title by default.
+const letteredPosters=new Map([
+  ['https://science.tencent.com/dayanAI4S/activity/4ifvqt/','center'],
+  ['https://imperial-ai-hackathon.devpost.com/','upper'],
+]);
+
 export function CompetitionSpotlight({items,today,locale,kinds,onOpen}:Props){
   const say=(zh:string,en:string,ja:string)=>locale==='zh'?zh:locale==='ja'?ja:en;
   const slides=useMemo(()=>competitionHighlights(items,today),[items,today]);
   const [position,setPosition]=useState(0);
-  const [paused,setPaused]=useState(false);
+  const [reduced,setReduced]=useState(false);
+  const [focused,setFocused]=useState(false);
   const [hover,setHover]=useState(false);
   const [holding,setHolding]=useState(false);
   const [visible,setVisible]=useState(false);
@@ -37,7 +45,7 @@ export function CompetitionSpotlight({items,today,locale,kinds,onOpen}:Props){
   const count=slides.length;
   const index=count?position%count:0;
   const activeId=slides[index]?.item.id;
-  const playing=count>1&&visible&&!hover&&!holding&&!paused;
+  const playing=count>1&&visible&&!hover&&!holding&&!focused&&!reduced;
 
   useEffect(()=>{
     const element=image.current;
@@ -56,7 +64,7 @@ export function CompetitionSpotlight({items,today,locale,kinds,onOpen}:Props){
   useEffect(()=>{
     if(!root.current||count<2)return;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const preference=()=>setPaused(reduced.matches);
+    const preference=()=>setReduced(reduced.matches);
     preference();
     let inView=false;
     const sync=()=>setVisible(inView&&!document.hidden);
@@ -72,9 +80,11 @@ export function CompetitionSpotlight({items,today,locale,kinds,onOpen}:Props){
   },[count]);
   useEffect(()=>{
     if(!playing)return;
-    const timer=setInterval(()=>setPosition(i=>(i+1)%count),7500);
+    const timer=setInterval(()=>{
+      if(!root.current?.closest('.ct')?.querySelector('dialog[open]'))setPosition(i=>(i+1)%count);
+    },7500);
     return ()=>clearInterval(timer);
-  },[playing,count]);
+  },[playing,count,index]);
 
   if(!count)return null;
   const {item,reason}=slides[index];
@@ -82,24 +92,21 @@ export function CompetitionSpotlight({items,today,locale,kinds,onOpen}:Props){
   const nextItem=slides[(index+1)%count].item;
   const state=media[item.id]||'loading';
   const checkDate=!!reviewedBanner(item);
-  const change=(next:number)=>{
-    setPaused(true);
-    setPosition((next+count)%count);
-  };
+  const lettering=letteredPosters.get(item.url);
+  const layout=state!=='poster'?'sketch':checkDate?'art':lettering?'lettered':'photo';
+  const change=(next:number)=>setPosition((next+count)%count);
   const topic=reason==='registration'?say('新开放报名','Registration opened','応募開始'):
     reason==='listed'?say('新收录','New listing','新着'):say('近期赛事','Coming up','注目の大会');
   const label=say('近期赛事','Competition highlights','注目の大会');
-  const prev=say('上一场','Previous event','前の大会'),next=say('下一场','Next event','次の大会');
-  const toggle=paused?say('继续轮播','Resume slideshow','自動再生を再開'):say('暂停轮播','Pause slideshow','自動再生を停止');
   const date=new Date(item.deadline+'T00:00:00Z').toLocaleDateString(locale,{
     month:'short',day:'numeric',year:today.slice(0,4)===item.deadline.slice(0,4)?undefined:'numeric',timeZone:'UTC'
   });
-  return <section className="ct-feature" ref={root} data-scene={artwork(item)} data-media={state} aria-label={label}
+  return <section className="ct-feature" ref={root} data-scene={artwork(item)} data-media={state} data-layout={layout} data-focus={lettering} aria-label={label}
     aria-roledescription={say('轮播图','carousel','カルーセル')}
     onPointerEnter={e=>{if(e.pointerType==='mouse')setHover(true)}} onPointerLeave={()=>setHover(false)}
-    onFocus={event=>{if(event.target.matches(':focus-visible'))setPaused(true)}}
+    onFocus={event=>setFocused(event.target.matches(':focus-visible'))} onBlur={()=>setFocused(false)}
     onKeyDown={event=>{
-      if(count>1&&['ArrowLeft','ArrowRight'].includes(event.key)){
+      if(count>1&&!event.altKey&&!event.metaKey&&['ArrowLeft','ArrowRight'].includes(event.key)){
         event.preventDefault();
         change(index+(event.key==='ArrowLeft'?-1:1));
       }
@@ -107,12 +114,13 @@ export function CompetitionSpotlight({items,today,locale,kinds,onOpen}:Props){
     <button type="button" className="ct-feature-link" aria-haspopup="dialog"
       onPointerDown={e=>{
         dragged.current=false;
-        if(count>1&&e.isPrimary){
+        if(count>1&&e.isPrimary&&e.button===0){
           setHolding(true);
           touch.current={x:e.clientX,y:e.clientY};
           e.currentTarget.setPointerCapture(e.pointerId);
         }
       }}
+      onPointerCancel={()=>{touch.current=null;setHolding(false)}}
       onLostPointerCapture={e=>{if(e.isPrimary){touch.current=null;setHolding(false)}}}
       onPointerUp={e=>{
         const start=touch.current;
@@ -127,25 +135,24 @@ export function CompetitionSpotlight({items,today,locale,kinds,onOpen}:Props){
       }}
       onClick={e=>{
         if(dragged.current&&e.detail){dragged.current=false;return;}
-        setPaused(true);
         onOpen(item,state==='poster'?posterUrl(item.id):undefined);
       }}>
       <span className="ct-feature-art" aria-hidden="true">
         <img ref={image} key={item.id} src={posterUrl(item.id)} alt="" draggable={false} decoding="async"/>
       </span>
-      <span className="ct-feature-content" key={item.id} aria-live={paused?'polite':'off'} aria-atomic="true">
+      <span className="ct-feature-content" key={item.id} aria-live={playing?'off':'polite'} aria-atomic="true">
         <span className="ct-feature-topic">{topic}<i/>{kinds[item.kind]}</span>
-        <strong data-long={item.title.length>31} data-spaced={/\s/.test(item.title)}>{item.title}</strong>
-        <span className="ct-feature-date">{checkDate?say('截止时间以报名页为准','See entry page for date','応募ページで締切を確認'):
-          <>{locale==='en'&&'Apply by '}<time dateTime={item.deadline}>{date}</time> {say('报名截止','','応募締切')}</>}<ArrowRight size={16}/></span>
+        <strong data-long={item.title.length>31}>{item.title}</strong>
+        <span className="ct-feature-foot">
+          <span className="ct-feature-date">
+            <CalendarDays size={16} aria-hidden="true"/>
+            {checkDate?say('截止时间以报名页为准','See entry page for date','応募ページで締切を確認'):
+              <span>{locale==='en'&&'Apply by '}<time dateTime={item.deadline}>{date}</time> {say('报名截止','','応募締切')}</span>}
+          </span>
+          <span className="ct-feature-action">{say('查看详情','Details','詳細')}<ArrowUpRight size={16} aria-hidden="true"/></span>
+        </span>
       </span>
     </button>
     {visible&&count>1&&<img hidden alt="" fetchPriority="low" src={posterUrl(nextItem.id)}/>}
-    {count>1&&<div className="ct-feature-controls">
-      <button type="button" aria-label={prev} onClick={()=>change(index-1)}><ChevronLeft size={17}/></button>
-      <span>{index+1} / {count}</span>
-      <button type="button" aria-label={next} onClick={()=>change(index+1)}><ChevronRight size={17}/></button>
-      <button type="button" aria-label={toggle} onClick={()=>setPaused(!paused)}>{paused?<Play size={14}/>:<Pause size={14}/>}</button>
-    </div>}
   </section>;
 }
