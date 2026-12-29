@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
-import {mergeRecords,normalizeRecord} from '../src/lib/competitions/records.mjs';
+import {mergeRecords,normalizeRecord,sameCompetition} from '../src/lib/competitions/records.mjs';
 import {ensureTable} from '../src/lib/competitions/sync.mjs';
 import {resolveAliases} from '../src/lib/competitions/index.mjs';
 
@@ -50,4 +50,46 @@ test('direct registration and organizer pages for the same platform event merge'
   const merged=rows.find(row=>row.id===thirdParty.id);
   assert.equal(merged.deadline,'2027-01-04');
   assert.deepEqual(merged.alsoVia,['modelscope']);
+});
+
+const luma={title:'青少年 AI 黑客松 @ 大湾区',kind:'hackathon',country:'中国',region:'深圳',
+  start:'2027-01-23',end:'2027-01-31',mode:'hybrid',url:'https://luma.com/ym7gxt0e'};
+const localized=normalizeRecord({...luma,url:luma.url+'?locale=zh'},'luma');
+
+test('Luma locale variants preserve the first id, alternate links and all three sources despite title variations',()=>{
+  const calendar=normalizeRecord({...luma,title:'青少年 AI 黑客松 @ 大湾区 · T-Spark 2027'},'wqai');
+  const radar=normalizeRecord({...luma,title:'T-Spark 青少年 AI 智能体黑客松 @ 大湾区'},'makedot');
+  assert.notEqual(localized.id,calendar.id);
+  assert.ok(sameCompetition(localized,calendar));
+  const [joined,...rest]=mergeRecords([[localized],[calendar],[radar]],'2026-12-29');
+  assert.equal(rest.length,0);
+  assert.equal(joined.id,localized.id);
+  assert.equal(joined.url,localized.url);
+  assert.deepEqual(joined.aliases,[calendar.id]);
+  assert.deepEqual(joined.eventLinks,[calendar.url]);
+  assert.deepEqual(joined.alsoVia,['wqai','makedot']);
+  assert.ok(joined.keywords.includes(calendar.title));
+  assert.ok(joined.keywords.includes(radar.title));
+  const [reverse]=mergeRecords([[calendar],[localized]],'2026-12-29');
+  assert.equal(reverse.id,calendar.id);
+  assert.deepEqual(reverse.aliases,[localized.id]);
+});
+
+test('Luma localization does not override conflicting or missing schedules, locations or other query parameters',()=>{
+  const seed={...localized,deadline:'2027-01-21',mode:'online'};
+  for(const variant of [
+    {start:'2028-01-23',end:'2028-01-31'},{start:'2027-01-22'},{end:'2027-02-01'},
+    {deadline:'2027-01-19'},{end:''},{start:''},{region:'上海'},{isArchive:true},
+    {title:'另一组比赛',url:luma.url+'?track=2'}, {title:'另一组比赛',url:'https://luma.com/other'},
+  ]){
+    const other=normalizeRecord({...luma,mode:'online',...variant},'wqai');
+    assert.equal(sameCompetition(seed,other),false,JSON.stringify(variant));
+    assert.equal(mergeRecords([[seed],[other]],'2026-12-29').length,2,JSON.stringify(variant));
+  }
+  const links=['https://example.org/ym7gxt0e','https://luma.com.example.org/ym7gxt0e'];
+  for(const link of links){
+    const first=normalizeRecord({...luma,url:link},'first');
+    const second=normalizeRecord({...luma,title:'另一组比赛',url:link+'?locale=zh'},'second');
+    assert.equal(mergeRecords([[first],[second]],'2026-12-29').length,2);
+  }
 });

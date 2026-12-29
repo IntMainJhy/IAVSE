@@ -174,6 +174,22 @@ test('HTTP route protects team mutations and private data with origin, method an
   assert.equal(teamOf(null,id).role,'visitor');
 });
 
+test('a merged competition keeps recruitment under either link and blocks duplicate teams',()=>{
+  const captain=member('原队长');
+  const previous=event('Open meetup'),current=event('Open meetup');
+  insertEvents(previous);
+  const team=post(captain,'create',{...draft,competitionId:previous.id});
+  insertEvents(current,previous);
+  for(const competitionId of [previous.id,current.id]){
+    const listing=get(null,'?competitionId='+competitionId);
+    assert.equal(listing.total,1);
+    assert.equal(listing.items[0].id,team.id);
+    assert.equal(listing.items[0].competitionId,current.id);
+    assert.equal(listing.items[0].status,'open');
+    denied(409,()=>post(captain,'create',{...draft,competitionId}));
+  }
+});
+
 test('public paging is stable, personal results are prioritized, and local access stays local',()=>{
   const item=event('Test paging'),localCaptain=member('本地认证','local_test');
   insertEvents(item);

@@ -31,6 +31,7 @@ test('a directory can point to the organizer, but its own date never qualifies',
     {reason:'no_deadline',authority:'event',links:[]};
   const result=await createOfficialVerifier({read,inspect,known:()=>[]})(aggregate,{...event,url:aggregate});
   assert.equal(result.status,'unverified');
+  assert.deepEqual(result.reasons,['directory_only','no_deadline']);
   assert.equal(result.accessible,2);
   assert.equal(result.proof,undefined);
 });

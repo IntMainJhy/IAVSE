@@ -31,8 +31,18 @@ function identity(row){
   if(row.kind==='hackathon')title=title.replace(/(?:线上|线下|online|offline)?(?:黑客松|hackathon)$/,'')||title;
   return title;
 }
+// Keep the exact URL and its id for existing links. Only Luma's language
+// selector is interchangeable, and only on an individual event page.
+function lumaPage(link){
+  return /^(https:\/\/luma\.com\/[\w-]+)(?:\?locale=[a-z]{2,3}(?:-[A-Za-z]{2,8}){0,2})?$/.exec(link)?.[1];
+}
 function sameEdition(a,b){
   if((a.country && b.country && a.country!==b.country) || a.region!==b.region)return false;
+  const page=lumaPage(a.url);
+  if(page && page===lumaPage(b.url)){
+    return !!a.start && !!a.end && a.start===b.start && a.end===b.end &&
+      a.isArchive===b.isArchive && (!a.deadline || !b.deadline || a.deadline===b.deadline);
+  }
   if(!a.start || !b.start)return !!a.deadline && a.deadline===b.deadline && (!a.end||!b.end||a.end===b.end);
   if(a.start===b.start)return true;
   // Some online calendars shift midnight into the previous day. Require a matching end as well.
@@ -40,8 +50,8 @@ function sameEdition(a,b){
     Math.abs(Date.parse(a.start)-Date.parse(b.start))===86400000;
 }
 export function sameCompetition(a,b){
-  const key=identity(a);
-  return !!key && key===identity(b) && sameEdition(a,b);
+  const key=identity(a),page=lumaPage(a.url);
+  return ((!!key && key===identity(b)) || (!!page && page===lumaPage(b.url))) && sameEdition(a,b);
 }
 function richness(item){
   return (item.deadline?4:0)+(item.entry?2:0)+(item.teamMin?1:0);
@@ -51,19 +61,22 @@ function platformEventKey(link){
   return match?.[1];
 }
 export function mergeRecords(groups,today) {
-  const seen=new Map(),byTitle=new Map(),byPlatform=new Map(),out=[];
+  const seen=new Map(),byIdentity=new Map(),byPlatform=new Map(),out=[];
   for (const row of groups.flat()) {
-    const key=identity(row)||row.id;
-    const matches=byTitle.get(key)||[];
+    const identities=[lumaPage(row.url),identity(row)||row.id].filter(Boolean);
     const existing=seen.get(row.id);
     if(existing && existing.sourceId===row.sourceId)continue;
     const platformKeys=[platformEventKey(row.url),platformEventKey(row.entry)].filter(Boolean);
     const platformMatch=platformKeys.map(key=>byPlatform.get(key)).find(Boolean);
-    const match=existing || platformMatch || matches.find(item=>sameEdition(item,row));
+    const match=existing || platformMatch ||
+      identities.map(key=>byIdentity.get(key)?.find(item=>sameEdition(item,row))).find(Boolean);
     if(!match){
       const item={...row};
-      matches.push(item);
-      byTitle.set(key,matches);
+      for(const key of identities){
+        const matches=byIdentity.get(key)||[];
+        matches.push(item);
+        byIdentity.set(key,matches);
+      }
       seen.set(row.id,item);
       for(const p of platformKeys)byPlatform.set(p,item);
       out.push(item);
@@ -80,7 +93,8 @@ export function mergeRecords(groups,today) {
       .filter(link=>link&&link!==match.url&&link!==match.entry).slice(0,4);
     match.aliases=[...new Set(others.flatMap(r=>[r.id,...(r.aliases||[])]))].filter(id=>id!==match.id);
     match.alsoVia=[...new Set(others.flatMap(r=>[r.sourceId,...(r.alsoVia||[])]))].filter(id=>id!==match.sourceId);
-    match.keywords=clean(others.map(r=>r.keywords||r.summary).join(' '),500);
+    const alternateTitles=others.map(r=>r.title).filter(title=>title!==match.title);
+    match.keywords=clean([...alternateTitles,...others.map(r=>r.keywords||r.summary)].join(' '),500);
     if(!match.country)match.country=previous.country||row.country;
     if(match.mode==='unknown')match.mode=others.find(r=>r.mode!=='unknown')?.mode||'unknown';
   }

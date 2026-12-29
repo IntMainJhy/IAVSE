@@ -1,34 +1,30 @@
 import {createHash} from 'node:crypto';
 import {scheduleOrder, todayInChina, validDay} from './model.mjs';
+import {publicDirectory,correctedListing,organizerFor} from './organizer-pages.mjs';
 
 const hour = 3600000;
 const reviewInterval = 24 * hour;
 const checkedUntil = 3 * reviewInterval;
 const visitLimit = 32;
 const collectionLock = 12 * 60000;
-const secondaryHosts = new Set([
-  'aieventnow.com','hackalendar.com','findevents.here','hackathon.thenight-watch.com',
-  'xn--ubtw9y6z8b.com','wqai.ltd','gtmhackathons.com','hackathonmaxxing.com',
-  'nemoyuzx-byte.github.io','lianpu.com'
-]);
 
 function publicEventPage(link,{allowDirectory=false}={}) {
   if (!link || !URL.canParse(link)) return null;
   const url = new URL(link);
   if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
   const host = url.hostname.replace(/^www\./, '');
-  if ((!allowDirectory && secondaryHosts.has(host)) || /(^|\.)(?:atomgit|gitcode)\.com$/.test(host) ||
+  if ((!allowDirectory && publicDirectory(host)) || /(^|\.)(?:atomgit|gitcode)\.com$/.test(host) ||
       /\.(?:pdf|docx?|xlsx?|zip|png|jpe?g)$/i.test(url.pathname)) return null;
   return url;
 }
 
 function candidate(item) {
   if (item.deadline) return null;
-  const page = publicEventPage(item.entry) || publicEventPage(item.url,{allowDirectory:true});
+  const page = publicEventPage(item.entry) || publicEventPage(correctedListing(item).url,{allowDirectory:true});
   if (!page) return null;
   // Reused URLs can point to a new edition. Keep the proof attached to its title and event window.
   const key = createHash('sha256').update(JSON.stringify([page.href,item.title,item.start,item.end,item.region])).digest('hex');
-  return {key,page,item};
+  return {key,page,item,hasOrganizer:!!organizerFor(item)};
 }
 
 const initialized = new WeakSet();
@@ -58,8 +54,8 @@ export function applyCheckedDeadlines(db, items, at = Date.now()) {
   return items.map(item => {
     const check = verified.get(candidate(item)?.key);
     const archived = item.isArchive || (item.end && item.end < today);
-    if (!check || (!archived && check.checked < at - checkedUntil) || !suitableDeadline(check.deadline,item)) return item;
-    return {...item,deadline:check.deadline,deadlineUrl:check.url};
+    if (!check || (!archived && check.checked < at - checkedUntil) || !suitableDeadline(check.deadline,item) || !publicEventPage(check.url)) return item;
+    return {...item,deadline:check.deadline,deadlineUrl:check.url,deadlineChecked:todayInChina(check.checked)};
   }).sort((a,b) => scheduleOrder(a,today).localeCompare(scheduleOrder(b,today)) ||
     Number(!!b.deadline && b.deadline >= today) - Number(!!a.deadline && a.deadline >= today) ||
     a.title.localeCompare(b.title,'zh'));
@@ -82,7 +78,7 @@ export async function syncDeadlines(db, items, inspect, {at=Date.now()} = {}) {
   const priority = item => (item.country === '中国' ? 4 : 0) +
     (['hackathon','national','platform'].includes(item.kind) ? 2 : 0) +
     (item.start && item.start >= today ? 1 : 0);
-  queue.sort((a,b) => priority(b.item) - priority(a.item));
+  queue.sort((a,b) => Number(b.hasOrganizer)-Number(a.hasOrganizer) || priority(b.item) - priority(a.item));
 
   const claim = db.prepare(`INSERT INTO competition_deadline_checks(key,attempted,retry_at) VALUES(?,?,?)
     ON CONFLICT(key) DO UPDATE SET attempted=excluded.attempted,retry_at=excluded.retry_at WHERE retry_at<=?`);
@@ -103,7 +99,7 @@ export async function syncDeadlines(db, items, inspect, {at=Date.now()} = {}) {
       if (outcome?.status) {
         summary.results ||= {};
         const reason = outcome.status === 'unavailable' ? outcome.failures[0]?.code || 'unavailable'
-          : outcome.status === 'unverified' ? outcome.reasons[0] || 'no_deadline' : 'verified';
+          : outcome.status === 'unverified' ? outcome.reasons[0] || 'no_deadline' : proof ? 'verified' : 'invalid_proof';
         summary.results[reason] = (summary.results[reason] || 0) + 1;
       }
       if (proof) {

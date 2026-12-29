@@ -28,6 +28,21 @@ test('uses the confirmed edition to resolve a yearless cutoff across New Year',(
   assert.equal(check(html,url,{...event,start:'2027-09-05',end:'2027-09-07'}).proof,undefined);
 });
 
+test('a dated registration row cannot take the next screening, kickoff or submission date',()=>{
+  for(const [signup,other] of [
+    ['<strong>12 月 13 日：</strong> 报名截止','12 月 14 日：初筛'],
+    ['Dec 13: applications close','Dec 14: Project submission'],
+    ['Dec 13 : Registration deadline','Jan 20: Kickoff']
+  ]){
+    const dates='<li>'+other+'</li></ul>';
+    const schedule='<ul><li>'+signup+'</li>'+dates;
+    assert.equal(deadline(schedule),'2026-12-13');
+    assert.equal(deadline(schedule+'<p>报名截止：12 月 13 日 24:00</p>'),'2026-12-13');
+    assert.equal(deadline(schedule+'<p>报名截止：12 月 12 日 24:00</p>'),undefined);
+    assert.equal(deadline('<ul><li>报名截止</li>'+dates),undefined);
+  }
+});
+
 test('matches a shortened organizer title and the same season before using its application date',()=>{
   const event={...edition,title:'Pictet Hackathon 2027: Pictet × Tenity Agentic AI in Finance Hackathon',start:'2027-03-11',end:'2027-03-12'};
   const html=page('<h2>Program Timeline</h2><p>Application Deadline</p><p>7 January 2027</p><div>Hackathon / 11 – 12 March 2027</div>','Pictet Hackathon');

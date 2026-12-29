@@ -64,9 +64,12 @@ function notify(d,recipient,team,title,message){
     .run(randomUUID(),recipient,title,'「'+team.name+'」'+message,'/competitions?view=teams&event='+encodeURIComponent(team.competition_id),now());
 }
 
+function eventIds(item){
+  return [item.id,...(item.aliases||[])];
+}
 function availableEvents(){
   const {items,today}=readCompetitions();
-  return new Map(items.filter(item=>canRecruit(item,today)).map(item=>[item.id,item]));
+  return new Map(items.filter(item=>canRecruit(item,today)).flatMap(item=>eventIds(item).map(id=>[id,item])));
 }
 
 // Match the community's public identity filter. A local test account can never
@@ -88,12 +91,13 @@ function list(d,req,user,url,events){
   const viewer=user?.id||'',gate=access(req,user);
   const query=`FROM competition_teams t JOIN community_users c ON c.id=t.captain
     LEFT JOIN competition_applications a ON a.team=t.id AND a.applicant=?
-    WHERE (?='' OR t.competition_id=?) AND (
+    WHERE (?='' OR t.competition_id IN (SELECT value FROM json_each(?))) AND (
       (t.captain=? OR a.status IN ('pending','accepted'))
       ${mine?'':`OR (t.closed IS NULL AND t.competition_id IN (SELECT value FROM json_each(?))
                     AND ${activeUser(req,'c')})`}
     )`;
-  const params=[viewer,competitionId,competitionId,viewer];
+  const filter=events.get(competitionId);
+  const params=[viewer,competitionId,JSON.stringify(filter?eventIds(filter):[competitionId]),viewer];
   if(!mine)params.push(JSON.stringify([...events.keys()]));
   const total=d.prepare('SELECT COUNT(*) n '+query).get(...params).n;
   const pages=Math.max(1,Math.ceil(total/12));
@@ -107,7 +111,7 @@ function list(d,req,user,url,events){
     const event=events.get(row.competition_id),visible=publishingQualified(row,req);
     const count=memberCount(d,row.id);
     const status=row.closed||!visible?'closed':!event?'expired':count>=row.capacity?'full':'open';
-    const item={id:row.id,competitionId:row.competition_id,competitionTitle:event?.title||row.competition_title,
+    const item={id:row.id,competitionId:event?.id||row.competition_id,competitionTitle:event?.title||row.competition_title,
       name:visible?row.name:'',description:visible?row.description:'',captain:visible?row.nickname:'',
       count,capacity:row.capacity,status,role};
     if((captain||role==='member')&&publishingQualified(user,req)){
@@ -132,7 +136,7 @@ function create(d,user,input,events){
   requireValue(Number.isInteger(capacity)&&capacity>=min&&capacity<=max,'队伍须为 '+min+'–'+max+' 人');
   const name=checkedText(input.name,36),description=checkedText(input.description,400);
   requireValue(!name.includes('\n')&&screenContent(name+' '+description).decision==='approved','请检查队名和招募说明',422);
-  requireValue(!d.prepare('SELECT 1 FROM competition_teams WHERE captain=? AND competition_id=? AND closed IS NULL').get(user.id,event.id),
+  requireValue(!d.prepare('SELECT 1 FROM competition_teams WHERE captain=? AND competition_id IN (SELECT value FROM json_each(?)) AND closed IS NULL').get(user.id,JSON.stringify(eventIds(event))),
     '你已在这场赛事中发起组队',409);
   requireValue(!limited('team-create:'+user.id,5,86400000,d),'每天最多发起 5 次组队',429);
   const id=randomUUID();

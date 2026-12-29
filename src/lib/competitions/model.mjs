@@ -17,12 +17,45 @@ export function phaseOf(item, today) {
   if (item.deadline) return 'closed';
   return 'check';
 }
-export function focusDate(item, today) {
-  return phaseOf(item, today) === 'deadline' ? item.deadline : item.start || item.deadline || item.end;
+// Registration and the event itself can overlap. A single display badge cannot
+// tell us whether an event belongs in both the ongoing and deadline filters.
+export function daysUntilDeadline(item, today) {
+  if (!validDay(item.deadline) || phaseOf(item,today) !== 'deadline') return null;
+  return (Date.parse(item.deadline)-Date.parse(today))/86400000;
 }
-export function eventDays(item) {
+export function matchesStatus(item,today,status) {
+  if (!status) return true;
+  const phase=phaseOf(item,today);
+  if (phase==='past') return status==='past';
+  switch (status) {
+    case 'week': {
+      const left=daysUntilDeadline(item,today);
+      return left!==null && left<=7;
+    }
+    case 'soon': return !!item.start && item.start>today;
+    case 'live': return !!item.start && !!item.end && item.start<=today;
+    case 'closed': return !!item.deadline && item.deadline<today;
+    case 'pending': return !item.deadline;
+    case 'verified': return !!item.deadline && !!item.deadlineUrl;
+    default: return status===phase;
+  }
+}
+export function isDeadlineFilter(status) {
+  return ['week','deadline','closed','verified'].includes(status);
+}
+export function eventDays(item, status='') {
+  if (isDeadlineFilter(status)) return item.deadline ? [item.deadline] : [];
   // A multi-month contest shouldn't fill unrelated dates in the calendar.
   return [...new Set([item.start, item.deadline, item.end].filter(Boolean))];
+}
+// The date block and its caption must refer to the same milestone. Prefer the
+// next one inside the selected window, or the most recent if all have passed.
+export function calendarMilestone(item, today, status='', day='') {
+  const dates=eventDays(item,status).filter(d=>d.startsWith(day)).sort();
+  const date=dates.find(d=>d>=today) || dates.at(-1);
+  if (!date) return null;
+  const type=date===item.deadline?'deadline':date===item.start?'start':'end';
+  return {date,type};
 }
 export function scheduleOrder(item, today) {
   const date = eventDays(item).filter(d => d >= today).sort()[0];

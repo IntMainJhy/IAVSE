@@ -13,6 +13,7 @@ import china from './china-seed.json' with {type:'json'};
 import globalEvents from './global-seed.json' with {type:'json'};
 import {combineSource,mergeRecords, normalizeRecord} from './records.mjs';
 import {todayInChina} from './model.mjs';
+import {correctedListing} from './organizer-pages.mjs';
 import {ensureTable,refreshHours,createFeedReader,syncFeeds} from './sync.mjs';
 
 export const sources=[...chinaSources,...globalSources,...extraSources,...domesticSources,...hackathonSources,...campusSources,...chinaHackathonSources];
@@ -70,7 +71,7 @@ export function readCompetitions({officialDeadlines=true}={}) {
     batches.push(submissions);
   }
   const merged=resolveAliases(connection,mergeRecords(batches,today));
-  const items=officialDeadlines?applyCheckedDeadlines(connection,merged):merged;
+  const items=officialDeadlines?applyCheckedDeadlines(connection,merged).map(correctedListing):merged;
   for(const source of directory)source.count=items.filter(row=>row.sourceId===source.id||row.alsoVia?.includes(source.id)).length;
   return {today,hours:process.env.COMPETITION_SYNC==='off'?0:refreshHours(),sources:directory,items};
 }

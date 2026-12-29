@@ -3,13 +3,13 @@ import {useState,useRef,useEffect,useMemo} from 'react';
 import {SubmitCompetition} from './SubmitCompetition';
 import {TeamBoard} from './TeamBoard';
 import {SubscriptionPanel} from './SubscriptionPanel';
-import {ArrowUpRight,BellRing,UsersRound,Clock3,Plus,Bookmark,CalendarDays,CalendarPlus,Check,ChevronDown,ChevronRight,ChevronLeft,Database,MapPin,Search,SlidersHorizontal,Trophy,X} from 'lucide-react';
-import {canRecruit,todayInChina,eventDays,focusDate,makeCalendar,phaseOf,regionOf,matchesCompetition,matchesKind} from '@/lib/competitions/model.mjs';
+import {ArrowUpRight,BellRing,UsersRound,Clock3,Plus,Bookmark,CalendarDays,CalendarPlus,Check,ChevronDown,ChevronRight,ChevronLeft,Database,MapPin,Search,SlidersHorizontal,Trophy,X,BadgeCheck} from 'lucide-react';
+import {canRecruit,todayInChina,eventDays,calendarMilestone,daysUntilDeadline,isDeadlineFilter,makeCalendar,phaseOf,regionOf,matchesCompetition,matchesStatus,validDay} from '@/lib/competitions/model.mjs';
 import type {readCompetitions} from '@/lib/competitions/index.mjs';
 
 type Section='calendar'|'teams'|'subscriptions'|'submit';
 type Snapshot=ReturnType<typeof readCompetitions>;
-type Entry={id:string;title:string;kind:string;sourceId:string;url:string;country:string;region:string;mode:string;start:string;end:string;deadline:string;summary:string;deadlineUrl?:string;entry?:string;aliases?:string[];alsoVia?:string[];keywords?:string;teamMin?:number;teamMax?:number;isArchive?:boolean};
+type Entry={id:string;title:string;kind:string;sourceId:string;url:string;country:string;region:string;mode:string;start:string;end:string;deadline:string;summary:string;deadlineUrl?:string;deadlineChecked?:string;entry?:string;aliases?:string[];alsoVia?:string[];keywords?:string;teamMin?:number;teamMax?:number;isArchive?:boolean};
 type Say=(zh:string,en:string,ja:string)=>string;
 const defaults={kind:'',area:'',country:'',city:'',mode:'',source:'',status:'',q:'',day:'',saved:''};
 const bookmarkKey='iavse.competitions.v1';
@@ -24,7 +24,7 @@ function readFilters(){
   const params=new URLSearchParams(location.search);
   const next={...defaults};
   for (const key of Object.keys(next) as (keyof typeof next)[]) next[key]=(params.get(key)||'').slice(0,100);
-  if (!/^\d{4}-(0[1-9]|1[0-2])(-[0-3]\d)?$/.test(next.day)) next.day='';
+  if (!validDay(next.day.length===7?next.day+'-01':next.day)) next.day='';
   return next;
 }
 function Picker({label,value,values,onChange}:{label:string;value:string;values:string[][];onChange:(s:string)=>void}){
@@ -32,7 +32,7 @@ function Picker({label,value,values,onChange}:{label:string;value:string;values:
     <option value="">{label}</option>{values.map(([id,text])=><option key={id} value={id}>{text}</option>)}
   </select><ChevronDown size={15}/></label>;
 }
-function Month({records,today,locale,say,day,onDay}:{records:Entry[];today:string;locale:string;say:Say;day:string;onDay:(s:string)=>void}){
+function Month({records,today,locale,say,day,status,onDay}:{records:Entry[];today:string;locale:string;say:Say;day:string;status:string;onDay:(s:string)=>void}){
   const [month,setMonth]=useState((day||today).slice(0,7));
   useEffect(()=>{if(day)setMonth(day.slice(0,7))},[day]);
   const [year,m]=month.split('-').map(Number);
@@ -40,10 +40,16 @@ function Month({records,today,locale,say,day,onDay}:{records:Entry[];today:strin
   const fmt=(d:Date)=>d.toISOString().slice(0,10);
   const first=(date.getUTCDay()+6)%7, length=new Date(Date.UTC(year,m,0)).getUTCDate();
   const dates=useMemo(()=>{
-    const counts=new Map<string,number>();
-    for(const row of records)for(const d of eventDays(row))counts.set(d,(counts.get(d)||0)+1);
+    const counts=new Map<string,{count:number;deadlines:number;schedule:boolean}>();
+    for(const row of records)for(const d of eventDays(row,status)){
+      const mark=counts.get(d)||{count:0,deadlines:0,schedule:false};
+      mark.count++;
+      if(row.deadline===d) mark.deadlines++;
+      if(!isDeadlineFilter(status)&&(row.start===d||row.end===d)) mark.schedule=true;
+      counts.set(d,mark);
+    }
     return counts;
-  },[records]);
+  },[records,status]);
   function jump(delta:number){setMonth(fmt(new Date(Date.UTC(year,m-1+delta,1))).slice(0,7))}
   const title=date.toLocaleString(locale,{timeZone:'UTC',month:'long',year:'numeric'});
   const weekdays=say('一 二 三 四 五 六 日','M T W T F S S','月 火 水 木 金 土 日').split(' ');
@@ -56,13 +62,19 @@ function Month({records,today,locale,say,day,onDay}:{records:Entry[];today:strin
     <div className="ct-days">{weekdays.map((v,i)=><span key={i}>{v}</span>)}
       {Array.from({length:first},(_,i)=><i key={'blank'+i}/>)}
       {Array.from({length},(_,i)=>{
-        const key=month+'-'+String(i+1).padStart(2,'0'),count=dates.get(key)||0;
-        return <button key={key} disabled={!count} data-today={key===today} aria-pressed={key===day} title={key+' · '+count} aria-label={key+' · '+count+say(' 场',' events',' 件')} onClick={()=>onDay(day===key?'':key)}>{i+1}</button>
+        const key=month+'-'+String(i+1).padStart(2,'0'),mark=dates.get(key);
+        const label=key+' · '+(mark?.count||0)+say(' 场',' events',' 件')+(mark?.deadlines?' · '+mark.deadlines+say(' 场报名截止',' entry deadlines',' 件の応募締切'):'');
+        return <button key={key} disabled={!mark} data-today={key===today} aria-pressed={key===day} title={label} aria-label={label} onClick={()=>onDay(day===key?'':key)}>
+          {i+1}<span className="ct-dots" aria-hidden>{mark?.schedule&&<i/>}{!!mark?.deadlines&&<i className="ct-cutoff"/>}</span>
+        </button>
       })}
     </div>
     <div className="ct-month-bottom"><button onClick={()=>{setMonth(today.slice(0,7));onDay('')}}>{say('回到本月','This month','今月に戻る')}</button>
       <button aria-pressed={month===day} onClick={()=>onDay(month===day?'':month)}>{say('查看整月','Filter month','月で絞る')} <ChevronRight size={14}/></button></div>
-    <p>{say('标记开赛、结束和报名截止的日期。','Dots mark starts, ends and deadlines.','印は開始・終了・応募締切日です。')}</p>
+    <p className="ct-legend">
+      {!isDeadlineFilter(status)&&<span><i/>{say('开赛或结束','Start or end','開始・終了')}</span>}
+      <span><i className="ct-cutoff"/>{say('报名截止','Entry deadline','応募締切')}</span>
+    </p>
   </section>;
 }
 
@@ -70,7 +82,7 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
   const say:Say=(zh,en,ja)=>locale==='zh'?zh:locale==='ja'?ja:en;
   const kinds:Record<string,string>={'':say('全部竞赛','All events','すべて'),hackathon:say('黑客松','Hackathons','ハッカソン'),national:say('国内大赛','China national','中国の全国大会'),platform:say('平台赛事','Platforms','プラットフォーム'),programming:say('编程竞赛','Programming','プログラミング'),innovation:say('创新创业','Innovation','イノベーション')};
   const modes:Record<string,string>={online:say('线上','Online','オンライン'),offline:say('线下','In person','現地'),hybrid:say('线上 + 线下','Hybrid','併用')};
-  const statuses:Record<string,string>={week:say('7 天内截止','Due in 7 days','7 日以内'),deadline:say('报名未截止','Deadline ahead','締切前'),soon:say('即将开始','Upcoming','開催予定'),live:say('进行中','Ongoing','開催中'),closed:say('报名已截止','Entry closed','応募終了'),past:say('已结束','Ended','終了'),check:say('查看公告','See notice','告知を確認')};
+  const statuses:Record<string,string>={week:say('7 天内截止','Due within 7 days','7 日以内'),deadline:say('报名未截止','Deadline ahead','締切前'),pending:say('截止待确认','Deadline unknown','締切未確認'),verified:say('官网已核验','Verified deadline','締切確認済み'),soon:say('即将开始','Upcoming','開催予定'),live:say('进行中','Ongoing','開催中'),closed:say('报名已截止','Entry closed','応募終了'),past:say('已结束','Ended','終了'),check:say('查看公告','See notice','告知を確認')};
   const [filters,setFilters]=useState(defaults);
   const [section,setSection]=useState<Section>('calendar');
   const [eventId,setEventId]=useState('');
@@ -100,7 +112,9 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
       const next=tab==='teams'||tab==='subscriptions'||tab==='submit'?tab:'calendar';
       const id=params.get('event')||'';
       const row=id?items.find(item=>item.id===id||item.aliases?.includes(id)):null;
-      setFilters(readFilters());setView(1);setSection(next);
+      const restored=readFilters();
+      if (!Object.hasOwn(statuses,restored.status)) restored.status='';
+      setFilters(restored);setView(1);setSection(next);
       setEventId(row?.id||'');setPreset(params.get('preset')==='1');
       setMissing(!!id&&!row);
       if(next==='calendar' && row)open(row);
@@ -161,19 +175,18 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
   const areas=items.filter(i=>!filters.area||regionOf(i)===filters.area);
   const countries=distinct(areas.map(i=>i.country));
   const cities=distinct(areas.filter(i=>!filters.country||i.country===filters.country).map(i=>i.region));
-  const cutoff=Date.parse(today)+7*86400000;
-  const dueSoon=(item:Entry)=>phaseOf(item,today)==='deadline'&&Date.parse(item.deadline)<cutoff;
-  const closing=items.filter(dueSoon).length;
   const eligible=items.filter(row=>{
-    const phase=phaseOf(row,today);
-    return (!filters.status||filters.status===phase||filters.status==='week'&&dueSoon(row))
-      && matchesCompetition(row,{...filters,kind:''})
+    return matchesCompetition(row,filters)
       && (!filters.source||filters.source===row.sourceId||row.alsoVia?.includes(filters.source))
       && (!filters.saved||saved.includes(row.id))
       && (!q||[row.title,row.country,row.region,row.summary,row.keywords,kinds[row.kind],byId.get(row.sourceId)?.name,row.url,row.entry].join(' ').toLocaleLowerCase().replace(/\s+/g,'').includes(q));
   });
-  const inKind=eligible.filter(row=>matchesKind(row,filters.kind));
-  const results=inKind.filter(row=>!filters.day||eventDays(row).some(d=>d.startsWith(filters.day)));
+  const {status,day}=filters;
+  const inStatus=eligible.filter(row=>matchesStatus(row,today,status));
+  const results=inStatus.map(row=>({row,milestone:calendarMilestone(row,today,status,day)}))
+    .filter(result=>!day||result.milestone);
+  const deadlines=eligible.filter(row=>matchesStatus(row,today,'deadline')&&row.deadline.startsWith(day));
+  const closing=deadlines.filter(row=>matchesStatus(row,today,'week')).length;
   const page=Math.min(view,Math.max(1,Math.ceil(results.length/pageSize)));
   const activeSource=byId.get(filters.source);
   const controls=[filters.area,filters.country,filters.city,filters.source,filters.mode,filters.status].filter(Boolean).length;
@@ -183,7 +196,11 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
   const detailsSource=selected&&byId.get(selected.sourceId);
   const {area,country,city,kind,mode}=filters;
   const canSubscribe=[area,country,city,kind,mode].some(Boolean);
-  if(['week','deadline'].includes(filters.status))results.sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  if(day||isDeadlineFilter(status))results.sort((a,b)=>{
+    const first=a.milestone?.date||'',second=b.milestone?.date||'';
+    if ((first<today)!==(second<today)) return first<today?1:-1;
+    return first<today?second.localeCompare(first):first.localeCompare(second);
+  });
   const current=results.slice((page-1)*pageSize,page*pageSize);
   const tabs=[
     ['calendar',CalendarDays,say('发现赛事','Explore','大会を探す')],
@@ -233,26 +250,33 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
 
         <div className="ct-summary">
           <span role="status">{results.length}{say(' 场赛事',' events',' 件')}</span>
-          {!Object.values({...filters,status:''}).some(Boolean)&&['','week'].includes(filters.status)&&closing>0&&<button className="ct-due" aria-pressed={filters.status==='week'} onClick={()=>change({status:filters.status==='week'?'':'week'})}>
-            <Clock3 size={14}/>{say('7 天内截止','Due in 7 days','7 日以内に締切')} <b>{closing}</b>
-          </button>}
+          {['','deadline','week'].includes(status)?
+            <div className="ct-shortcuts">
+              {(deadlines.length>0||status==='deadline')&&<button className="ct-open" aria-pressed={status==='deadline'} onClick={()=>change({status:status==='deadline'?'':'deadline'})}>{statuses.deadline} <b>{deadlines.length}</b></button>}
+              {(closing>0||status==='week')&&<button className="ct-due" aria-pressed={status==='week'} onClick={()=>change({status:status==='week'?'':'week'})}><Clock3 size={14}/>{statuses.week} <b>{closing}</b></button>}
+            </div>:
+            <button className="ct-chip" onClick={()=>change({status:''})}>{statuses[status]}<X size={14}/></button>}
           {filters.day&&<button className="ct-chip" onClick={()=>change({day:''})}>{filters.day}<X size={14}/></button>}
           {activeSource&&<a href={activeSource.url} target="_blank" rel="noopener noreferrer">{activeSource.name}<ArrowUpRight size={14}/></a>}
           {canSubscribe&&<button className="ct-track" onClick={()=>navigate('subscriptions','',true)}><BellRing size={15}/>{say('订阅筛选条件','Subscribe to filters','条件を登録')}</button>}
-          {Object.values(filters).some(Boolean)&&<button className="ct-reset" onClick={reset}>{say('清空筛选','Reset','リセット')}</button>}
+          {Object.values({...filters,status:''}).some(Boolean)&&<button className="ct-reset" onClick={reset}>{say('清空筛选','Reset','リセット')}</button>}
         </div>
         {localOnly&&<p>{say('浏览器存储不可用，收藏仅在本页有效。','Storage is unavailable. Saves last for this page only.','このページでのみ保存できます。')}</p>}
         <div className="ct-results" aria-busy={!ready}>
-          {current.map(row=>{
-            const focus=focusDate(row,today),phase=phaseOf(row,today);
+          {current.map(({row,milestone})=>{
+            const focus=milestone?.date,phase=phaseOf(row,today);
             const source=byId.get(row.sourceId);
             const code=row.title.match(/^【([\w.\-]+)】\s*(?=\S)/);
-            const daysLeft=phase==='deadline'?(Date.parse(row.deadline)-Date.parse(today))/86400000:null;
-            const label=phase==='deadline'?say('报名截止','Entry deadline','応募締切'):row.start?say('开赛','Start','開始日'):row.end?say('结束','End','終了日'):say('报名截止','Entry deadline','応募締切');
-            return <article key={row.id} className="contest-result" data-phase={phase}>
-              <div className="ct-date">{focus?<><strong>{focus.slice(5,7)}<i>/</i>{focus.slice(-2)}</strong><span>{label}{today.slice(0,4)!==focus.slice(0,4)?' '+focus.slice(0,4):''}</span></>:<><Trophy size={21}/><span>{say('见公告','Notice','告知')}</span></>}</div>
+            const daysLeft=daysUntilDeadline(row,today);
+            const label=milestone?.type==='deadline'?say('报名截止','Apply by','応募締切'):milestone?.type==='start'?say('开赛','Start','開始日'):say('结束','End','終了日');
+            const cutoffLabel=row.deadline.startsWith(today.slice(0,4))?row.deadline.slice(5):row.deadline;
+            const stateLabel=daysLeft===0?say('今日截止','Due today','本日締切'):daysLeft&&daysLeft<=7?say(daysLeft+' 天后截止',daysLeft+'d left','残り '+daysLeft+' 日'):
+              daysLeft!==null&&milestone?.type!=='deadline'?say(cutoffLabel.replaceAll('-','/')+' 报名截止','Apply by '+cutoffLabel,cutoffLabel+' 応募締切'):statuses[phase];
+            const secondary=phase!==status&&['soon','live','closed'].includes(status)?status:phase==='live'&&row.deadline&&row.deadline<today?'closed':'';
+            return <article key={row.id} className="contest-result" data-phase={phase} data-milestone={milestone?.type}>
+              <div className="ct-date">{focus?<><time dateTime={focus}>{focus.slice(5,7)}<i>/</i>{focus.slice(-2)}</time><span>{label}{today.slice(0,4)!==focus.slice(0,4)?' '+focus.slice(0,4):''}</span></>:<><Trophy size={21}/><span>{say('见公告','Notice','告知')}</span></>}</div>
               <div className="ct-entry">
-                <div className="ct-tags"><span>{kinds[row.kind]}</span><b>{daysLeft===0?say('今日截止','Due today','本日締切'):daysLeft&&daysLeft<=7?say(daysLeft+' 天后截止',daysLeft+'d left','残り '+daysLeft+' 日'):statuses[phase]}</b></div>
+                <div className="ct-tags"><span>{kinds[row.kind]}</span><b>{stateLabel}</b>{secondary&&<small>{statuses[secondary]}</small>}</div>
                 <h2><button onClick={()=>open(row)} aria-label={row.title}>{code?row.title.slice(code[0].length):row.title}</button></h2>
                 <div className="ct-meta">
                   {code&&<span>{code[1]}</span>}
@@ -260,6 +284,7 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
                   {modes[row.mode]&&<span>{modes[row.mode]}</span>}
                   {row.teamMin&&<span><UsersRound size={14}/>{row.teamMin}–{row.teamMax}{say(' 人',' members',' 人')}</span>}
                   {source&&<a href={source.id==='community'?row.url:source.url} target="_blank" rel="noopener noreferrer">{source.name}</a>}
+                  {row.deadlineUrl&&<a className="ct-proof" href={row.deadlineUrl} target="_blank" rel="noopener noreferrer" title={say('查看报名截止依据','View deadline source','締切日の出典を確認')}><BadgeCheck size={15}/>{say('报名依据','Deadline source','締切の出典')}</a>}
                 </div>
               </div>
               <div className="ct-controls">{phase==='deadline'&&<button className="ct-quick" title={say('报名提醒','Deadline alert','締切通知')} aria-label={say('提醒我','Remind me','通知する')+' · '+row.title} onClick={()=>navigate('subscriptions',row.id)}><BellRing size={18}/></button>}
@@ -274,7 +299,7 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
           <b>{page} / {Math.ceil(results.length/pageSize)}</b></div>}
       </div>
       <aside className="ct-rail" aria-label={say('日历与来源','Calendar and sources','日程・情報源')} data-open={showDates}>
-        <Month records={inKind} today={today} locale={locale} say={say} day={filters.day} onDay={day=>{change({day});setShowDates(false)}}/>
+        <Month records={inStatus} today={today} locale={locale} say={say} day={day} status={status} onDay={day=>{change({day});setShowDates(false)}}/>
         <section className="ct-sources">
           <div><h2>{say('赛事来源','Sources','情報源')}</h2><button onClick={()=>open(null)}>{say('全部','View all','すべて')} {sources.length}<ChevronRight size={14}/></button></div>
           {!!data.hours&&<p className="ct-sync" data-fresh={refreshed===autoCount}><Database size={14}/>{syncStatus}</p>}
@@ -291,15 +316,21 @@ export function CompetitionDirectory({data,locale}:{data:Snapshot;locale:string}
           {saveButton(selected)}<h2 id="ct-title">{selected.title}</h2>
           {selected.summary&&<p>{selected.summary}</p>}
           <dl>
-            {[ [say('比赛日期','Dates','開催日'),schedule(selected)], [say('报名截止','Apply by','応募締切'),selected.deadline?dayLabel(selected.deadline):''], [say('地区与形式','Where','地域・形式'),[place(selected),modes[selected.mode]].filter(Boolean).join(' · ')] ].map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value||say('以赛事公告为准','Check the event page','公式情報を確認')}</dd></div>)}
-            {selected.deadlineUrl&&<div><dt>{say('报名日期依据','Deadline source','締切日の出典')}</dt><dd><a href={selected.deadlineUrl} target="_blank" rel="noopener noreferrer">{say('查看官方说明','Official notice','公式案内')}<ArrowUpRight size={15}/></a></dd></div>}
+            <div><dt>{say('报名截止','Apply by','応募締切')}</dt><dd>
+              {selected.deadline?<time dateTime={selected.deadline}>{dayLabel(selected.deadline)}</time>:say('日期待确认','Date unconfirmed','日付未確認')}
+              {selected.deadlineUrl&&<a className="ct-proof" href={selected.deadlineUrl} target="_blank" rel="noopener noreferrer"><BadgeCheck size={15}/>{say('报名日期依据','Deadline source','締切日の出典')}<ArrowUpRight size={14}/></a>}
+              {selected.deadlineChecked&&<small>{say('核验于 ','Checked ','確認日 ')}{dayLabel(selected.deadlineChecked)}</small>}
+            </dd></div>
+            {[ [say('比赛日期','Dates','開催日'),schedule(selected)], [say('地区与形式','Where','地域・形式'),[place(selected),modes[selected.mode]].filter(Boolean).join(' · ')] ].map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value||say('以赛事公告为准','Check the event page','公式情報を確認')}</dd></div>)}
             {selected.teamMin&&<div><dt>{say('每队人数','Team size','チーム人数')}</dt><dd>{selected.teamMin}–{selected.teamMax}</dd></div>}
             <div><dt>{say('收录来源','Via','出典')}</dt><dd><a href={detailsSource.id==='community'?selected.url:detailsSource.url} target="_blank" rel="noopener noreferrer">{detailsSource.name}<ArrowUpRight size={15}/></a></dd></div>
           </dl>
-          <p>{say('日期按日历日展示。报名资格、具体时区和截止时刻请核对赛事原页。','Check the original listing for eligibility, time zones and cutoffs.','資格・締切時刻・タイムゾーンは公式案内をご確認ください。')}</p>
+          <p>{!selected.deadline&&phaseOf(selected,today)!=='past'?
+            say('可以先关注这场比赛。确认报名截止日后，系统会按你的设置提醒。','Follow this event now. Alerts begin once a registration deadline is confirmed.','先にフォローできます。応募締切が確認でき次第、設定に応じてお知らせします。'):
+            say('报名资格、时区和具体截止时刻以主办方公告为准。','Check the official notice for eligibility, time zones and cutoffs.','資格・締切時刻・タイムゾーンは公式案内をご確認ください。')}</p>
           {!['closed','past'].includes(phaseOf(selected,today))&&(!selected.deadline||selected.deadline>=today)&&<div className="ct-connect">
             {canRecruit(selected,today)&&<button onClick={()=>navigate('teams',selected.id)}><UsersRound size={17}/>{say('找队友','Find teammates','仲間を探す')}</button>}
-            <button onClick={()=>navigate('subscriptions',selected.id)}><BellRing size={17}/>{say('报名截止提醒','Deadline alert','締切通知')}</button>
+            <button onClick={()=>navigate('subscriptions',selected.id)}><BellRing size={17}/>{selected.deadline?say('报名截止提醒','Deadline alert','締切通知'):say('关注截止日期','Follow deadline','締切をフォロー')}</button>
           </div>}
           <div className="ct-footer">{selected.entry&&phaseOf(selected,today)==='deadline'&&<a className="ct-primary" target="_blank" rel="noopener noreferrer" href={selected.entry}>{say('前往报名','Register','参加登録')}<ArrowUpRight size={17}/></a>}<a className={selected.entry&&phaseOf(selected,today)==='deadline'?'':'ct-primary'} target="_blank" rel="noopener noreferrer" href={selected.url}>{say('查看赛事原页','Visit event','大会サイト')}<ArrowUpRight size={17}/></a>
             {(selected.deadline||selected.start)&&<a download={selected.id+'.ics'} href={'data:text/calendar;charset=utf-8,'+encodeURIComponent(makeCalendar(selected,say('报名截止 · ','Apply by · ','締切 · ')))}><CalendarPlus size={16}/>{say('加入日历','Add to calendar','カレンダー')}</a>}

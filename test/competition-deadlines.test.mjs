@@ -24,10 +24,22 @@ test('confirmed evidence fills a blank and never overwrites a current feed date 
   },{at});
   assert.deepEqual(result,{checked:1,found:1,unavailable:0});
   assert.equal(applyCheckedDeadlines(db,[contest],at)[0].deadlineUrl,proof.url);
+  assert.equal(applyCheckedDeadlines(db,[contest],at)[0].deadlineChecked,'2027-01-01');
   assert.equal(applyCheckedDeadlines(db,[{...contest,title:'2028 年新赛季'}],at)[0].deadline,'');
   assert.equal(applyCheckedDeadlines(db,[{...contest,deadline:'2027-01-07'}],at)[0].deadline,'2027-01-07');
   assert.equal(applyCheckedDeadlines(db,[contest],at+4*24*hour)[0].deadline,'');
   assert.equal(applyCheckedDeadlines(db,[contest],at+22*24*hour)[0].deadline,proof.deadline);
+});
+
+test('directory dates and rejected evidence cannot inflate the verified count or public labels',async t=>{
+  const db=new DatabaseSync(':memory:');
+  t.after(()=>db.close());
+  const result=await syncDeadlines(db,[contest],async()=>({
+    status:'verified',proof:{...proof,url:'https://hackathon.alphafamily.uk/'}
+  }),{at});
+  assert.equal(result.found,0);
+  assert.deepEqual(result.results,{invalid_proof:1});
+  assert.equal(applyCheckedDeadlines(db,[contest],at)[0].deadlineChecked,undefined);
 });
 
 test('failed refresh preserves recent evidence, same scheduler slot does not refetch, missing evidence clears cached date',async t=>{

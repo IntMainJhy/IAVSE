@@ -125,6 +125,29 @@ test('an undated listing is watchable but never uses its event date as the deadl
   assert.equal(sendDueReminders([announced],new Date(item.start)),0);
 });
 
+test('merged listings keep previous single-event subscriptions and never repeat a reminder for the same deadline',async()=>{
+  const [alice]=await request('alice',save({eventId:paris.id,days:7}));
+  await request('bob',save({eventId:paris.id,days:1}));
+  const deadline='2027-01-08';
+  assert.equal(sendDueReminders([{...paris,deadline}],new Date('2027-01-01')),1);
+  const primary=normalizeRecord({...paris,deadline,url:'https://example.org/current'},'aieventnow');
+  db().prepare('UPDATE competition_cache SET records=? WHERE source=?')
+    .run(JSON.stringify([sglang(),primary]),primary.sourceId);
+  const merged=readCompetitions().items.find(item=>item.id===primary.id);
+  assert.deepEqual(merged.aliases,[paris.id]);
+  await request('alice',save({eventId:primary.id}),409);
+  await request('bob',save({eventId:paris.id}),409);
+  const [edited]=await request('alice',save({id:alice.id,eventId:paris.id,days:3}));
+  assert.equal(edited.eventId,primary.id);
+  assert.equal(edited.days,3);
+  await request('alice',save({eventId:paris.id}),409);
+  assert.equal(await checkReminders(new Date('2027-01-07')),1);
+  assert.equal((await inbox('alice')).length,1);
+  assert.equal((await inbox('bob'))[0].href,'/competitions?event='+primary.id);
+  assert.equal(await checkReminders(new Date('2027-01-08')),0);
+  assert.equal(sendDueReminders([{...merged,deadline:'2027-01-09'}],new Date('2027-01-08')),2);
+});
+
 test('programming events from contest platforms honor the same overlapping calendar categories',async()=>{
   await request('alice',save({kind:'platform',mode:'online'}));
   await request('alice',save({kind:'programming',mode:'online'}));

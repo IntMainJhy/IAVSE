@@ -15,6 +15,27 @@
     ]
   },
   {
+    "listed": "https://hackathon.alphafamily.uk/",
+    "title": "Huiyou: AI × Spatial Interaction Hardware Hackathon",
+    "start": "2027-01-09",
+    "replaceListing": true,
+    "pages": [
+      "https://luma.com/28i962gj"
+    ],
+    "aliases": {
+      "https://luma.com/28i962gj": "Grok Bot Chengdu Hackathon ✖️ Seeedstudio成都柴火"
+    }
+  },
+  {
+    "listed": "https://ai-smart-city-hackathon-2026.devpost.com/",
+    "title": "Edge AI for Smart Cities Hackathon",
+    "start": "2027-01-09",
+    "replaceListing": true,
+    "pages": [
+      "https://isl.kaust.edu.sa/events/by-type/competition/2027/01/09/edge-ai-smart-cities-hackathon"
+    ]
+  },
+  {
     "listed": "https://nus-fintech-summit-2027.devpost.com/",
     "title": "NUS FinTech Summit 2027",
     "pages": [

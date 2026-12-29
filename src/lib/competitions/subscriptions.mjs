@@ -3,7 +3,7 @@ import {currentUser} from '../auth.mjs';
 import {requireValue} from '../content.mjs';
 import {db, limited, ownerAccountConfigured, transaction} from '../db.mjs';
 import {readCompetitions} from './index.mjs';
-import {matchesCompetition, phaseOf, todayInChina, validDay} from './model.mjs';
+import {daysUntilDeadline, matchesCompetition, matchesStatus, phaseOf, todayInChina} from './model.mjs';
 
 const initialized=new WeakSet();
 function ensureTable(d) {
@@ -32,18 +32,17 @@ function validate(input) {
     ['','online','offline','hybrid'].includes(mode),'订阅条件无效');
   requireValue(typeof country==='string'&&country.length<=55&&typeof city==='string'&&city.length<=80,'地区无效');
   requireValue(typeof eventId==='string'&&(!eventId||/^[a-f0-9]{20}$/.test(eventId)),'赛事编号无效');
-  let title='';
+  let event;
   if(eventId) {
     requireValue(!area&&!country&&!city&&!kind&&!mode,'单场提醒不能附加筛选条件');
     const {today,items}=readCompetitions();
-    const item=items.find(row=>row.id===eventId);
-    requireValue(item,'赛事已下架',404);
-    requireValue(phaseOf(item,today)!=='past'&&(!item.deadline||item.deadline>=today),'赛事已结束或报名已截止');
-    title=item.title;
+    event=items.find(row=>row.id===eventId||row.aliases?.includes(eventId));
+    requireValue(event,'赛事已下架',404);
+    requireValue(phaseOf(event,today)!=='past'&&(!event.deadline||event.deadline>=today),'赛事已结束或报名已截止');
   } else if(country||city) {
     requireValue(readCompetitions().items.some(item=>matchesCompetition(item,{area,country,city})),'请选择有效的国家或城市');
   }
-  return {eventId,area,country,city,kind,mode,title,days:input.days};
+  return {eventId:event?.id||'',aliases:event?.aliases,area,country,city,kind,mode,title:event?.title||'',days:input.days};
 }
 
 export function subscriptionApi(req,method,body,_url) {
@@ -73,7 +72,9 @@ export function subscriptionApi(req,method,body,_url) {
       d.prepare('UPDATE competition_subscriptions SET enabled=?,updated=? WHERE id=? AND user_id=?')
         .run(Number(body.enabled),stamp,id,user.id);
     } else {
-      requireValue(!items.some(row=>row.id!==id&&fields.every(key=>row[key]===rule[key])),'该订阅已存在，请编辑已有订阅',409);
+      const duplicate=items.some(row=>row.id!==id&&(
+        rule.aliases?.includes(row.eventId)||fields.every(key=>row[key]===rule[key])));
+      requireValue(!duplicate,'该订阅已存在，请编辑已有订阅',409);
       const values=[rule.eventId,rule.title,rule.area,rule.country,rule.city,rule.kind,rule.mode,rule.days,stamp];
       if(id) {
         d.prepare(`UPDATE competition_subscriptions SET event_id=?,title=?,area=?,country=?,city=?,kind=?,mode=?,days=?,updated=?
@@ -92,9 +93,8 @@ export function subscriptionApi(req,method,body,_url) {
 // listed deadline day. Never infer a cutoff from a start or end date.
 export function sendDueReminders(items,now=new Date()) {
   const today=todayInChina(now);
-  const due=items.filter(item=>validDay(item.deadline)&&phaseOf(item,today)==='deadline')
-    .map(item=>({item,left:(Date.parse(item.deadline)-Date.parse(today))/86400000}))
-    .filter(({left})=>left<=7);
+  const due=items.filter(item=>matchesStatus(item,today,'week'))
+    .map(item=>({item,left:daysUntilDeadline(item,today)}));
   if(!due.length)return 0;
   ensureTable(db());
   return transaction(d=>{
@@ -103,20 +103,23 @@ export function sendDueReminders(items,now=new Date()) {
       .all(Number(!ownerAccountConfigured()));
     const insert=d.prepare(`INSERT OR IGNORE INTO community_notifications(id,user_id,title,message,href,created,event_key)
       VALUES(?,?,?,?,?,?,?)`);
+    const notified=d.prepare('SELECT 1 FROM community_notifications WHERE event_key=?');
     const stamp=new Date(now).toISOString();
     let sent=0;
     for(const {item,left} of due) {
       const recipients=new Set();
+      const aliases=item.aliases||[];
       for(const rule of rules) {
         if(left>rule.days)continue;
-        if(rule.event_id?rule.event_id===item.id:matchesCompetition(item,rule))recipients.add(rule.user_id);
+        if(rule.event_id?rule.event_id===item.id||aliases.includes(rule.event_id):matchesCompetition(item,rule))recipients.add(rule.user_id);
       }
       const cutoff=left?'将于 '+item.deadline+' 截止':'今日（'+item.deadline+'）截止';
       const message='「'+item.title+'」报名'+cutoff+'，具体时刻以赛事公告为准。';
       for(const userId of recipients) {
-        // The existing unique event_key covers overlapping rules, edits, retries and sibling workers.
-        const key=['competition-deadline',userId,item.id,item.deadline].join(':');
-        sent+=insert.run(randomUUID(),userId,'竞赛报名截止提醒',message,'/competitions?event='+encodeURIComponent(item.id),stamp,key).changes;
+        // A reminder may already exist under a source id from before a merge.
+        const key=id=>['competition-deadline',userId,id,item.deadline].join(':');
+        if(aliases.some(id=>notified.get(key(id))))continue;
+        sent+=insert.run(randomUUID(),userId,'竞赛报名截止提醒',message,'/competitions?event='+encodeURIComponent(item.id),stamp,key(item.id)).changes;
       }
     }
     return sent;

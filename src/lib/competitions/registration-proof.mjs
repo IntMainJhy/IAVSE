@@ -195,7 +195,9 @@ function readProof(page,reference){
       const closing=closingLabel.test(label[0])||/至|到|by|until|through/i.test(prefix);
       const date=closing?readDate(tail,reference,true):dateRange(tail,reference);
       const priorClause=before.split(/[,，。；;]/).at(-1).trim();
-      const inlineDate=!raw&&closing?isolatedDate(priorClause,reference):null;
+      // A schedule row such as "Dec 13: applications close" owns its date.
+      // The next row may begin with a different date for screening or judging.
+      const inlineDate=!raw&&closing?isolatedDate(priorClause.replace(/\s*:$/,''),reference):null;
       if(inlineDate){
         found.set(inlineDate.day,priorClause+' '+clean(label[0]));
         continue;
@@ -207,6 +209,7 @@ function readProof(page,reference){
       if(date&&preceding&&date.day!==preceding.day)continue;
       if(date){
         const after=tail.slice(date.length);
+        if(!raw&&/^\s*:\s*\S/.test(after))continue;
         if(/^\s*(?:公布|发布|公佈|公告|开放|開放|开始|開始|投稿|作品|提交|is announced|opens?)/i.test(after))continue;
         found.set(date.day,clean(label[0]+' '+prefix+tail.slice(0,date.length)));
       }else if(closing){

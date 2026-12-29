@@ -7,7 +7,7 @@ import {ApiError,post} from '@/lib/client';
 import {matchesCompetition,phaseOf,todayInChina} from '@/lib/competitions/model.mjs';
 import './subscription-panel.css';
 
-type Entry={id:string;title:string;kind:string;sourceId:string;country:string;region:string;mode:string;deadline:string;end:string;isArchive?:boolean};
+type Entry={id:string;aliases?:string[];title:string;kind:string;sourceId:string;country:string;region:string;mode:string;deadline:string;end:string;isArchive?:boolean};
 type Filters={area:string;country:string;city:string;kind:string;mode:string};
 type Props={items:Entry[];locale:string;initialId:string;preset?:Filters};
 type Draft=Filters & {eventId:string;days:number;id?:string};
@@ -42,15 +42,20 @@ function Subscriptions({items,locale,initialId,preset}:Props) {
   const auth=useResource('/api/auth/me');
   const user=auth.data?.user;
   const subscriptions=useResource(user?endpoint:null);
-  const rules:Rule[]=subscriptions.data?.items||[];
+  const aliases=new Map(items.flatMap(item=>(item.aliases||[]).map(id=>[id,item] as const)));
+  const rules:Rule[]=(subscriptions.data?.items||[]).map((rule:Rule)=>{
+    const event=aliases.get(rule.eventId);
+    return event?{...rule,eventId:event.id,title:event.title}:rule;
+  });
   const editor=useRef<HTMLFormElement>(null);
   const [draft,setDraft]=useState<Draft|null>(null);
   const [busy,setBusy]=useState(false);
   const [removing,setRemoving]=useState('');
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
-  const initial=initialId?rules.find(r=>r.eventId===initialId):null;
-  const form=draft??initial??(initialId?{...blank,eventId:initialId}:{...blank,...preset});
+  const selectedId=aliases.get(initialId)?.id||initialId;
+  const initial=selectedId?rules.find(r=>r.eventId===selectedId):null;
+  const form=draft??initial??(selectedId?{...blank,eventId:selectedId}:{...blank,...preset});
   const {id,eventId,area,country,city,kind,mode,days}=form;
   const single=!!eventId;
   const today=todayInChina();
@@ -68,7 +73,7 @@ function Subscriptions({items,locale,initialId,preset}:Props) {
   const inactive=say('已暂停','Paused','一時停止中');
   const unavailable=say('报名已截止或赛事已下架','Registration closed or event unavailable','応募終了または掲載終了');
   const edit=say('编辑','Edit','編集');
-  const waiting=say('暂未公布报名截止日','Deadline pending','締切日未定');
+  const waiting=say('报名截止日待确认','Deadline unconfirmed','締切未確認');
   const eventLink=(id:string)=>'/competitions?event='+encodeURIComponent(id);
   const describe=(r:Rule)=>r.eventId?r.title:[r.country||areas[r.area],r.city,kinds[r.kind],r.mode&&modes[r.mode]].filter(Boolean).join(' · ');
   const reminderDay=dated[0]&&new Date(Date.parse(dated[0].deadline)-days*86400000).toISOString().slice(0,10);
@@ -114,7 +119,7 @@ function Subscriptions({items,locale,initialId,preset}:Props) {
       <fieldset disabled={busy||loading}>
         {!id&&<div className="cs-switch" role="group" aria-label={say('订阅方式','Subscribe by','登録方法')}>
           <button type="button" aria-pressed={!single} onClick={()=>single&&change({...blank,...preset,days})}>{say('按条件订阅','Filters','条件で登録')}</button>
-          <button type="button" disabled={!open.length} aria-pressed={single} onClick={()=>!single&&change({...blank,eventId:initialId||dated[0]?.id||open[0].id,days})}>{say('单场提醒','Single event','大会を指定')}</button>
+          <button type="button" disabled={!open.length} aria-pressed={single} onClick={()=>!single&&change({...blank,eventId:selectedId||dated[0]?.id||open[0].id,days})}>{say('单场提醒','Single event','大会を指定')}</button>
         </div>}
         {single?<Picker label={say('选择赛事','Event','大会')} value={eventId} options={Object.fromEntries([
           ...(!matching.length?[[eventId,unavailable]]:[]),...open.map(item=>[item.id,item.title])

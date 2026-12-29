@@ -1,20 +1,6 @@
 import {createPageReader,submissionUrl} from './extract.mjs';
 import {inspectRegistrationProof} from './registration-proof.mjs';
-import organizerPages from './organizer-pages.json' with {type:'json'};
-
-// These sites can lead to an organizer's page. Their dates are only hints.
-const directoryHosts = new Set([
-  'aieventnow.com','hackalendar.com','findevents.here','hackathon.thenight-watch.com','hack123.henryht.sh',
-  'xn--ubtw9y6z8b.com','wqai.ltd','gtmhackathons.com','hackathonmaxxing.com',
-  'nemoyuzx-byte.github.io','lianpu.com','makedot.aicreatehome.com','hackertrip.cn','hackertrip.space'
-]);
-
-const byEventUrl = new Map(organizerPages.map(row => [linkKey(row.listed),row]));
-function knownOrganizerPages(item) {
-  const row = byEventUrl.get(linkKey(item.url));
-  return row?.title === item.title ? row.pages : [];
-}
-const publicDirectory = host => directoryHosts.has(host.replace(/^www\./,''));
+import {linkKey, organizerFor, publicDirectory} from './organizer-pages.mjs';
 
 export function officialTarget(value) {
   try {
@@ -25,12 +11,6 @@ export function officialTarget(value) {
   } catch {
     return '';
   }
-}
-
-function linkKey(url) {
-  const value = new URL(url);
-  value.pathname = value.pathname.replace(/\/+$/,'') || '/';
-  return value.href;
 }
 
 const isSaferToStop = reason => /conflict|rolling|non_calendar_registration|withdrawn|cancelled|postponed/.test(reason || '');
@@ -46,7 +26,7 @@ const maxPages = 4;
 export function createOfficialVerifier({
   read = createPageReader({timeout:9000}),
   inspect = inspectRegistrationProof,
-  known = knownOrganizerPages,
+  known,
   search
 } = {}) {
   return async (url, item) => {
@@ -69,10 +49,13 @@ export function createOfficialVerifier({
       else queue.push(row);
     }
 
-    enqueue(url);
-    enqueue(item.url);
-    enqueue(item.entry);
-    const organizerLinks=known(item).slice(0,3);
+    const registration=organizerFor(item);
+    const organizerLinks=(known ? known(item) : registration?.pages || []).slice(0,3);
+    if (!registration?.replaceListing) {
+      enqueue(url);
+      enqueue(item.url);
+      enqueue(item.entry);
+    }
     for (const target of organizerLinks) enqueue(target,{via:'organizer',related:true});
     for (const target of (item.eventLinks || []).slice(0,4)) enqueue(target,{via:'other_source'});
 
@@ -108,15 +91,15 @@ export function createOfficialVerifier({
       if (!resolved) continue;
       accessible++;
       visited.add(linkKey(resolved));
-      const registration = next.via==='organizer' ? byEventUrl.get(linkKey(item.url)) : null;
-      const alias = registration?.title === item.title ? registration.aliases?.[resolved] : '';
+      const alias = next.via==='organizer' ? registration?.aliases?.[resolved] : '';
       const subject = alias ? {...item,title:alias} : item;
       const parsed = inspect(page.html,resolved,subject,{related:next.related});
       const host = new URL(resolved).hostname;
       const isDirectory = publicDirectory(host) || /(^|\.)waytoagi\.com$/.test(host) &&
         organizerLinks.some(link=>!/(^|\.)waytoagi\.com$/.test(new URL(link).hostname)) &&
         /本活动使用主办方自有渠道报名|唯一正式参赛报名入口/.test(page.html);
-      if (parsed.reason) reasons.push(parsed.reason);
+      if (parsed.proof && isDirectory) reasons.push('directory_only');
+      else if (parsed.reason && !parsed.proof) reasons.push(parsed.reason);
       if (parsed.proof && !isDirectory) {
         return {status:'verified',proof:parsed.proof,via:next.via,accessible,failures,reasons};
       }

@@ -6,13 +6,58 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {syncFeeds,createFeedReader,refreshHours} from '../src/lib/competitions/sync.mjs';
 import {normalizeRecord,combineSource,mergeRecords} from '../src/lib/competitions/records.mjs';
-import {makeCalendar,phaseOf,todayInChina,eventDays} from '../src/lib/competitions/model.mjs';
+import {makeCalendar,phaseOf,todayInChina,eventDays,calendarMilestone,matchesStatus,daysUntilDeadline} from '../src/lib/competitions/model.mjs';
 import {sources} from '../src/lib/competitions/index.mjs';
 import cn from '../src/lib/competitions/china-seed.json' with {type:'json'};
 import intl from '../src/lib/competitions/global-seed.json' with {type:'json'};
 
 const testEvent={title:'全国城市赛',url:'https://example.org/season/1?utm_source=other',country:'中国',region:'杭州',start:'2027-02-28',end:'2027-03-02',kind:'national'};
 const record=normalizeRecord(testEvent,'a');
+
+test('the countdown includes the deadline day and day seven across the year boundary',()=>{
+ const today='2026-12-29';
+ for(const [deadline,days] of [['2026-12-29',0],['2027-01-05',7],['2027-01-06',8],['2026-12-28',null],['',null]]){
+   const item={...record,deadline};
+   assert.equal(daysUntilDeadline(item,today),days);
+   assert.equal(matchesStatus(item,today,'week'),days!==null&&days<=7);
+   assert.equal(matchesStatus(item,today,'pending'),!deadline);
+   assert.equal(matchesStatus(item,today,'verified'),false);
+   assert.equal(matchesStatus({...item,deadlineUrl:item.url},today,'verified'),!!deadline);
+ }
+ const archived={...record,deadline:today,isArchive:true};
+ for(const status of ['soon','week','live','deadline','closed','pending','verified']){
+   assert.equal(matchesStatus(archived,today,status),false);
+ }
+});
+
+test('event phases and registration filters can match the same competition independently',()=>{
+ const contest={...record,deadline:'2027-03-01'};
+ for(const [day,keys] of [
+   ['2027-02-27',['soon','deadline']],['2027-02-28',['live','deadline']],
+   ['2027-03-01',['live','deadline']],['2027-03-02',['live','closed']],['2027-03-03',['past']]
+ ]){
+   assert.deepEqual(['soon','live','deadline','closed','past'].filter(key=>matchesStatus(contest,day,key)),keys);
+ }
+ assert.equal(matchesStatus({...contest,end:''},'2027-03-01','live'),false);
+});
+
+test('calendar dots, date filters and card captions use the same milestones',()=>{
+ const contest={...record,deadline:'2027-03-01'};
+ const today='2027-02-28';
+ assert.deepEqual(calendarMilestone(contest,today),{date:today,type:'start'});
+ assert.deepEqual(calendarMilestone(contest,today,'','2027-03'),{date:contest.deadline,type:'deadline'});
+ assert.deepEqual(calendarMilestone(contest,today,'','2027-03-02'),{date:contest.end,type:'end'});
+ assert.deepEqual(calendarMilestone(contest,'2027-03-02','live'),{date:contest.end,type:'end'});
+ for(const status of ['week','deadline','verified','closed']){
+   assert.deepEqual(eventDays(contest,status),[contest.deadline]);
+   assert.equal(calendarMilestone(contest,today,status,today),null);
+   assert.deepEqual(calendarMilestone(contest,today,status),{date:contest.deadline,type:'deadline'});
+ }
+ const sameDay={...contest,start:today,end:today,deadline:today};
+ assert.deepEqual(eventDays(sameDay),[today]);
+ assert.equal(calendarMilestone(sameDay,today).type,'deadline');
+ assert.equal(calendarMilestone({},today),null);
+});
 
 test('source catalog has links, stable keys and runnable manual fallbacks',()=>{
  const names=new Set(sources.map(s=>s.id));
