@@ -1,0 +1,57 @@
+[
+  {
+    "listed": "https://events.waytoagi.com/events/%E9%A6%96%E5%B1%8A%E2%80%9C%E5%AE%98%E9%B8%A5%E9%BB%91%E5%AE%A2%E6%9D%BE%E2%80%9D%E5%B7%85%E5%B3%B0%E8%B5%9B%E6%9A%A8%20OPC%20%E5%B9%B4%E5%BA%A6%E7%9B%9B%E5%85%B8%EF%BC%88500%E4%B8%87%E8%AE%A2%E5%8D%95%E6%B1%A0%EF%BD%9C14.2%E4%B8%87%E5%A5%96%E9%87%91%EF%BD%9C%E5%A4%96%E5%9C%B0%E5%86%B3%E8%B5%9B%E5%8C%853%E6%99%9A%E9%A3%9F%E5%AE%BF%EF%BC%89-e_297bc3a18b",
+    "title": "首届“官鸥黑客松”巅峰赛暨 OPC 年度盛典（500万订单池｜14.2万奖金｜外地决赛包3晚食宿）",
+    "pages": [
+      "https://hackathon.sparko.cn/",
+      "https://hackathon.sparko.cn/terms"
+    ]
+  },
+  {
+    "listed": "https://events.waytoagi.com/events/MoonBit%20%E7%BA%BF%E4%B8%8A%E5%BC%80%E6%BA%90%E9%BB%91%E5%AE%A2%E6%9D%BE%EF%BD%9C%E7%94%A8%20AI%20%E5%92%8C%20MoonBit%20%E8%A7%A3%E5%86%B3%E7%9C%9F%E5%AE%9E%E9%9C%80%E6%B1%82-e_d6122c6679",
+    "title": "MoonBit 线上开源黑客松｜用 AI 和 MoonBit 解决真实需求",
+    "pages": [
+      "https://moonbitlang.github.io/Hackathon2026/"
+    ]
+  },
+  {
+    "listed": "https://nus-fintech-summit-2027.devpost.com/",
+    "title": "NUS FinTech Summit 2027",
+    "pages": [
+      "https://nusfintechsummit.com/"
+    ]
+  },
+  {
+    "listed": "https://imperial-ai-hackathon.devpost.com/",
+    "title": "Imperial AI Ventures Hackathon",
+    "pages": [
+      "https://www.c2d3.cam.ac.uk/events/imperial-ai-ventures-hackathon-0"
+    ]
+  },
+  {
+    "listed": "https://www.hktechathon.com/zh-hk",
+    "title": "Hong Kong Techathon+",
+    "pages": [
+      "https://tec.hku.hk/event/hk-techathon-campus-mixer-at-hku/"
+    ]
+  },
+  {
+    "listed": "https://www.modelscope.cn/events",
+    "title": "ModelScope AI Hackathon Tour 2027",
+    "pages": [
+      "https://yinchao-ms-aiht2027.ms.show/",
+      "https://modelscope.cn/active/AIHT2027",
+      "https://www.modelscope.cn/events/455"
+    ],
+    "aliases": {
+      "https://yinchao-ms-aiht2027.ms.show/": "魔搭 AI 公开赛 2027"
+    }
+  },
+  {
+    "listed": "https://events.waytoagi.com/events/%E8%AF%AD%E5%AE%A2%E6%9D%BE2027%E5%8C%97%E4%BA%AC%E7%AB%99%EF%BD%9C%E8%AF%AD%E8%A8%80%E5%AD%A6%E4%B9%A0%E4%B8%8E%E5%BA%94%E7%94%A8%E9%BB%91%E5%AE%A2%E6%9D%BE-e_3c9f9f396e",
+    "title": "语客松2027北京站｜语言学习与应用黑客松",
+    "pages": [
+      "https://waic.waytoagi.com/events/%E8%AF%AD%E5%AE%A2%E6%9D%BE2027%E5%8C%97%E4%BA%AC%E7%AB%99-%E8%AF%AD%E8%A8%80%E5%AD%A6%E4%B9%A0%E4%B8%8E%E5%BA%94%E7%94%A8%E9%BB%91%E5%AE%A2%E6%9D%BE-e_3c9f9f396e"
+    ]
+  }
+]

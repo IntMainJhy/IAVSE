@@ -12,19 +12,19 @@ const secondaryHosts = new Set([
   'nemoyuzx-byte.github.io','lianpu.com'
 ]);
 
-function publicEventPage(link) {
+function publicEventPage(link,{allowDirectory=false}={}) {
   if (!link || !URL.canParse(link)) return null;
   const url = new URL(link);
   if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
   const host = url.hostname.replace(/^www\./, '');
-  if (secondaryHosts.has(host) || /(^|\.)(?:atomgit|gitcode)\.com$/.test(host) ||
+  if ((!allowDirectory && secondaryHosts.has(host)) || /(^|\.)(?:atomgit|gitcode)\.com$/.test(host) ||
       /\.(?:pdf|docx?|xlsx?|zip|png|jpe?g)$/i.test(url.pathname)) return null;
   return url;
 }
 
 function candidate(item) {
   if (item.deadline) return null;
-  const page = publicEventPage(item.entry) || publicEventPage(item.url);
+  const page = publicEventPage(item.entry) || publicEventPage(item.url,{allowDirectory:true});
   if (!page) return null;
   // Reused URLs can point to a new edition. Keep the proof attached to its title and event window.
   const key = createHash('sha256').update(JSON.stringify([page.href,item.title,item.start,item.end,item.region])).digest('hex');
@@ -96,12 +96,25 @@ export async function syncDeadlines(db, items, inspect, {at=Date.now()} = {}) {
     if (!claim.run(key,at,at+collectionLock,at).changes) return;
     summary.checked++;
     try {
-      const result = await inspect(page.href,item);
+      const outcome = await inspect(page.href,item);
+      const result = outcome?.status ? outcome.proof : outcome;
       const proof = result && publicEventPage(result.url) && suitableDeadline(result.deadline,item) &&
         typeof result.evidence === 'string' && result.evidence.trim();
+      if (outcome?.status) {
+        summary.results ||= {};
+        const reason = outcome.status === 'unavailable' ? outcome.failures[0]?.code || 'unavailable'
+          : outcome.status === 'unverified' ? outcome.reasons[0] || 'no_deadline' : 'verified';
+        summary.results[reason] = (summary.results[reason] || 0) + 1;
+      }
       if (proof) {
         save.run(at,result.deadline,proof.slice(0,150),result.url,at+reviewInterval,key,at);
         summary.found++;
+      } else if (outcome?.status==='unavailable' || outcome?.failures?.length && !outcome.reasons?.some(reason=>/conflict|rolling|cancelled|postponed/.test(reason))) {
+        summary.unavailable++;
+        const slowRetry = outcome.failures.some(failure=>['challenge','access_denied','method_denied'].includes(failure.code));
+        const retryAfter = Math.max(0,...outcome.failures.map(failure=>failure.retryAfter||0));
+        const wait = Math.min(7*reviewInterval,Math.max(retryAfter,slowRetry?3*reviewInterval:6*hour));
+        retry.run(at+wait,key,at);
       } else {
         // The organizer may have removed or withdrawn the date.
         save.run(at,null,null,null,at+4*reviewInterval,key,at);
@@ -112,9 +125,11 @@ export async function syncDeadlines(db, items, inspect, {at=Date.now()} = {}) {
     }
   }
 
+  const stopAt = Date.now() + 8*60000;
+  const hasBudget = () => visited < visitLimit && Date.now() < stopAt;
   let visited = 0;
-  while ((visited < visitLimit && queue.length) || active.size) {
-    while (visited < visitLimit && active.size < 4) {
+  while ((hasBudget() && queue.length) || active.size) {
+    while (hasBudget() && active.size < 4) {
       const next = queue.findIndex(row => !activeHosts.has(row.page.hostname));
       if (next < 0) break;
       const [row] = queue.splice(next,1);

@@ -16,7 +16,7 @@ test('confirmed evidence fills a blank and never overwrites a current feed date 
   t.after(()=>db.close());
   const ineligible=[
     {...contest,deadline:'2027-01-06'}, {...contest,isArchive:true},
-    {...contest,url:'https://findevents.here/events/123'}, {...contest,url:'https://www.atomgit.com/race/123'}
+    {...contest,url:'https://www.atomgit.com/race/123'}
   ];
   const result=await syncDeadlines(db,[contest,...ineligible],async url=>{
     assert.equal(url,contest.url);

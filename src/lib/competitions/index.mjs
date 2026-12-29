@@ -77,8 +77,9 @@ export function readCompetitions({officialDeadlines=true}={}) {
 
 export async function checkOfficialDeadlines(){
   if(process.env.COMPETITION_SYNC==='off'||process.env.COMPETITION_DEADLINE_CHECK==='off')return null;
-  const {extractRegistrationDeadline}=await import('./extract.mjs');
-  return syncDeadlines(db(),readCompetitions({officialDeadlines:false}).items,extractRegistrationDeadline);
+  const {createOfficialVerifier,createAnnouncementSearch}=await import('./official-deadline.mjs');
+  const inspect=createOfficialVerifier({search:createAnnouncementSearch()});
+  return syncDeadlines(db(),readCompetitions({officialDeadlines:false}).items,inspect);
 }
 
 export async function checkReminders(now=new Date()){

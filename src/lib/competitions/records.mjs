@@ -76,6 +76,8 @@ export function mergeRecords(groups,today) {
     // Improve the listing without changing the id used by existing reminders, bookmarks and teams.
     match.id=previous.id;
     const others=[previous,row];
+    match.eventLinks=[...new Set(others.flatMap(item=>[item.url,item.entry,...(item.eventLinks||[])]))]
+      .filter(link=>link&&link!==match.url&&link!==match.entry).slice(0,4);
     match.aliases=[...new Set(others.flatMap(r=>[r.id,...(r.aliases||[])]))].filter(id=>id!==match.id);
     match.alsoVia=[...new Set(others.flatMap(r=>[r.sourceId,...(r.alsoVia||[])]))].filter(id=>id!==match.sourceId);
     match.keywords=clean(others.map(r=>r.keywords||r.summary).join(' '),500);

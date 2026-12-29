@@ -1,6 +1,9 @@
 import {lookup} from 'node:dns/promises';
 import {get} from 'node:https';
 import {BlockList,isIP} from 'node:net';
+import {setTimeout as delay} from 'node:timers/promises';
+import {promisify} from 'node:util';
+import {brotliDecompress,gunzip,inflate} from 'node:zlib';
 import {parseDocument,DomUtils} from 'htmlparser2';
 import {sourceUrl} from '../community.mjs';
 import {HttpError,requireValue} from '../content.mjs';
@@ -66,79 +69,207 @@ function response(request,options,signal) {
     request({...options,agent:false,signal,rejectUnauthorized:true},resolve).on('error',reject);
   });
 }
+
+class PageAccessError extends HttpError {
+  constructor(status,message,code,details={}) {
+    super(status,message);
+    this.code=code;
+    Object.assign(this,details);
+  }
+}
+
+const decompressors=new Map([
+  ['br',promisify(brotliDecompress)],['gzip',promisify(gunzip)],['deflate',promisify(inflate)]
+]);
+const tooBig='赛事页面过大，请改用赛事详情链接。';
+function pageTooLarge(){
+  return new PageAccessError(422,tooBig,'body_too_large');
+}
+
 async function readBody(res,limit,expected) {
   try {
     const type=res.headers['content-type']||'';
-    requireValue(expected.test(type)&&(!res.headers['content-encoding']||res.headers['content-encoding']==='identity'),unsupported,422);
-    const tooBig='赛事页面过大，请改用赛事详情链接。';
-    requireValue(!(Number(res.headers['content-length'])>limit),tooBig,422);
+    const encoding=String(res.headers['content-encoding']||'identity').trim().toLowerCase();
+    if(!expected.test(type)){
+      throw new PageAccessError(422,unsupported,'unsupported_content',{
+        contentType:type.split(';')[0].trim().slice(0,80),upstreamStatus:res.statusCode
+      });
+    }
+    if(encoding!=='identity'&&!decompressors.has(encoding))throw new PageAccessError(422,unsupported,'invalid_encoding');
+    if(Number(res.headers['content-length'])>limit)throw pageTooLarge();
     let size=0;
     const chunks=[];
     for await(const chunk of res){
       size+=chunk.length;
-      requireValue(size<=limit,tooBig,422);
+      if(size>limit)throw pageTooLarge();
       chunks.push(chunk);
     }
-    const bytes=Buffer.concat(chunks);
-    const charset=(type+' '+bytes.subarray(0,2048).toString('latin1')).match(/charset\s*=\s*["']?([a-zA-Z0-9_-]+)/i)?.[1];
-    return new TextDecoder(/^(gb2312|gbk|gb18030)$/i.test(charset)?'gb18030':'utf-8').decode(bytes);
+    let bytes=Buffer.concat(chunks);
+    const decompress=decompressors.get(encoding);
+    if(decompress){
+      try{
+        bytes=await decompress(bytes,{maxOutputLength:limit});
+      }catch(error){
+        if(error.code==='ERR_BUFFER_TOO_LARGE')throw pageTooLarge();
+        throw new PageAccessError(422,unsupported,'invalid_encoding');
+      }
+    }
+    const declared=type.match(/charset\s*=\s*["']?([a-zA-Z0-9_-]+)/i)?.[1];
+    const head=bytes.subarray(0,2048).toString('latin1');
+    const charset=declared||head.match(/<meta\b[^>]*\bcharset\s*=\s*["']?([a-zA-Z0-9_-]+)/i)?.[1]||'utf-8';
+    try{
+      return new TextDecoder(/^(gb2312|gbk)$/i.test(charset)?'gb18030':charset).decode(bytes);
+    }catch{
+      throw new PageAccessError(422,'赛事页面使用了无法识别的字符编码。','invalid_encoding');
+    }
   }finally{res.destroy()}
 }
-async function cloudflare(host,request,signal){
+async function cloudflare(host,request,signal,type=1){
   // Only the public hostname is shared with this explicitly selected resolver.
   const res=await response(request,{
-    hostname:'cloudflare-dns.com',path:'/dns-query?name='+encodeURIComponent(host)+'&type=A',
+    hostname:'cloudflare-dns.com',path:'/dns-query?name='+encodeURIComponent(host)+'&type='+(type===1?'A':'AAAA'),
     headers:{accept:'application/dns-json','accept-encoding':'identity'}
   },signal);
-  if(res.statusCode!==200){res.destroy();throw new HttpError(502,inaccessible)}
+  if(res.statusCode!==200){
+    res.destroy();
+    throw new PageAccessError(502,inaccessible,'dns_failed',{upstreamStatus:res.statusCode});
+  }
   const text=await readBody(res,65536,/^application\/(?:dns-)?json(?:;|$)/i);
   const answer=JSON.parse(text);
-  requireValue(answer.Status===0&&Array.isArray(answer.Answer),inaccessible,502);
-  const rows=answer.Answer.filter(row=>row.type===1);
-  requireValue(rows.every(row=>isIP(row.data)===4),badLink);
+  if(answer.Status!==0)throw new PageAccessError(502,inaccessible,'dns_failed');
+  const rows=(Array.isArray(answer.Answer)?answer.Answer:[]).filter(row=>row.type===type);
+  if(!rows.length&&type===1)return cloudflare(host,request,signal,28);
+  if(!rows.every(row=>isIP(row.data)===(type===1?4:6)))throw new PageAccessError(400,badLink,'blocked_address');
   return rows.map(row=>({address:row.data}));
 }
 
-function createPageReader({resolve=lookup,request=get,timeout=15000}={}) {
+function httpAccessError(res) {
+  const upstreamStatus=res.statusCode;
+  const details={upstreamStatus};
+  let code='http_status';
+  if(res.headers['cf-mitigated']==='challenge')code='challenge';
+  else if(upstreamStatus===401||upstreamStatus===403||upstreamStatus===451)code='access_denied';
+  else if(upstreamStatus===405)code='method_denied';
+  else if(upstreamStatus===404||upstreamStatus===410)code='not_found';
+  else if(upstreamStatus===429)code='rate_limited';
+  else if(upstreamStatus>=500)code='upstream_unavailable';
+  const after=res.headers['retry-after'];
+  if(typeof after==='string'){
+    const ms=/^\d+$/.test(after)?Number(after)*1000:Date.parse(after)-Date.now();
+    if(Number.isFinite(ms)&&ms>0)details.retryAfter=ms;
+  }
+  return new PageAccessError(502,inaccessible,code,details);
+}
+
+const transientConnection=new Set(['ECONNRESET','ECONNREFUSED','EHOSTUNREACH','ENETUNREACH','ETIMEDOUT','EPIPE']);
+const transientResponse=new Set([502,504,520,521,522,523,524]);
+
+export function createPageReader({resolve=lookup,request=get,timeout=15000}={}) {
   return async (input,visit)=>{
+    const expires=Date.now()+timeout;
     const signal=AbortSignal.timeout(timeout);
     const abort=new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}));
+    let retriedUpstream=false;
+
+    async function addresses(host,pinned){
+      if(pinned.has(host))return pinned.get(host);
+      let answers;
+      try{
+        answers=await Promise.race([abort,process.env.COMPETITION_DNS==='cloudflare'?
+          cloudflare(host,request,signal):resolve(host,{all:true})]);
+      }catch(error){
+        if(signal.aborted||error instanceof PageAccessError&&error.status===400)throw error;
+        throw new PageAccessError(502,inaccessible,'dns_failed',{
+          upstreamStatus:error.upstreamStatus
+        });
+      }
+      if(!answers.length)throw new PageAccessError(502,inaccessible,'dns_failed');
+      if(!answers.every(row=>isPublic(row.address)))throw new PageAccessError(400,badLink,'blocked_address');
+      const all=[...new Set(answers.map(row=>row.address))];
+      const first=all.find(address=>isIP(address)===4)||all[0];
+      const prioritized=[first,...all.filter(address=>address!==first)];
+      pinned.set(host,prioritized);
+      return prioritized;
+    }
+
+    async function fetchPage(url,pinned){
+      const candidates=await addresses(url.hostname,pinned);
+      for(const [index,address] of candidates.slice(0,2).entries()){
+        // HTTP denials are final. A different resolved peer is used only if
+        // the first verified public connection could not be established.
+        const remaining=expires-Date.now();
+        const mayFailOver=index===0&&candidates.length>1&&remaining>3000;
+        const attempt=mayFailOver?new AbortController():null;
+        const timer=attempt&&setTimeout(()=>attempt.abort(),Math.min(7500,Math.floor(remaining*0.65)));
+        timer?.unref();
+        const requestSignal=attempt?AbortSignal.any([signal,attempt.signal]):signal;
+        const options={
+          hostname:address,servername:url.hostname,path:url.pathname+url.search,
+          headers:{host:url.hostname,accept:'text/html, application/xhtml+xml','accept-encoding':'gzip, br, deflate','user-agent':'IAVSE-Competition/1.0'}
+        };
+        let res;
+        try{
+          res=await response(request,options,requestSignal);
+        }catch(error){
+          if(signal.aborted)throw error;
+          if(mayFailOver&&(requestSignal.aborted||transientConnection.has(error.code)))continue;
+          throw new PageAccessError(502,inaccessible,'connection_failed');
+        }finally{
+          if(timer)clearTimeout(timer);
+        }
+        if(index>0){
+          pinned.set(url.hostname,[address,...candidates.filter(peer=>peer!==address)]);
+        }
+        if(transientResponse.has(res.statusCode)&&!retriedUpstream&&!res.headers['retry-after']&&
+            !res.headers['cf-mitigated']&&expires-Date.now()>2500){
+          retriedUpstream=true;
+          res.destroy();
+          await delay(250,undefined,{signal});
+          return response(request,options,signal);
+        }
+        return res;
+      }
+      throw new PageAccessError(502,inaccessible,'connection_failed');
+    }
+
     async function read(link,origin=''){
       let current=submissionUrl(link);
+      // Reuse addresses along a same-host redirect chain. A separate document
+      // requested by a caller starts with its own public address validation.
+      const pinned=new Map();
       for(let redirects=0;redirects<=3;redirects++) {
         const url=new URL(current);
         requireValue(!origin||url.origin===origin,badLink);
-        const answers=await Promise.race([abort,process.env.COMPETITION_DNS==='cloudflare'?
-          cloudflare(url.hostname,request,signal):resolve(url.hostname,{all:true})]);
-        requireValue(answers.length,inaccessible,502);
-        requireValue(answers.every(row=>isPublic(row.address)),badLink);
-        const address=(answers.find(row=>isIP(row.address)===4)||answers[0]).address;
-        // Connect to the validated address directly. TLS still verifies the original
-        // hostname, and neither DNS nor a pooled socket can replace the pinned peer.
-        const res=await response(request,{
-          hostname:address,servername:url.hostname,path:url.pathname+url.search,
-          headers:{host:url.hostname,accept:'text/html, application/xhtml+xml','accept-encoding':'identity','user-agent':'IAVSE-Competition/1.0'}
-        },signal);
+        const res=await fetchPage(url,pinned);
         if([301,302,303,307,308].includes(res.statusCode)){
           res.destroy();
           const next=res.headers.location;
-          requireValue(typeof next==='string'&&next.length<=1500&&URL.canParse(next,current),inaccessible,502);
+          if(typeof next!=='string'||next.length>1500||!URL.canParse(next,current)){
+            throw new PageAccessError(502,inaccessible,'invalid_redirect',{upstreamStatus:res.statusCode});
+          }
           current=submissionUrl(new URL(next,current).href);
           continue;
         }
-        if(res.statusCode!==200){res.destroy();throw new HttpError(502,inaccessible)}
+        if(res.statusCode!==200){
+          const error=httpAccessError(res);
+          res.destroy();
+          throw error;
+        }
         const html=await readBody(res,maxBytes,/^(?:text\/html|application\/xhtml\+xml)\s*(?:;|$)/i);
         return {html,url:current};
       }
-      throw new HttpError(502,'页面跳转次数过多，请直接提交赛事详情链接。');
+      throw new PageAccessError(502,'页面跳转次数过多，请直接提交赛事详情链接。','redirect_limit');
     }
     try {
       const page=await read(input);
       return await visit(page,link=>read(link,new URL(page.url).origin));
     }catch(error){
-      if(signal.aborted)throw new HttpError(504,'访问赛事页面超时，请稍后重试。');
+      if(signal.aborted)throw new PageAccessError(504,'访问赛事页面超时，请稍后重试。','timeout');
+      if(error instanceof HttpError&&error.status===400&&!error.code){
+        throw new PageAccessError(400,error.message,'invalid_url');
+      }
       if(error instanceof HttpError)throw error;
-      throw new HttpError(502,inaccessible);
+      throw new PageAccessError(502,inaccessible,'connection_failed');
     }
   };
 }
