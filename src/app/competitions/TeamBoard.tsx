@@ -181,7 +181,7 @@ export function TeamBoard({items,initialId,locale}:{items:EventItem[];initialId:
       <button className="tb-btn tb-reload" aria-label={say('刷新队伍','Refresh teams','更新')} onClick={()=>{setError(null);setNotice('');setRefresh(v=>v+1)}}><RefreshCw size={16}/></button>
       {canCreate&&gate==='ready'&&<button className="tb-btn tb-main" aria-expanded={creating} onClick={()=>{setDraftEvent(eventId);setCreating(!creating);setError(null);setNotice('')}}>
         {creating?<X size={16}/>:<Plus size={17}/>}{creating?say('取消','Cancel','キャンセル'):createLabel}</button>}
-      {canCreate&&gate==='guest'&&<a className="tb-btn tb-main" href={login(eventId)}><Plus size={17}/>{say('登录组队','Sign in','ログイン')}</a>}
+      {canCreate&&gate==='guest'&&<a className="tb-btn tb-main" href={login(eventId)}>{say('登录组队','Sign in','ログイン')}</a>}
     </div>
     {(error!==null||notice)&&<div className="tb-alert" data-error={!!error} role={error?'alert':'status'}>
       {error?errorText(error,say):notice}
@@ -216,9 +216,11 @@ export function TeamBoard({items,initialId,locale}:{items:EventItem[];initialId:
       <div className="tb-list" aria-busy={!board&&!error||busy}>
         {!board&&!error&&<p className="tb-loading">{say('正在加载队伍…','Loading teams…','読み込み中…')}</p>}
         {board&&board.items.length===0&&<div className="tb-empty">
-          <div className="tb-art" aria-hidden="true"><UsersRound size={39}/><Plus size={16}/></div>
-          <h3>{mine?say('还没有参与的队伍','No teams yet','参加中のチームはありません'):say('暂时没有队伍招募','No teams here yet','現在、募集はありません')}</h3>
-          <p>{selected?selected.title:say('选择一场比赛，和擅长不同领域的队友一起参赛。','Choose a competition to find teammates with complementary skills.','大会を選んで、一緒に挑戦する仲間を探しましょう。')}</p>
+          <h3>{mine?say('你还没有加入队伍','No teams yet','参加中のチームはありません'):say('暂无招募中的队伍','No teams here yet','現在、募集はありません')}</h3>
+          {selected?<p>{selected.title}</p>:canCreate&&!mine&&!creating&&(gate==='guest'||gate==='ready')&&<p>
+            {gate==='guest'?say('登录后，选一场比赛发起招募。','Sign in and choose a competition to start a team.','ログインして大会を選ぶと、仲間を募集できます。'):
+             say('发起组队时，写清项目方向和需要的分工。','Start a team with your project idea and the roles you need.','チームを作成し、企画と募集する役割を記載しましょう。')}
+          </p>}
           {(mine||eventId)&&<button className="tb-btn" onClick={()=>filter('',false)}>{say('查看全部队伍','Browse all teams','全チームを見る')}</button>}
         </div>}
         {board?.items.map(team=><TeamRow key={team.id} team={team} gate={board.gate} say={say} run={run} busy={busy} locale={locale}/>)}
@@ -232,9 +234,9 @@ export function TeamBoard({items,initialId,locale}:{items:EventItem[];initialId:
         <h3>{say('组队须知','How teams work','チーム募集の流れ')}</h3>
         {selected?.teamMin&&<strong>{say('本场队伍人数','Team size for this event','この大会の人数')} · {selected.teamMin}–{selected.teamMax}</strong>}
         <ol>
-          <li>{say('队长发布项目计划和所需分工。','Captains share the project plan and roles to fill.','リーダーが企画と募集する役割を公開します。')}</li>
-          <li>{say('申请说明仅队长可见，审核结果通过站内消息通知。','Only the captain sees your application. Check notifications for the decision.','申請内容はリーダーのみ閲覧でき、結果はサイト内で通知されます。')}</li>
-          <li>{say('入队后可通过队内留言协作，参赛报名请前往赛事官网。','Coordinate through team messages. Register separately on the official contest site.','チーム内で連絡を取り、大会への登録は公式サイトで行ってください。')}</li>
+          <li>{say('队长发布项目计划，说明还缺哪些队友。','Captains share the project plan and roles to fill.','リーダーが企画と募集する役割を公開します。')}</li>
+          <li>{say('申请说明仅队长可见。处理结果会发到站内消息。','Only the captain sees your application. Check notifications for the decision.','申請内容はリーダーのみ閲覧でき、結果はサイト内で通知されます。')}</li>
+          <li>{say('入队后可以在队内留言。参赛还需到赛事官网报名。','Coordinate through team messages. Register separately on the official contest site.','チーム内で連絡を取り、大会への登録は公式サイトで行ってください。')}</li>
         </ol>
       </aside>
     </div>

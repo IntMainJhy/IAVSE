@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect,useState} from 'react';
-import {ArrowLeft,ArrowUpRight,Check,Clock3,Link2,ListChecks,LoaderCircle,Send} from 'lucide-react';
+import {ArrowLeft,ArrowUpRight,Check,Clock3,LoaderCircle} from 'lucide-react';
 import {useResource} from '@/components/PageResources';
 import {ApiError,post} from '@/lib/client';
 import './submit-competition.css';
@@ -47,33 +47,33 @@ export function SubmitCompetition({locale,onBack}:{locale:string;onBack:()=>void
     }finally{setBusy(false)}
   }
   return <div className="ct-suggest">
-    <div>
-      <button className="sg-back" onClick={onBack}><ArrowLeft size={16}/>{say('返回赛事列表','Back to events','大会一覧に戻る')}</button>
-      <form onSubmit={e=>{e.preventDefault();void submit()}} aria-busy={busy}>
-        <h2>{say('赛事投稿','Suggest a competition','大会を投稿')}</h2>
-        <p>{say('粘贴主办方的公开赛事链接。系统会提取赛程、检查重复，审核通过后自动加入日历。','Paste a public event page. We’ll extract dates and check for duplicates, then list the event after review.','主催者の公開ページから日程を読み取り、重複を確認し、審査後に掲載します。')}</p>
-        <label htmlFor="competition-url">{say('比赛链接','Competition URL','大会のリンク')}</label>
-        <div className="sg-field"><Link2 size={19}/><input id="competition-url" type="url" inputMode="url" autoComplete="off" autoCapitalize="none" spellCheck={false} required maxLength={1500} readOnly={busy}
-          placeholder="https://" value={url} aria-invalid={!!error} aria-describedby="sg-info"
-          onChange={e=>{setUrl(e.target.value);setError('');setOutcome(null)}}/></div>
-        <div id="sg-info">{error?<p role="alert">{error}</p>:<p>{say('请使用公开的 HTTPS 详情页，避免含有个人信息的邀请或登录链接。','Use a public HTTPS page without personal invitation or login details.','個人用の招待・ログイン情報を含まない公開 HTTPS ページを入力してください。')}</p>}</div>
-        <button className="sg-send" disabled={busy||!url.trim()}>{busy?<LoaderCircle size={17}/>:<Send size={17}/>}{busy?say('正在提取并查重…','Checking…','確認中…'):say('提交比赛链接','Submit link','リンクを送信')}</button>
-        <div role="status" aria-live="polite">
-          {outcome&&<div className="sg-receipt">
-            <strong>{listed?<Check size={18}/>:<Clock3 size={18}/>}{listed?say('这场比赛已收录','Already listed','掲載済みです'):queued?say('这场比赛正在审核，无需重复投稿','Already in review','すでに審査中です'):say('已提交审核','Submitted for review','審査に提出しました')}</strong>
-            {listed?<a href={'/competitions?event='+outcome.eventId}>{outcome.title}<ArrowUpRight size={15}/></a>:
-              !queued&&<><p>{outcome.incomplete?say('页面信息不完整，管理员会核对原链接。','A reviewer will verify the details on the original page.','管理者が元のページを確認します。'):outcome.title}</p>
-                {outcome.start&&<p>{say('开赛日','Starts','開始日')} · {outcome.start}</p>}
-                {outcome.deadline&&<p>{say('报名截止','Apply by','応募締切')} · {outcome.deadline}</p>}</>}
-          </div>}
-        </div>
-      </form>
-    </div>
+    <form onSubmit={e=>{e.preventDefault();void submit()}} aria-busy={busy}>
+      <div className="sg-heading">
+        <h2>{say('赛事投稿','Suggest an event','大会を投稿')}</h2>
+        <button type="button" className="sg-back" onClick={onBack}><ArrowLeft size={15}/>{say('返回赛事列表','Back to events','大会一覧に戻る')}</button>
+      </div>
+      <p>{say('粘贴主办方的赛事链接。系统会读取赛程并查重，审核通过后自动收录。','Paste the organizer’s public event link. We’ll check the dates and duplicates, then list the event after review.','主催者の公開ページから日程と重複を確認し、審査後に掲載します。')}</p>
+      <label htmlFor="competition-url">{say('比赛链接','Competition URL','大会のリンク')}</label>
+      <input className="sg-field" id="competition-url" type="url" inputMode="url" autoComplete="off" autoCapitalize="none" spellCheck={false} required maxLength={1500} readOnly={busy}
+        placeholder="https://" value={url} aria-invalid={!!error} aria-describedby="sg-info"
+        onChange={e=>{setUrl(e.target.value);setError('');setOutcome(null)}}/>
+      <div id="sg-info">{error?<p role="alert">{error}</p>:<p>{say('请使用公开的 HTTPS 详情页，勿提交私人邀请或登录链接。','Use a public HTTPS page without personal invitation or login details.','個人用の招待・ログイン情報を含まない公開 HTTPS ページを入力してください。')}</p>}</div>
+      <button className="sg-send" disabled={busy||!url.trim()}>{busy&&<LoaderCircle size={17}/>}{busy?say('正在提取并查重…','Checking…','確認中…'):say('提交审核','Submit for review','審査に提出')}</button>
+      <div role="status" aria-live="polite">
+        {outcome&&<div className="sg-receipt">
+          <strong>{listed?<Check size={18}/>:<Clock3 size={18}/>}{listed?say('这场比赛已收录','Already listed','掲載済みです'):queued?say('这场比赛正在审核，无需重复投稿','Already in review','すでに審査中です'):say('已提交审核','Submitted for review','審査に提出しました')}</strong>
+          {listed?<a href={'/competitions?event='+outcome.eventId}>{outcome.title}<ArrowUpRight size={15}/></a>:
+            !queued&&<><p>{outcome.incomplete?say('页面信息不完整，管理员会核对原链接。','A reviewer will verify the details on the original page.','管理者が元のページを確認します。'):outcome.title}</p>
+              {outcome.start&&<p>{say('开赛日','Starts','開始日')} · {outcome.start}</p>}
+              {outcome.deadline&&<p>{say('报名截止','Apply by','応募締切')} · {outcome.deadline}</p>}</>}
+        </div>}
+      </div>
+    </form>
     <section aria-label={say('我的投稿','My submissions','投稿履歴')}>
-      <h2><ListChecks size={22}/>{say('我的投稿','My submissions','投稿履歴')}</h2>
+      <h2>{say('我的投稿','My submissions','投稿履歴')}</h2>
       {mine.error?<button className="sg-back" onClick={mine.refresh}>{say('读取失败，重试','Retry','再試行')}</button>:
        mine.loading?<p>{say('正在加载…','Loading…','読み込み中…')}</p>:
-       !mine.data?.signedIn?<><p>{say('访客也能投稿。登录后提交的比赛会保存在这里，审核结果将通过站内消息通知你。','Guests can submit too. Sign in before submitting to save your history and receive review updates.','ゲストも投稿できます。ログインして投稿すると履歴が残り、審査の結果が届きます。')}</p>
+       !mine.data?.signedIn?<><p>{say('访客可直接投稿。登录后再提交，可以在这里查看进度，并收到审核结果通知。','Guests can submit too. Sign in before submitting to save your history and receive review updates.','ゲストも投稿できます。ログインして投稿すると履歴が残り、審査の結果が届きます。')}</p>
         <a href={signIn}>{say('登录账号','Sign in','ログイン')}<ArrowUpRight size={16}/></a></>:
        items.length?items.map(item=><article key={item.id}>
          <div><time>{new Date(item.created).toLocaleDateString(locale,{timeZone:'Asia/Shanghai'})}</time><b data-state={item.status}>{statuses[item.status]}</b></div>

@@ -79,7 +79,7 @@ function Subscriptions({items,locale,initialId,preset}:Props) {
   const reminderDay=dated[0]&&new Date(Date.parse(dated[0].deadline)-days*86400000).toISOString().slice(0,10);
   const timing=single&&reminderDay&&reminderDay>today?
     say(reminderDay+' 起提醒，'+dated[0].deadline+' 报名截止。','Reminder from '+reminderDay+'. Apply by '+dated[0].deadline+'.',reminderDay+' から通知。応募締切は '+dated[0].deadline+' です。'):
-    say('已进入提醒期的赛事会在下次检查时补发提醒。','If the reminder date has passed, we’ll notify you at the next check.','通知期間に入ってから登録した場合は次の確認時に通知します。');
+    say('已到提醒时间的比赛，会在下次检查时补发通知。','If the reminder date has passed, we’ll notify you at the next check.','通知期間に入ってから登録した場合は次の確認時に通知します。');
 
   function change(next:Draft) {
     setDraft(next);
@@ -114,8 +114,8 @@ function Subscriptions({items,locale,initialId,preset}:Props) {
       e.preventDefault();
       if(user)void submit({action:'save',id,eventId,area,country,city,kind,mode,days},id?say('已更新订阅','Subscription updated','更新しました'):say('已添加订阅','Subscribed','登録しました'));
     }}>
-      <h2><Bell size={20}/>{id?say('编辑订阅','Edit subscription','登録を編集'):say('报名截止提醒','Deadline reminders','応募締切の通知')}</h2>
-      <p>{say('按北京时间计算，同一场比赛的同一截止日只发一次站内通知。','One inbox notification per event and deadline, based on Beijing time.','北京時間を基準に、大会ごとに同じ締切日につき一度だけサイト内で通知します。')}</p>
+      <h2>{id?say('编辑订阅','Edit subscription','登録を編集'):say('报名截止提醒','Deadline reminders','応募締切の通知')}</h2>
+      <p>{say('按北京时间提醒。每场比赛的同一截止日只通知一次。','One inbox notification per event and deadline, based on Beijing time.','北京時間を基準に、大会ごとに同じ締切日につき一度だけサイト内で通知します。')}</p>
       <fieldset disabled={busy||loading}>
         {!id&&<div className="cs-switch" role="group" aria-label={say('订阅方式','Subscribe by','登録方法')}>
           <button type="button" aria-pressed={!single} onClick={()=>single&&change({...blank,...preset,days})}>{say('按条件订阅','Filters','条件で登録')}</button>
@@ -130,7 +130,8 @@ function Subscriptions({items,locale,initialId,preset}:Props) {
           <Picker label={say('省份 / 城市','State / city','地域・都市')} value={city} options={cities} onChange={city=>change({...form,city})}/>
           <Picker label={say('参赛形式','Format','参加形式')} value={mode} options={modes} onChange={mode=>change({...form,mode})}/>
         </div>}
-        <div className="cs-times" role="group" aria-label={say('提醒时间','Reminder time','通知時期')}>
+        <span className="cs-time-label" id="cs-time-label">{say('提醒时间','Reminder time','通知時期')}</span>
+        <div className="cs-times" role="group" aria-labelledby="cs-time-label">
           {[1,3,7].map(n=><button key={n} type="button" aria-pressed={days===n} onClick={()=>change({...form,days:n})}>{days===n&&<Check size={15}/>}{daysLabel(n)}</button>)}
         </div>
         {single&&!matching.length?<p role="alert">{unavailable}</p>:<p aria-live="polite">{single&&!dated.length?
